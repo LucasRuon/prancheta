@@ -49,6 +49,7 @@ O macOS só lembra da **última** coisa que você copiou. A Prancheta lembra de 
 - **Renomear e editar** qualquer item
 - **Pilha**: copie várias coisas e cole uma por vez, na ordem, com <kbd>⌘</kbd><kbd>V</kbd>
 - **Pré-visualização** em tamanho grande com <kbd>Espaço</kbd>
+- **Arrastar para outros apps**: links viram links, textos levam a formatação, imagens e arquivos soltam como arquivo (com o nome que você deu)
 
 ### 💾 Leve no disco
 - **Imagens em HEIC**: uns 80% menores que PNG, sem perda visível
