@@ -612,7 +612,7 @@ final class PanelController: NSObject, NSWindowDelegate {
     }
 
     func openLink(_ item: ClipItem) {
-        guard let url = item.linkURL else { return }
+        guard let url = item.linkURL, LinkSafety.isWebURL(url) else { return }
         NSWorkspace.shared.open(url)
         hide()
     }

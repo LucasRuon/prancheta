@@ -5,6 +5,8 @@ import Foundation
 runSensitiveDetectorTests()
 runLinkCleanerTests()
 runSearchQueryTests()
+runLinkSafetyTests()
+runBackupSafetyTests()
 
 print(failures == 0 ? "\nTodos os testes passaram" : "\n\(failures) falha(s)")
 exit(failures == 0 ? 0 : 1)

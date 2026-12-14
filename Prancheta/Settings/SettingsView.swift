@@ -246,6 +246,9 @@ struct GeneralSettingsView: View {
                 if result.outsideRetention > 0 {
                     message += " \(result.outsideRetention) ficaram de fora por serem mais antigos que o período de “Manter Histórico”."
                 }
+                if result.skippedSensitive > 0 {
+                    message += " \(result.skippedSensitive) com dados sensíveis não foram guardados (Privacidade → Dados Sensíveis)."
+                }
                 backupMessage = message
                 refresh()
             } catch {
@@ -317,7 +320,7 @@ struct PrivacySettingsView: View {
                              detail: "Permitir que a Prancheta apareça para outras pessoas quando você compartilhar sua tela.",
                              isOn: $showDuringScreenSharing)
                 DetailToggle(title: "Gerar Visualizações de Links",
-                             detail: "Busca o título e a imagem da página. Pode afetar links únicos e sensíveis à análise.",
+                             detail: "Busca o título e a imagem da página. Links da rede local e links de login, confirmação ou redefinição de senha ficam sem prévia.",
                              isOn: $linkPreviews)
             }
 

@@ -61,7 +61,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Task {
                 do {
                     let result = try await BackupService.importBackup(from: source)
-                    print("Importados \(result.added); já existiam \(result.alreadyPresent); fora do período \(result.outsideRetention).")
+                    print("Importados \(result.added); já existiam \(result.alreadyPresent); fora do período \(result.outsideRetention); sensíveis de fora \(result.skippedSensitive).")
                     exit(0)
                 } catch {
                     print("Erro: \(error.localizedDescription)")
