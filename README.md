@@ -50,6 +50,10 @@ O macOS só lembra da **última** coisa que você copiou. A Prancheta lembra de 
 - **Pilha**: copie várias coisas e cole uma por vez, na ordem, com <kbd>⌘</kbd><kbd>V</kbd>
 - **Pré-visualização** em tamanho grande com <kbd>Espaço</kbd>
 
+### 🔗 Integra com o Mac
+- **Atalhos e Siri**: ações prontas no app Atalhos (e no Spotlight): *Obter Itens Recentes*, *Buscar na Prancheta* (com os mesmos filtros `app:`, `tipo:`, `data:`), *Copiar Item*, *Salvar Texto* e *Abrir o Histórico*. Cada item devolve texto, tipo, app de origem e data, e as imagens saem como PNG
+- **Menu Serviços**: selecione um texto em qualquer app e escolha **Serviços → Salvar na Prancheta** para guardar no histórico sem mexer no que está copiado
+
 ### 💾 Leve no disco
 - **Imagens em HEIC**: uns 80% menores que PNG, sem perda visível
 - **Limite de espaço** e tempo de retenção configuráveis (favoritos e pinboards nunca são apagados)
@@ -145,6 +149,7 @@ Prancheta/
 │               detector de dados sensíveis, limpeza de links, busca
 ├── Shelf/      a barra: cards, pré-visualização e edição
 ├── Stack/      a Pilha
+├── Intents/    ações do app Atalhos e da Siri
 ├── Settings/   janela de configurações
 └── Welcome/    tela de boas-vindas
 Tests/          testes da lógica pura
