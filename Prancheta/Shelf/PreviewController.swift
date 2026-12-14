@@ -10,15 +10,27 @@ final class PreviewPanel: NSPanel {
 }
 
 /// Pré-visualização grande do item (Espaço), flutuando acima da barra.
+/// Abre como o "gênio" do Dock: sai do card selecionado, esticando para cima
+/// e alargando por último, e volta para dentro do card ao fechar.
 final class PreviewController {
     private var panel: PreviewPanel?
     private var hosting: NSHostingView<PreviewView>?
+    /// Vira a cada abrir/fechar, para um fechamento atrasado não esconder uma abertura nova.
+    private var generation = 0
+    private var isClosing = false
 
-    var isShown: Bool { panel?.isVisible ?? false }
+    var isShown: Bool { (panel?.isVisible ?? false) && !isClosing }
 
-    func show(_ item: ClipItem, above shelfFrame: NSRect, on screen: NSScreen) {
+    /// - Parameter cardFrame: onde está o card selecionado na tela; de lá nasce a animação.
+    func show(_ item: ClipItem, above shelfFrame: NSRect, on screen: NSScreen, from cardFrame: NSRect? = nil) {
         if panel == nil { makePanel(item: item) }
         guard let panel, let hosting else { return }
+
+        let wasShown = isShown
+        generation += 1
+        isClosing = false
+        hosting.layer?.removeAnimation(forKey: Self.animationKey)
+        hosting.layer?.removeAnimation(forKey: Self.fadeKey)
 
         hosting.rootView = PreviewView(item: item)
         panel.sharingType = AppSettings.showDuringScreenSharing ? .readOnly : .none
@@ -30,10 +42,135 @@ final class PreviewController {
                            width: width, height: height)
         panel.setFrame(frame, display: true)
         panel.orderFront(nil)
+
+        // Trocar de item com a prévia já aberta não repete o efeito.
+        guard !wasShown, let cardFrame, canAnimate else {
+            panel.hasShadow = true
+            panel.invalidateShadow()
+            return
+        }
+        animate(opening: true, cardFrame: cardFrame, panelFrame: frame, then: nil)
     }
 
-    func hide() {
-        panel?.orderOut(nil)
+    func hide(cardFrame: NSRect? = nil) {
+        guard let panel, panel.isVisible, !isClosing else { return }
+        generation += 1
+        let token = generation
+
+        guard let cardFrame, canAnimate else {
+            panel.orderOut(nil)
+            return
+        }
+        isClosing = true
+        animate(opening: false, cardFrame: cardFrame, panelFrame: panel.frame) { [weak self] in
+            guard let self, self.generation == token else { return }
+            self.isClosing = false
+            self.panel?.orderOut(nil)
+            self.hosting?.layer?.removeAnimation(forKey: Self.animationKey)
+            self.hosting?.layer?.removeAnimation(forKey: Self.fadeKey)
+        }
+    }
+
+    // MARK: - Animação de gênio
+
+    private static let animationKey = "genie"
+    private static let fadeKey = "genieFade"
+
+    private var canAnimate: Bool {
+        !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+    }
+
+    /// Cresce a partir do card (ou volta para ele). A janela fica sempre no tamanho
+    /// final; só a camada se transforma, então o conteúdo não é refeito a cada quadro.
+    private func animate(opening: Bool, cardFrame: NSRect, panelFrame: NSRect, then completion: (() -> Void)?) {
+        guard let panel, let layer = hosting?.layer else { completion?(); return }
+
+        let size = layer.bounds.size
+        guard size.width > 0, size.height > 0 else { completion?(); return }
+
+        // A camada gira em torno do ponto de ancoragem; a conta abaixo compensa isso.
+        let anchor = CGPoint(x: layer.anchorPoint.x * size.width, y: layer.anchorPoint.y * size.height)
+        // Pé da prévia (meio da borda de baixo) e o ponto do card de onde ela sai.
+        let foot = CGPoint(x: size.width / 2, y: 0)
+        let mouth = CGPoint(x: cardFrame.midX - panelFrame.minX,
+                            y: cardFrame.maxY - panelFrame.minY - 24)
+
+        let startScaleX = min(max(cardFrame.width / size.width, 0.16), 0.5)
+        let startScaleY: CGFloat = 0.05
+
+        let steps = 36
+        var transforms: [NSValue] = []
+        var opacities: [NSNumber] = []
+        for step in 0...steps {
+            let t = CGFloat(step) / CGFloat(steps)
+            // O alto estica primeiro (e passa um tiquinho do ponto); a largura vem depois.
+            let riseY = Self.easeOutBack(t, overshoot: 0.9)
+            let riseX = pow(Self.easeOutCubic(t), 1.7)
+            let move = Self.easeOutCubic(t)
+
+            let sx = startScaleX + (1 - startScaleX) * riseX
+            let sy = startScaleY + (1 - startScaleY) * riseY
+            let target = CGPoint(x: mouth.x + (foot.x - mouth.x) * move,
+                                 y: mouth.y + (foot.y - mouth.y) * move)
+            // Queremos: ponto = target + S·(p − foot). Em torno da âncora, isso é a translação:
+            let tx = target.x - anchor.x - sx * (foot.x - anchor.x)
+            let ty = target.y - anchor.y - sy * (foot.y - anchor.y)
+
+            var transform = CATransform3DMakeTranslation(tx, ty, 0)
+            transform = CATransform3DScale(transform, sx, sy, 1)
+            transforms.append(NSValue(caTransform3D: transform))
+            opacities.append(NSNumber(value: Double(min(t / 0.35, 1))))
+        }
+        if !opening {
+            transforms.reverse()
+            opacities.reverse()
+        }
+
+        let duration: CFTimeInterval = opening ? 0.46 : 0.28
+
+        let move = CAKeyframeAnimation(keyPath: "transform")
+        move.values = transforms
+        move.duration = duration
+        move.calculationMode = .linear
+        move.timingFunction = opening ? nil : CAMediaTimingFunction(name: .easeIn)
+
+        let fade = CAKeyframeAnimation(keyPath: "opacity")
+        fade.values = opacities
+        fade.duration = duration
+        fade.calculationMode = .linear
+        fade.timingFunction = move.timingFunction
+
+        if !opening {
+            // Fica no último quadro até a janela sair da tela.
+            for animation in [move, fade] {
+                animation.fillMode = .forwards
+                animation.isRemovedOnCompletion = false
+            }
+        }
+
+        // A sombra da janela é de um retângulo parado: some durante o efeito.
+        panel.hasShadow = false
+        CATransaction.begin()
+        CATransaction.setCompletionBlock { [weak self] in
+            if opening {
+                self?.panel?.hasShadow = true
+                self?.panel?.invalidateShadow()
+            }
+            completion?()
+        }
+        layer.add(move, forKey: Self.animationKey)
+        layer.add(fade, forKey: Self.fadeKey)
+        CATransaction.commit()
+    }
+
+    private static func easeOutCubic(_ t: CGFloat) -> CGFloat {
+        1 - pow(1 - t, 3)
+    }
+
+    private static func easeOutBack(_ t: CGFloat, overshoot: CGFloat) -> CGFloat {
+        let c1 = overshoot
+        let c3 = c1 + 1
+        return 1 + c3 * pow(t - 1, 3) + c1 * pow(t - 1, 2)
     }
 
     private func makePanel(item: ClipItem) {
@@ -47,9 +184,17 @@ final class PreviewController {
         panel.appearance = NSAppearance(named: .darkAqua)
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient, .ignoresCycle]
 
+        // O conteúdo vai dentro de um contêiner: a camada que se anima é a do
+        // conteúdo, não a raiz da janela.
+        let container = NSView()
+        container.wantsLayer = true
         let hosting = NSHostingView(rootView: PreviewView(item: item))
         hosting.sizingOptions = []
-        panel.contentView = hosting
+        hosting.wantsLayer = true
+        hosting.frame = container.bounds
+        hosting.autoresizingMask = [.width, .height]
+        container.addSubview(hosting)
+        panel.contentView = container
         self.panel = panel
         self.hosting = hosting
     }

@@ -23,40 +23,6 @@ private struct ModalCard<Content: View>: View {
     }
 }
 
-struct RenameView: View {
-    let item: ClipItem
-    let onClose: () -> Void
-
-    @State private var draft = ""
-    @FocusState private var focused: Bool
-
-    var body: some View {
-        ModalCard(title: "Renomear") {
-            TextField("Nome (vazio volta para “\(item.kind.label)”)", text: $draft)
-                .textFieldStyle(.roundedBorder)
-                .focused($focused)
-                .onSubmit(save)
-            HStack {
-                Spacer()
-                Button("Cancelar", action: onClose)
-                Button("Salvar", action: save)
-                    .buttonStyle(.borderedProminent)
-            }
-        }
-        .onAppear {
-            draft = item.title ?? ""
-            focused = true
-        }
-    }
-
-    private func save() {
-        let trimmed = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        item.title = trimmed.isEmpty ? nil : trimmed
-        item.refreshSearchIndex()
-        onClose()
-    }
-}
-
 struct EditTextView: View {
     let title: String
     let initialText: String
@@ -95,61 +61,6 @@ struct EditTextView: View {
 
     private func save() {
         onSave(draft)
-    }
-}
-
-struct PinboardEditorView: View {
-    let title: String
-    let initialName: String
-    let initialColor: String
-    let onSave: (_ name: String, _ colorHex: String) -> Void
-    let onCancel: () -> Void
-
-    @State private var name = ""
-    @State private var color = ""
-    @FocusState private var focused: Bool
-
-    private var trimmedName: String {
-        name.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
-    var body: some View {
-        ModalCard(title: title) {
-            TextField("Nome do pinboard", text: $name)
-                .textFieldStyle(.roundedBorder)
-                .focused($focused)
-                .onSubmit(save)
-            HStack(spacing: 8) {
-                ForEach(PinboardPalette.colors, id: \.self) { hex in
-                    Circle()
-                        .fill(Color(hex: hex))
-                        .frame(width: 20, height: 20)
-                        .overlay {
-                            if hex == color {
-                                Circle().strokeBorder(.white, lineWidth: 2)
-                            }
-                        }
-                        .onTapGesture { color = hex }
-                }
-            }
-            HStack {
-                Spacer()
-                Button("Cancelar", action: onCancel)
-                Button("Salvar", action: save)
-                    .buttonStyle(.borderedProminent)
-                    .disabled(trimmedName.isEmpty)
-            }
-        }
-        .onAppear {
-            name = initialName
-            color = initialColor
-            focused = true
-        }
-    }
-
-    private func save() {
-        guard !trimmedName.isEmpty else { return }
-        onSave(trimmedName, color)
     }
 }
 

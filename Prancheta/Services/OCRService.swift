@@ -5,6 +5,10 @@ import Vision
 /// Lê o texto de uma imagem com o Vision (o mesmo motor do "Texto ao Vivo"
 /// do macOS). Roda no próprio Mac; nada é enviado para a internet.
 nonisolated enum TextRecognizer {
+    static func recognize(cgImage: CGImage) -> String? {
+        recognize(handler: VNImageRequestHandler(cgImage: cgImage))
+    }
+
     static func recognize(imageData: Data?, fileURL: URL?) -> String? {
         let handler: VNImageRequestHandler
         if let imageData {
@@ -14,7 +18,10 @@ nonisolated enum TextRecognizer {
         } else {
             return nil
         }
+        return recognize(handler: handler)
+    }
 
+    private static func recognize(handler: VNImageRequestHandler) -> String? {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         request.usesLanguageCorrection = true
