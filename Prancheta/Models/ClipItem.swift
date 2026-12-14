@@ -57,6 +57,11 @@ final class ClipItem {
     var ocrText: String?
     var ocrDone: Bool = false
 
+    /// Índice de busca: texto, nome, app, título do link e OCR juntos, em
+    /// minúsculas e sem acento. Atualize com `refreshSearchIndex()` sempre que
+    /// um desses campos mudar.
+    var searchIndex: String = ""
+
     init(kind: ClipKind, text: String, imageData: Data? = nil,
          rtfData: Data? = nil, htmlData: Data? = nil,
          sourceAppBundleID: String?, sourceAppName: String?) {
@@ -72,6 +77,10 @@ final class ClipItem {
     var kind: ClipKind { ClipKind(rawValue: kindRaw) ?? .text }
 
     var sensitiveKind: SensitiveKind? { sensitiveKindRaw.flatMap(SensitiveKind.init(rawValue:)) }
+
+    func refreshSearchIndex() {
+        searchIndex = SearchQuery.buildIndex([text, title, sourceAppName, linkTitle, ocrText])
+    }
 
     func recomputeByteSize() {
         byteSize = (imageData?.count ?? 0) + (rtfData?.count ?? 0)

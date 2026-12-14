@@ -93,6 +93,7 @@ final class OCRService {
             if let item = fetchItem(uuid) {
                 item.ocrText = text
                 item.ocrDone = true
+                item.refreshSearchIndex()
                 try? context.save()
             }
             isRunning = false

@@ -21,12 +21,14 @@ struct ShelfView: View {
     private var quickModifier: ModifierChoice { ModifierChoice(rawValue: quickPasteModifier) ?? .command }
 
     var body: some View {
-        let items = filteredItems
+        let matches = filteredItems
+        let items = Array(matches.prefix(state.displayLimit))
+        let hasMore = matches.count > items.count
 
         VStack(spacing: 12) {
             topBar
                 .zIndex(1) // sugestões da busca por cima dos cards
-            cardStrip(items)
+            cardStrip(items, hasMore: hasMore)
         }
         .padding(.top, 12)
         .padding(.bottom, 16)
@@ -96,12 +98,7 @@ struct ShelfView: View {
         // Busca com filtros: app:, tipo:, data: e palavras ou "frases".
         let query = SearchQuery.parse(state.search)
         guard !query.isEmpty else { return base }
-        return base.filter { item in
-            query.matchesType(item.kind.rawValue, isSensitive: item.sensitiveKind != nil)
-                && query.matchesApp(name: item.sourceAppName, bundleID: item.sourceAppBundleID)
-                && query.matchesDate(item.createdAt)
-                && query.matchesTerms(in: [item.text, item.title, item.sourceAppName, item.linkTitle, item.ocrText])
-        }
+        return base.filter { query.matches($0) }
     }
 
     // MARK: - Barra de cima
@@ -158,6 +155,7 @@ struct ShelfView: View {
                     NSApp.activate()
                     NSApp.orderFrontStandardAboutPanel(nil)
                 }
+                Button("Boas-vindas e Dicas") { WelcomeWindowController.shared.show() }
                 Divider()
                 Button("Novo Item de Texto") { state.modal = .newText }
                     .keyboardShortcut("n")
@@ -263,7 +261,7 @@ struct ShelfView: View {
 
     // MARK: - Cards
 
-    private func cardStrip(_ items: [ClipItem]) -> some View {
+    private func cardStrip(_ items: [ClipItem], hasMore: Bool) -> some View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: 14) {
@@ -285,6 +283,12 @@ struct ShelfView: View {
                             .onDrag {
                                 state.draggingItemID = id
                                 return controller.dragProvider(for: item)
+                            }
+                            .onAppear {
+                                // Chegou perto do fim do que está desenhado: carrega mais.
+                                if hasMore, index >= items.count - 10 {
+                                    state.displayLimit += ShelfState.pageSize
+                                }
                             }
                     }
                 }
