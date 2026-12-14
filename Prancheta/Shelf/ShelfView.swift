@@ -149,36 +149,46 @@ struct ShelfView: View {
                 .help("Sem a permissão de Acessibilidade, o item é só copiado (você cola com ⌘V).")
             }
 
-            Menu {
-                Button("Sobre a Prancheta") {
-                    controller.hide(animated: false)
-                    NSApp.activate()
-                    NSApp.orderFrontStandardAboutPanel(nil)
-                }
-                Button("Boas-vindas e Dicas") { WelcomeWindowController.shared.show() }
-                Divider()
-                Button("Novo Item de Texto") { state.modal = .newText }
-                    .keyboardShortcut("n")
-                Button("Configurações…") { SettingsWindowController.shared.show() }
-                    .keyboardShortcut(",")
-                Divider()
-                Button(StackController.shared.isActive ? "Fechar Pilha" : "Abrir Pilha") {
-                    controller.hide(animated: false)
-                    StackController.shared.toggle()
-                }
-                PauseMenu()
-                Button("Limpar Histórico…") { state.modal = .confirmClear }
-                Divider()
-                Button("Sair da Prancheta") { NSApp.terminate(nil) }
-                    .keyboardShortcut("q")
-            } label: {
+            // Botão comum + NSMenu: o `Menu` do SwiftUI só respondia ao clique em
+            // cima das três bolinhas (uns 14 pt) e é instável neste painel.
+            Button { showMainMenu() } label: {
                 Image(systemName: "ellipsis")
+                    .font(.system(size: 13, weight: .semibold))
+                    .frame(width: 30, height: 26)
+                    .contentShape(Rectangle())
             }
-            .menuStyle(.borderlessButton)
-            .menuIndicator(.hidden)
-            .fixedSize()
+            .buttonStyle(.plain)
+            .help("Menu da Prancheta")
         }
         .padding(.horizontal, 20)
+    }
+
+    /// Menu do botão ⋯: aberto como NSMenu na posição do mouse.
+    private func showMainMenu() {
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+
+        menu.addItem(NSMenuItem.action("Sobre a Prancheta") {
+            controller.hide(animated: false)
+            NSApp.activate()
+            NSApp.orderFrontStandardAboutPanel(nil)
+        })
+        menu.addItem(NSMenuItem.action("Boas-vindas e Dicas") { WelcomeWindowController.shared.show() })
+        menu.addItem(.separator())
+        menu.addItem(NSMenuItem.action("Novo Item de Texto", key: "n") { state.modal = .newText })
+        menu.addItem(NSMenuItem.action("Configurações…", key: ",") { SettingsWindowController.shared.show() })
+        menu.addItem(.separator())
+        menu.addItem(NSMenuItem.action(StackController.shared.isActive ? "Fechar Pilha" : "Abrir Pilha") {
+            controller.hide(animated: false)
+            StackController.shared.toggle()
+        })
+        menu.addItem(PauseMenu.makeMenuItem())
+        menu.addItem(NSMenuItem.action("Limpar Histórico…") { state.modal = .confirmClear })
+        menu.addItem(.separator())
+        menu.addItem(NSMenuItem.action("Sair da Prancheta", key: "q") { NSApp.terminate(nil) })
+
+        // Fora de uma view (`in: nil`), o ponto é em coordenadas da tela.
+        menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
     }
 
     private var searchField: some View {
@@ -536,7 +546,7 @@ struct BoardTab: View {
 struct PauseMenu: View {
     var body: some View {
         let monitor = ClipboardMonitor.shared
-        Menu(pauseTitle(monitor)) {
+        Menu(Self.title(for: monitor)) {
             if monitor.isPaused {
                 Button("Retomar Agora") { monitor.resume() }
                 Divider()
@@ -548,9 +558,47 @@ struct PauseMenu: View {
         }
     }
 
-    private func pauseTitle(_ monitor: ClipboardMonitor) -> String {
+    static func title(for monitor: ClipboardMonitor) -> String {
         guard let until = monitor.pausedUntil else { return "Pausar a Prancheta" }
         if until == .distantFuture { return "Pausado" }
         return "Pausado até \(until.formatted(date: .omitted, time: .shortened))"
+    }
+
+    /// O mesmo submenu, em AppKit, para o menu do botão ⋯.
+    static func makeMenuItem() -> NSMenuItem {
+        let monitor = ClipboardMonitor.shared
+        let submenu = NSMenu()
+        submenu.autoenablesItems = false
+        if monitor.isPaused {
+            submenu.addItem(NSMenuItem.action("Retomar Agora") { monitor.resume() })
+            submenu.addItem(.separator())
+        }
+        submenu.addItem(NSMenuItem.action("Por 5 minutos") { monitor.pause(for: 5 * 60) })
+        submenu.addItem(NSMenuItem.action("Por 15 minutos") { monitor.pause(for: 15 * 60) })
+        submenu.addItem(NSMenuItem.action("Por 1 hora") { monitor.pause(for: 60 * 60) })
+        submenu.addItem(NSMenuItem.action("Até eu retomar") { monitor.pause(for: nil) })
+
+        let item = NSMenuItem(title: title(for: monitor), action: nil, keyEquivalent: "")
+        item.submenu = submenu
+        return item
+    }
+}
+
+/// Guarda o fechamento de um item de NSMenu (o AppKit só conhece target/action).
+private final class MenuAction: NSObject {
+    let handler: () -> Void
+    init(_ handler: @escaping () -> Void) { self.handler = handler }
+    @objc func run() { handler() }
+}
+
+extension NSMenuItem {
+    /// Item de menu que executa um fechamento. O `target` do AppKit não retém,
+    /// então a ação fica guardada em `representedObject`.
+    static func action(_ title: String, key: String = "", handler: @escaping () -> Void) -> NSMenuItem {
+        let action = MenuAction(handler)
+        let item = NSMenuItem(title: title, action: #selector(MenuAction.run), keyEquivalent: key)
+        item.target = action
+        item.representedObject = action
+        return item
     }
 }
