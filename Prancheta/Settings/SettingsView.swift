@@ -303,7 +303,7 @@ struct PrivacySettingsView: View {
     @AppStorage(SettingsKey.ignoreTransient) private var ignoreTransient = true
 
     @AppStorage(SettingsKey.sensitiveDetection) private var sensitiveDetection = true
-    @AppStorage(SettingsKey.sensitiveAction) private var sensitiveAction = SensitiveAction.mask.rawValue
+    @AppStorage(SettingsKey.sensitiveAction) private var sensitiveAction = SensitiveAction.expire.rawValue
     @AppStorage(SettingsKey.sensitiveExpiry) private var sensitiveExpiry = SensitiveExpiry.fiveMinutes.rawValue
     @AppStorage(SettingsKey.detectPasswords) private var detectPasswords = true
     @AppStorage(SettingsKey.detectTokens) private var detectTokens = true

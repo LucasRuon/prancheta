@@ -350,7 +350,8 @@ enum AppSettings {
             SettingsKey.storageLimit: StorageLimit.gb1.rawValue,
             SettingsKey.imageQuality: ImageQuality.high.rawValue,
             SettingsKey.sensitiveDetection: true,
-            SettingsKey.sensitiveAction: SensitiveAction.mask.rawValue,
+            // Sensível só fica guardado por alguns minutos (o banco não é criptografado).
+            SettingsKey.sensitiveAction: SensitiveAction.expire.rawValue,
             SettingsKey.sensitiveExpiry: SensitiveExpiry.fiveMinutes.rawValue,
             SettingsKey.detectPasswords: true,
             SettingsKey.detectTokens: true,
@@ -396,7 +397,7 @@ enum AppSettings {
     static var sensitiveDetection: Bool { store.bool(forKey: SettingsKey.sensitiveDetection) }
 
     static var sensitiveAction: SensitiveAction {
-        SensitiveAction(rawValue: store.string(forKey: SettingsKey.sensitiveAction) ?? "") ?? .mask
+        SensitiveAction(rawValue: store.string(forKey: SettingsKey.sensitiveAction) ?? "") ?? .expire
     }
 
     static var sensitiveExpiry: TimeInterval {
