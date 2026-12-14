@@ -1,0 +1,109 @@
+import Foundation
+import SwiftData
+import Vision
+
+/// Lê o texto de uma imagem com o Vision (o mesmo motor do "Texto ao Vivo"
+/// do macOS). Roda no próprio Mac; nada é enviado para a internet.
+nonisolated enum TextRecognizer {
+    static func recognize(imageData: Data?, fileURL: URL?) -> String? {
+        let handler: VNImageRequestHandler
+        if let imageData {
+            handler = VNImageRequestHandler(data: imageData)
+        } else if let fileURL {
+            handler = VNImageRequestHandler(url: fileURL)
+        } else {
+            return nil
+        }
+
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        request.usesLanguageCorrection = true
+        request.recognitionLanguages = ["pt-BR", "en-US"]
+
+        do {
+            try handler.perform([request])
+        } catch {
+            return nil
+        }
+        let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+        let text = lines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+        return text.isEmpty ? nil : text
+    }
+}
+
+/// Fila que reconhece o texto das imagens do histórico, uma por vez, em
+/// segundo plano e com prioridade baixa (para não pesar no Mac).
+final class OCRService {
+    static let shared = OCRService()
+
+    private var queue: [UUID] = []
+    private var isRunning = false
+    private var context: ModelContext { Persistence.container.mainContext }
+
+    /// Imagens copiadas e arquivos de imagem (cópias do Finder).
+    static func canRecognize(_ item: ClipItem) -> Bool {
+        switch item.kind {
+        case .image: return true
+        case .file:
+            let urls = item.fileURLs
+            return urls.count == 1 && ClipboardMonitor.isImageFile(urls[0])
+        case .text, .link: return false
+        }
+    }
+
+    func enqueue(_ item: ClipItem) {
+        guard AppSettings.ocrEnabled, !item.ocrDone, Self.canRecognize(item),
+              !queue.contains(item.uuid) else { return }
+        queue.append(item.uuid)
+        runNext()
+    }
+
+    /// Coloca na fila as imagens que ainda não foram lidas (as mais recentes primeiro).
+    func enqueuePending() {
+        guard AppSettings.ocrEnabled else { return }
+        let image = ClipKind.image.rawValue
+        let file = ClipKind.file.rawValue
+        let descriptor = FetchDescriptor<ClipItem>(predicate: #Predicate {
+                                                       !$0.ocrDone && ($0.kindRaw == image || $0.kindRaw == file) },
+                                                   sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
+        for item in (try? context.fetch(descriptor)) ?? [] {
+            enqueue(item)
+        }
+    }
+
+    private func runNext() {
+        guard !isRunning, !queue.isEmpty else { return }
+        isRunning = true
+        let uuid = queue.removeFirst()
+
+        // Busca pelo uuid: o item pode ter sido apagado enquanto esperava na fila.
+        guard let item = fetchItem(uuid), !item.ocrDone else {
+            isRunning = false
+            runNext()
+            return
+        }
+        let imageData = item.kind == .image ? item.imageData : nil
+        let fileURL = item.kind == .file ? item.fileURLs.first : nil
+
+        Task {
+            let text = await Task.detached(priority: .utility) {
+                TextRecognizer.recognize(imageData: imageData, fileURL: fileURL)
+            }.value
+
+            if let item = fetchItem(uuid) {
+                item.ocrText = text
+                item.ocrDone = true
+                try? context.save()
+            }
+            isRunning = false
+            runNext()
+        }
+    }
+
+    private func fetchItem(_ uuid: UUID) -> ClipItem? {
+        var descriptor = FetchDescriptor<ClipItem>(predicate: #Predicate { $0.uuid == uuid })
+        descriptor.fetchLimit = 1
+        return try? context.fetch(descriptor).first
+    }
+}
+
