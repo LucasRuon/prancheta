@@ -21,6 +21,7 @@ final class PanelController: NSObject, NSWindowDelegate {
     private let preview = PreviewController()
     private var panel: ShelfPanel?
     private var keyMonitor: Any?
+    private var scrollMonitor: Any?
     private var isHiding = false
     private let panelHeight: CGFloat = 290
     /// Distância da barra até as bordas da tela.
@@ -139,11 +140,65 @@ final class PanelController: NSObject, NSWindowDelegate {
             // Devolver nil "consome" a tecla; devolver o evento deixa seguir.
             return self.handleKey(event) ? nil : event
         }
+        installScrollMonitor()
     }
 
     private func removeKeyMonitor() {
         if let keyMonitor { NSEvent.removeMonitor(keyMonitor) }
         keyMonitor = nil
+        if let scrollMonitor { NSEvent.removeMonitor(scrollMonitor) }
+        scrollMonitor = nil
+    }
+
+    // MARK: - Rolagem
+
+    /// A fileira de cards só rola na horizontal. A roda do mouse (e o gesto
+    /// vertical do trackpad) manda rolagem vertical, que a fileira ignora; só
+    /// com o Shift ela andava. Aqui a rolagem vertical sobre a fileira vira
+    /// horizontal, sem precisar do Shift.
+    private func installScrollMonitor() {
+        scrollMonitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self] event in
+            guard let self, self.redirectVerticalScroll(event) else { return event }
+            return nil
+        }
+    }
+
+    /// Devolve `true` se o evento foi tratado (rolou a fileira na horizontal).
+    private func redirectVerticalScroll(_ event: NSEvent) -> Bool {
+        // Rolagem já horizontal (Shift, ou dois dedos de lado) segue o caminho normal.
+        guard let panel, event.window === panel, state.modal == nil,
+              abs(event.scrollingDeltaY) > abs(event.scrollingDeltaX),
+              let content = panel.contentView,
+              let scrollView = Self.horizontalScrollView(in: content, atWindowPoint: event.locationInWindow)
+        else { return false }
+        // A roda comum manda "linhas"; o trackpad já manda pontos.
+        let delta = event.hasPreciseScrollingDeltas ? event.scrollingDeltaY : event.scrollingDeltaY * 14
+        Self.scroll(scrollView, byVerticalDelta: delta)
+        return true
+    }
+
+    /// Anda a fileira para o lado: rolar "para baixo" (delta negativo, com a
+    /// rolagem natural) mostra os itens mais à direita, como o Shift faz.
+    static func scroll(_ scrollView: NSScrollView, byVerticalDelta delta: CGFloat) {
+        let clip = scrollView.contentView
+        let maxX = max((scrollView.documentView?.frame.width ?? 0) - clip.bounds.width, 0)
+        let x = min(max(clip.bounds.origin.x - delta, 0), maxX)
+        clip.scroll(to: NSPoint(x: x, y: clip.bounds.origin.y))
+        scrollView.reflectScrolledClipView(clip)
+    }
+
+    /// Acha, sob o ponto, uma rolagem que só anda na horizontal (a fileira de cards).
+    static func horizontalScrollView(in view: NSView, atWindowPoint point: NSPoint) -> NSScrollView? {
+        for subview in view.subviews.reversed() {
+            if let found = horizontalScrollView(in: subview, atWindowPoint: point) { return found }
+        }
+        guard let scrollView = view as? NSScrollView, let document = scrollView.documentView else { return nil }
+        let local = scrollView.convert(point, from: nil)
+        let clip = scrollView.contentView.bounds
+        guard scrollView.bounds.contains(local),
+              document.frame.width > clip.width + 1,
+              document.frame.height <= clip.height + 1 else { return nil }
+        return scrollView
     }
 
     /// Códigos das teclas 1 a 9 da fileira de números.

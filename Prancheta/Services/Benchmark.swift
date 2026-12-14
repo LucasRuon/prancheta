@@ -44,6 +44,27 @@ enum Benchmark {
                 view.displayIfNeeded()
                 CATransaction.flush()
             }
+            // Rolagem do mouse: a mesma lógica que o monitor usa, na barra de verdade.
+            render()
+            if let strip = PanelController.horizontalScrollView(in: view, atWindowPoint: NSPoint(x: 400, y: 100)) {
+                let clip = strip.contentView
+                let maxX = (strip.documentView?.frame.width ?? 0) - clip.bounds.width
+                func x() -> Int { Int(clip.bounds.origin.x.rounded()) }
+                report.append("Rolagem: fileira achada; largura rolável \(Int(maxX)) pt, posição inicial \(x())")
+                PanelController.scroll(strip, byVerticalDelta: -300)
+                report.append("Rolagem: roda para baixo (-300) → posição \(x())  (esperado 300)")
+                PanelController.scroll(strip, byVerticalDelta: 120)
+                report.append("Rolagem: roda para cima (+120) → posição \(x())  (esperado 180)")
+                PanelController.scroll(strip, byVerticalDelta: 9999)
+                report.append("Rolagem: passou do início → posição \(x())  (esperado 0)")
+                PanelController.scroll(strip, byVerticalDelta: -99_999_999)
+                report.append("Rolagem: passou do fim → posição \(x())  (esperado \(Int(maxX)))")
+                PanelController.scroll(strip, byVerticalDelta: 99_999_999)
+            } else {
+                report.append("Rolagem: FALHOU, fileira não encontrada")
+            }
+            let hit = PanelController.horizontalScrollView(in: view, atWindowPoint: NSPoint(x: 400, y: 270))
+            report.append("Rolagem: ponto na barra de cima (y=270) → \(hit == nil ? "ignorado (certo)" : "capturado (errado)")")
             memory("antes de desenhar")
             measure("Desenhar a barra (primeira vez)") { render() }
             memory("depois de desenhar")
