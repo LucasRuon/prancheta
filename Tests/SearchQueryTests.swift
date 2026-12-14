@@ -53,6 +53,15 @@ func runSearchQueryTests() {
     expect(parse("app:slack app:chrome").matchesApp(name: "Slack", bundleID: nil), true, "vários app: (qualquer um)")
     expect(parse("tipo:sensivel").matchesType("text", isSensitive: true), true, "tipo:sensível num texto sensível")
 
+    // Índice de busca (o caminho rápido)
+    let index = SearchQuery.buildIndex(["Reunião às 10h com o Cliente", nil, "Slack", "Pedido nº 48213 APROVADO"])
+    expect(index.contains("reuniao"), true, "índice sem acento e em minúsculas")
+    expect(parse("Reunião cliente").matchesTerms(inIndex: index), true, "índice: palavras com acento e maiúscula")
+    expect(parse("aprovado slack").matchesTerms(inIndex: index), true, "índice: campos diferentes")
+    expect(parse("aprovado faturado").matchesTerms(inIndex: index), false, "índice: falta uma palavra")
+    expect(parse("\"às 10h com\"").matchesTerms(inIndex: index), true, "índice: frase exata")
+    expect(parse("app:slack").matchesTerms(inIndex: index), true, "índice: sem palavras livres, aceita")
+
     // Sugestões
     let apps = ["Slack", "Safari", "Google Chrome", "Ghostty"]
     expect(SearchQuery.suggestions(for: "erro app:s", apps: apps)?.options ?? [],

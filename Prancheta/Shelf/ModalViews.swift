@@ -52,6 +52,7 @@ struct RenameView: View {
     private func save() {
         let trimmed = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         item.title = trimmed.isEmpty ? nil : trimmed
+        item.refreshSearchIndex()
         onClose()
     }
 }

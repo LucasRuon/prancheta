@@ -16,17 +16,34 @@ nonisolated struct SearchQuery: Equatable, Sendable {
         let raw: String
     }
 
-    var filters: [Filter] = []
+    struct DateRange: Equatable, Sendable {
+        let start: Date
+        let end: Date
+    }
+
+    var filters: [Filter] = [] {
+        didSet {
+            // Separados uma vez aqui, e não a cada item conferido (a busca passa por milhares).
+            apps = filters.compactMap { if case .app(let name) = $0.kind { name } else { nil } }
+            types = filters.compactMap { if case .type(let type) = $0.kind { type } else { nil } }
+            dateRanges = filters.compactMap {
+                if case .date(let start, let end) = $0.kind { DateRange(start: start, end: end) } else { nil }
+            }
+        }
+    }
     /// Palavras e frases livres; todas precisam aparecer.
-    var terms: [String] = []
+    var terms: [String] = [] {
+        didSet { termBytes = terms.map { Array(Self.fold($0).utf8) } }
+    }
+
+    private(set) var apps: [String] = []
+    private(set) var types: [String] = []
+    private(set) var dateRanges: [DateRange] = []
+    /// As palavras em minúsculas e sem acento, em bytes, prontas para o `memmem`.
+    private(set) var termBytes: [[UInt8]] = []
 
     var isEmpty: Bool { filters.isEmpty && terms.isEmpty }
-
-    var apps: [String] { filters.compactMap { if case .app(let name) = $0.kind { name } else { nil } } }
-    var types: [String] { filters.compactMap { if case .type(let type) = $0.kind { type } else { nil } } }
-    var dateRanges: [(start: Date, end: Date)] {
-        filters.compactMap { if case .date(let start, let end) = $0.kind { (start, end) } else { nil } }
-    }
+    var hasTerms: Bool { !terms.isEmpty }
 
     static let keys = ["app", "tipo", "data"]
 
@@ -64,6 +81,28 @@ nonisolated struct SearchQuery: Equatable, Sendable {
     }
 
     // MARK: - Conferir um item
+
+    /// Junta os campos de um item num índice de busca (minúsculas, sem acento).
+    /// Calculado uma vez quando o item muda, deixa a busca muito mais rápida.
+    static func buildIndex(_ fields: [String?]) -> String {
+        fold(fields.compactMap { $0 }.joined(separator: "\n"))
+    }
+
+    /// Texto, usando o índice pronto: procura de bytes com `memmem` (função do
+    /// sistema, em C), sem tratar acentos e maiúsculas a cada letra digitada.
+    /// Em 15 mil itens leva poucos milissegundos.
+    func matchesTerms(inIndex index: String) -> Bool {
+        guard !termBytes.isEmpty else { return true }
+        var haystack = index
+        return haystack.withUTF8 { buffer in
+            termBytes.allSatisfy { needle in
+                needle.isEmpty || needle.withUnsafeBytes { term in
+                    buffer.count >= term.count
+                        && memmem(buffer.baseAddress, buffer.count, term.baseAddress, term.count) != nil
+                }
+            }
+        }
+    }
 
     /// Texto: todas as palavras precisam aparecer em algum dos campos.
     func matchesTerms(in fields: [String?]) -> Bool {

@@ -231,6 +231,7 @@ enum BackupService {
             item.ocrDone = backup.ocrText != nil
             item.sensitiveKindRaw = backup.sensitiveKind
             item.recomputeByteSize()
+            item.refreshSearchIndex()
             context.insert(item)
             item.pinboards = backup.pinboardIDs.compactMap { pinboardsByBackupID[$0] }
             added += 1

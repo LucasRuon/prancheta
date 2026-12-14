@@ -58,6 +58,7 @@ final class ClipboardMonitor {
         }
         pruneHistory()
         purgeExpired()
+        buildMissingSearchIndexes()
         if !UserDefaults.standard.bool(forKey: SettingsKey.sensitiveMigrationDone) {
             classifyExistingItems()
             UserDefaults.standard.set(true, forKey: SettingsKey.sensitiveMigrationDone)
@@ -261,6 +262,7 @@ final class ClipboardMonitor {
             context.insert(item)
         }
         item.recomputeByteSize()
+        item.refreshSearchIndex()
 
         item.sensitiveKindRaw = sensitive?.rawValue
         // Favoritos e itens em pinboards não se apagam sozinhos.
@@ -393,6 +395,14 @@ final class ClipboardMonitor {
             context.delete(item)
         }
         if changed { try? context.save() }
+    }
+
+    /// Calcula o índice de busca dos itens que ainda não têm (itens antigos).
+    private func buildMissingSearchIndexes() {
+        let descriptor = FetchDescriptor<ClipItem>(predicate: #Predicate { $0.searchIndex == "" })
+        guard let items = try? context.fetch(descriptor), !items.isEmpty else { return }
+        for item in items { item.refreshSearchIndex() }
+        try? context.save()
     }
 
     /// Marca os itens que já estavam no histórico antes desta versão

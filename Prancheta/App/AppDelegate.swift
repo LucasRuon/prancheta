@@ -10,6 +10,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         PanelController.shared.setup()
         // Atalho global de abrir a barra (padrão ⇧⌘V, muda em Configurações → Atalhos).
         HotKeyCenter.shared.reload()
+        // Primeira abertura: boas-vindas e configuração inicial.
+        WelcomeWindowController.shared.showIfNeeded()
     }
 
     /// Prancheta --exportar arquivo.zip [--com-sensiveis]
@@ -34,6 +36,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 }
             }
             return true
+        }
+
+        if let folder = value(after: "--capturar-boas-vindas") {
+            WelcomeWindowController.shared.renderPages(to: folder)
+            exit(0)
+        }
+
+        if arguments.contains("--medir-desempenho") {
+            Benchmark.run()
+            exit(0)
         }
 
         if let source = value(after: "--importar") {

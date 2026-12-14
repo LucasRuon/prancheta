@@ -58,6 +58,9 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     var isShown: Bool { (panel?.isVisible ?? false) && !isHiding }
 
+    /// Acesso à janela para o modo de medição de desempenho.
+    var panelForBenchmark: NSPanel? { panel }
+
     func toggle() {
         isShown ? hide() : show()
     }
@@ -93,6 +96,7 @@ final class PanelController: NSObject, NSWindowDelegate {
             panel.animator().alphaValue = 1
         }
         installKeyMonitor()
+        WelcomeWindowController.shared.noteShortcutUsed()
     }
 
     func hide(animated: Bool = true) {
@@ -344,6 +348,7 @@ final class PanelController: NSObject, NSWindowDelegate {
             item.linkImageData = nil
         }
         item.recomputeByteSize()
+        item.refreshSearchIndex()
         item.sensitiveKindRaw = AppSettings.sensitiveDetection
             ? SensitiveDetector.detect(text, categories: AppSettings.sensitiveCategories)?.rawValue : nil
         save()
@@ -358,6 +363,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         if AppSettings.sensitiveDetection {
             item.sensitiveKindRaw = SensitiveDetector.detect(text, categories: AppSettings.sensitiveCategories)?.rawValue
         }
+        item.refreshSearchIndex()
         context.insert(item)
         save()
         state.board = .history

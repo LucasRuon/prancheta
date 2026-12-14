@@ -22,7 +22,13 @@ final class ShelfState {
     }
 
     var board: Board = .history
-    var search = ""
+    var search = "" {
+        didSet { if search != oldValue { displayLimit = Self.pageSize } }
+    }
+    /// Quantos cards desenhar. Começa em 300 e cresce ao rolar até o fim: com
+    /// milhares de itens, desenhar (e comparar) tudo a cada letra pesaria.
+    var displayLimit = ShelfState.pageSize
+    static let pageSize = 300
     var selectedID: PersistentIdentifier?
     /// Ids dos cards na tela, na ordem. A interface atualiza; o teclado usa.
     var visibleIDs: [PersistentIdentifier] = []
@@ -95,6 +101,7 @@ final class ShelfState {
     }
 
     func prepareForShow() {
+        displayLimit = Self.pageSize
         search = ""
         selectedID = nil
         modal = nil

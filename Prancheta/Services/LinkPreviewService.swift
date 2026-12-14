@@ -36,6 +36,7 @@ final class LinkPreviewService {
             item.linkImageData = image
             item.linkPreviewLoaded = true
             item.recomputeByteSize()
+            item.refreshSearchIndex()
             try? context.save()
         }
     }
