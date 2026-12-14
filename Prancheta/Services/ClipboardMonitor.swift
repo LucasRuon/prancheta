@@ -333,6 +333,9 @@ final class ClipboardMonitor {
     /// ocupa espaço, então fica.
     private func enforceStorageLimit() {
         guard let limit = AppSettings.storageLimit.bytes else { return }
+        // Dentro do limite (o caso comum): nada a apagar, e sem carregar os itens.
+        let storedBytes = Persistence.totalAttachmentBytes()
+        if storedBytes >= 0, storedBytes <= limit { return }
         let descriptor = FetchDescriptor<ClipItem>(sortBy: [SortDescriptor(\.createdAt)])
         guard let items = try? context.fetch(descriptor) else { return }
 
