@@ -33,7 +33,7 @@ enum Benchmark {
         let controller = PanelController.shared
         controller.setup()
         if let panel = controller.panelForBenchmark, let view = panel.contentView {
-            panel.setFrame(NSRect(x: 0, y: 0, width: 1600, height: 290), display: false)
+            panel.setFrame(NSRect(x: 0, y: 0, width: 1600, height: PanelController.panelHeight), display: false)
             panel.alphaValue = 0
             panel.ignoresMouseEvents = true
             panel.orderFrontRegardless()

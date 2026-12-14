@@ -323,6 +323,7 @@ enum SettingsKey {
     static let sensitiveMigrationDone = "sensitiveMigrationV1Done"
     static let ocrEnabled = "ocrEnabled"
     static let cleanLinksOnCopy = "cleanLinksOnCopy"
+    static let smartSuggestions = "smartSuggestions"
 }
 
 enum AppSettings {
@@ -357,6 +358,7 @@ enum AppSettings {
             SettingsKey.detectDocuments: true,
             SettingsKey.ocrEnabled: true,
             SettingsKey.cleanLinksOnCopy: false,
+            SettingsKey.smartSuggestions: false,
         ])
     }
 
@@ -388,6 +390,7 @@ enum AppSettings {
     }
 
     static var ocrEnabled: Bool { store.bool(forKey: SettingsKey.ocrEnabled) }
+    static var smartSuggestions: Bool { store.bool(forKey: SettingsKey.smartSuggestions) }
     static var cleanLinksOnCopy: Bool { store.bool(forKey: SettingsKey.cleanLinksOnCopy) }
 
     static var sensitiveDetection: Bool { store.bool(forKey: SettingsKey.sensitiveDetection) }

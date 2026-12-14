@@ -5,8 +5,11 @@ struct ClipCardView: View {
     let item: ClipItem
     let isSelected: Bool
     let shortcutLabel: String?
+    /// O nome está sendo editado no próprio cabeçalho.
+    var isRenaming = false
+    var onRename: (String) -> Void = { _ in }
 
-    static let size = CGSize(width: 200, height: 220)
+    static let size = CGSize(width: 230, height: 272)
     private let corner: CGFloat = 12
 
     /// Dado sensível fica escondido até o mouse passar por cima.
@@ -49,9 +52,13 @@ struct ClipCardView: View {
                 if item.sensitiveKind != nil {
                     Image(systemName: "lock.fill").font(.system(size: 10))
                 }
-                Text(item.title ?? item.sensitiveKind?.label ?? item.kind.label)
-                    .font(.system(size: 13, weight: .semibold))
-                    .lineLimit(1)
+                if isRenaming {
+                    InlineNameField(initialText: item.title ?? "", placeholder: item.kind.label, onFinish: onRename)
+                } else {
+                    Text(item.title ?? item.sensitiveKind?.label ?? item.kind.label)
+                        .font(.system(size: 13, weight: .semibold))
+                        .lineLimit(1)
+                }
             }
             // Atualiza o "há X minutos" a cada 30 segundos.
             TimelineView(.periodic(from: .now, by: 30)) { _ in

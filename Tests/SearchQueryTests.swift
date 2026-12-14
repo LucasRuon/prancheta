@@ -30,6 +30,13 @@ func runSearchQueryTests() {
     expect(parse("app:").isEmpty, true, "app: sem valor (digitando) não filtra")
     expect(parse("app:slack data:hoje").filters.map(\.label), ["App: slack", "Data: hoje"], "etiquetas")
 
+    // Quadro (pinboard)
+    let quadro = parse("quadro:\"Links úteis\" erro")
+    expect(quadro.boards, ["Links úteis"], "quadro entre aspas")
+    expect(quadro.matchesBoard(names: ["links uteis"]), true, "quadro sem acento e maiúscula")
+    expect(quadro.matchesBoard(names: ["Outro"]), false, "quadro diferente")
+    expect(parse("").matchesBoard(names: []), true, "sem quadro não filtra")
+
     // Datas
     let hoje = parse("data:hoje")
     expect(hoje.matchesDate(day(14, 12, 1)), true, "data:hoje inclui 00h de hoje")

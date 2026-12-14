@@ -28,6 +28,7 @@ struct ShelfView: View {
     @State private var saveCount = 0
 
     @FocusState private var searchFocused: Bool
+    @AppStorage(SettingsKey.smartSuggestions) private var smartEnabled = false
 
     // Configurações que mudam o que aparece nos menus e nos cards.
     @AppStorage(SettingsKey.pasteDestination) private var pasteDestination = PasteDestination.activeApp.rawValue
@@ -81,6 +82,8 @@ struct ShelfView: View {
         }
         .overlay(alignment: .bottom) { toastView }
         .overlay { modalLayer }
+        .overlayPreferenceValue(FilterButtonAnchor.self) { filterLayer($0) }
+        .animation(.easeOut(duration: 0.16), value: state.isFilterOpen)
         .onChange(of: items.map(\.persistentModelID), initial: true) { _, ids in
             state.visibleIDs = ids
         }
@@ -88,6 +91,11 @@ struct ShelfView: View {
             // Apps que aparecem no histórico recente, do mais usado ao menos usado.
             let counts = Dictionary(recent.compactMap(\.sourceAppName).map { ($0, 1) }, uniquingKeysWith: +)
             state.knownApps = counts.sorted { $0.value > $1.value }.map(\.key)
+            var bundles: [String: String] = [:]
+            for item in allItems {
+                if let name = item.sourceAppName, let id = item.sourceAppBundleID, bundles[name] == nil { bundles[name] = id }
+            }
+            state.knownAppBundles = bundles
         }
         .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave)) { _ in
             fullCache.release()
@@ -131,6 +139,9 @@ struct ShelfView: View {
     private var filteredItems: [ClipItem] {
         let base: [ClipItem]
         switch state.board {
+        case .smart:
+            let byID = Dictionary(allItems.map { ($0.persistentModelID, $0) }, uniquingKeysWith: { first, _ in first })
+            base = state.suggestedIDs.compactMap { byID[$0] }
         case .history:
             base = allItems
         case .favorites:
@@ -153,8 +164,11 @@ struct ShelfView: View {
             Spacer()
 
             searchField
+            filterButton
             filterChips
 
+            BoardTab(title: "Sugestões", showsOrb: true,
+                     isSelected: state.board == .smart) { state.board = .smart }
             BoardTab(title: "Área de transferência", systemImage: "clock",
                      isSelected: state.board == .history) { state.board = .history }
             BoardTab(title: "Favoritos", systemImage: "star.fill",
@@ -165,14 +179,27 @@ struct ShelfView: View {
                 let id = pinboard.persistentModelID
                 BoardTab(title: pinboard.name, dotColor: Color(hex: pinboard.colorHex),
                          isSelected: state.board == .pinboard(id),
+                         isEditing: state.renamingPinboardID == id,
+                         onRename: { controller.finishRename(pinboard, to: $0) },
                          onDropItem: { dropDraggedItem { controller.pin($0, to: pinboard) } }) { state.board = .pinboard(id) }
                     .contextMenu {
-                        Button("Editar pinboard…") { state.modal = .editPinboard(id) }
+                        Button("Renomear") { state.renamingPinboardID = id }
+                        Menu("Cor") {
+                            ForEach(Array(PinboardPalette.colors.enumerated()), id: \.offset) { index, hex in
+                                Toggle(isOn: Binding(
+                                    get: { pinboard.colorHex == hex },
+                                    set: { _ in pinboard.colorHex = hex; controller.save() }
+                                )) {
+                                    Label { Text(PinboardPalette.names[index]) } icon: { Image(nsImage: ColorDot.image(hex: hex)) }
+                                }
+                            }
+                        }
+                        Divider()
                         Button("Excluir pinboard", role: .destructive) { controller.deletePinboard(pinboard) }
                     }
             }
 
-            Button { state.modal = .newPinboard(addingItem: nil) } label: {
+            Button { controller.beginNewPinboard() } label: {
                 Image(systemName: "plus")
                     .font(.system(size: 13, weight: .semibold))
                     .frame(width: 26, height: 26)
@@ -261,6 +288,43 @@ struct ShelfView: View {
         .padding(.trailing, 6)
     }
 
+    /// Botão que abre o popover de filtros.
+    private var filterButton: some View {
+        let active = !SearchQuery.parse(state.search).filters.isEmpty
+        return Button { state.isFilterOpen.toggle() } label: {
+            Image(systemName: active ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+                .font(.system(size: 15))
+                .frame(width: 26, height: 26)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(active ? Color.accentColor : .secondary)
+        .help("Filtrar por tipo, app, quadro e data")
+        .anchorPreference(key: FilterButtonAnchor.self, value: .bounds) { $0 }
+    }
+
+    /// O popover de filtros, preso embaixo do botão, com um fundo que fecha ao clicar fora.
+    @ViewBuilder
+    private func filterLayer(_ anchor: Anchor<CGRect>?) -> some View {
+        if state.isFilterOpen, let anchor {
+            GeometryReader { geo in
+                let rect = geo[anchor]
+                let width: CGFloat = 392
+                let height: CGFloat = min(geo.size.height - rect.maxY - 8, 300)
+                let x = min(max(rect.midX, width / 2 + 12), geo.size.width - width / 2 - 12)
+                ZStack(alignment: .topLeading) {
+                    Color.black.opacity(0.001)
+                        .contentShape(Rectangle())
+                        .onTapGesture { state.isFilterOpen = false }
+                    FilterPopover(state: state, pinboards: pinboards)
+                        .frame(width: width, height: height)
+                        .position(x: x, y: rect.maxY + 8 + height / 2)
+                        .transition(.scale(scale: 0.92, anchor: .top).combined(with: .opacity))
+                }
+            }
+        }
+    }
+
     /// Etiquetas dos filtros reconhecidos; clicar tira o filtro.
     @ViewBuilder
     private var filterChips: some View {
@@ -324,8 +388,21 @@ struct ShelfView: View {
                         let id = item.persistentModelID
                         ClipCardView(item: item,
                                      isSelected: id == state.currentID,
-                                     shortcutLabel: index < 9 ? "\(quickModifier.symbol)\(index + 1)" : nil)
+                                     shortcutLabel: index < 9 ? "\(quickModifier.symbol)\(index + 1)" : nil,
+                                     isRenaming: state.renamingItemID == id,
+                                     onRename: { controller.finishRename(item, to: $0) })
                             .id(id)
+                            .background {
+                                if id == state.currentID {
+                                    GeometryReader { geo in
+                                        Color.clear
+                                            .onAppear { state.selectedCardFrame = geo.frame(in: .global) }
+                                            .onChange(of: geo.frame(in: .global)) { _, frame in
+                                                state.selectedCardFrame = frame
+                                            }
+                                    }
+                                }
+                            }
                             // Um gesto só: dois gestos de clique juntos impedem o arrastar.
                             .onTapGesture {
                                 if (NSApp.currentEvent?.clickCount ?? 1) >= 2 {
@@ -357,7 +434,13 @@ struct ShelfView: View {
             }
         }
         .overlay {
-            if items.isEmpty { emptyState }
+            if state.board == .smart, !(smartEnabled && SmartSuggester.hasAccess) {
+                SmartIntroView(isEnabled: smartEnabled, hasAccess: SmartSuggester.hasAccess,
+                               onAllow: { controller.enableSuggestions() },
+                               onDisable: { controller.disableSuggestions() })
+            } else if items.isEmpty {
+                emptyState
+            }
         }
     }
 
@@ -367,6 +450,7 @@ struct ShelfView: View {
             "Nada encontrado para “\(state.search)”"
         } else {
             switch state.board {
+            case .smart: state.isSuggesting ? "Lendo a janela…" : "Nenhuma sugestão para esta janela"
             case .history: "Copie alguma coisa e ela aparece aqui"
             case .favorites: "Clique com o botão direito num card e escolha Favoritar"
             case .pinboard: "Clique com o botão direito num card e escolha Adicionar ao pinboard"
@@ -409,7 +493,7 @@ struct ShelfView: View {
             Button("Editar") { state.modal = .edit(id) }
                 .keyboardShortcut("e")
         }
-        Button("Renomear") { state.modal = .rename(id) }
+        Button("Renomear") { state.renamingItemID = id }
             .keyboardShortcut("r")
         Button("Excluir", role: .destructive) { controller.delete(item) }
             .keyboardShortcut(.delete, modifiers: [])
@@ -424,7 +508,7 @@ struct ShelfView: View {
                 ))
             }
             if !pinboards.isEmpty { Divider() }
-            Button("Novo pinboard…") { state.modal = .newPinboard(addingItem: id) }
+            Button("Novo pinboard…") { controller.beginNewPinboard(adding: item) }
         }
         Button("Adicionar à Pilha") { StackController.shared.add(item) }
         Button(item.isFavorite ? "Remover dos Favoritos" : "Favoritar") {
@@ -480,10 +564,6 @@ struct ShelfView: View {
                     .onTapGesture { closeModal() }
 
                 switch modal {
-                case .rename(let id):
-                    if let item = controller.item(for: id) {
-                        RenameView(item: item, onClose: closeModal)
-                    }
                 case .edit(let id):
                     if let item = controller.item(for: id) {
                         EditTextView(title: "Editar texto", initialText: item.text,
@@ -500,28 +580,6 @@ struct ShelfView: View {
                                      closeModal()
                                  },
                                  onCancel: closeModal)
-                case .newPinboard(let itemID):
-                    PinboardEditorView(title: "Novo pinboard", initialName: "",
-                                       initialColor: PinboardPalette.colors[pinboards.count % PinboardPalette.colors.count],
-                                       onSave: { name, color in
-                                           let pinboard = controller.createPinboard(name: name, colorHex: color)
-                                           if let itemID, let item = controller.item(for: itemID) {
-                                               controller.toggle(item, in: pinboard)
-                                           }
-                                           closeModal()
-                                       },
-                                       onCancel: closeModal)
-                case .editPinboard(let id):
-                    if let pinboard = controller.pinboard(for: id) {
-                        PinboardEditorView(title: "Editar pinboard", initialName: pinboard.name,
-                                           initialColor: pinboard.colorHex,
-                                           onSave: { name, color in
-                                               pinboard.name = name
-                                               pinboard.colorHex = color
-                                               closeModal()
-                                           },
-                                           onCancel: closeModal)
-                    }
                 case .confirmClear:
                     ConfirmClearView(onConfirm: {
                         controller.clearHistory()
@@ -544,7 +602,12 @@ struct BoardTab: View {
     let title: String
     var systemImage: String?
     var dotColor: Color?
+    /// Mostra a esfera animada no lugar do ícone (aba Sugestões).
+    var showsOrb = false
     let isSelected: Bool
+    /// O nome está sendo digitado na própria aba.
+    var isEditing = false
+    var onRename: (String) -> Void = { _ in }
     /// Se definido, a aba aceita cards soltos nela.
     var onDropItem: (() -> Bool)?
     let action: () -> Void
@@ -552,12 +615,36 @@ struct BoardTab: View {
     @State private var isTargeted = false
 
     var body: some View {
+        if isEditing {
+            editingTab
+        } else {
+            tab
+        }
+    }
+
+    /// Aba em edição: círculo da cor, campo com o nome selecionado e anel de destaque.
+    private var editingTab: some View {
+        HStack(spacing: 6) {
+            if let dotColor { Circle().fill(dotColor).frame(width: 9, height: 9) }
+            InlineNameField(initialText: title, placeholder: "Nome do pinboard",
+                            font: .system(size: 12, weight: .medium), onFinish: onRename)
+                .frame(minWidth: 70, maxWidth: 160)
+                .fixedSize(horizontal: true, vertical: false)
+        }
+        .padding(.horizontal, 11)
+        .padding(.vertical, 5)
+        .background(Color.white.opacity(0.16), in: Capsule())
+        .overlay { Capsule().strokeBorder(Color.accentColor, lineWidth: 2) }
+    }
+
+    private var tab: some View {
         Button(action: action) {
             HStack(spacing: 6) {
                 if let systemImage {
                     Image(systemName: systemImage)
                         .font(.system(size: 11, weight: .semibold))
                 }
+                if showsOrb { SmartOrb(size: 15) }
                 if let dotColor {
                     Circle().fill(dotColor).frame(width: 9, height: 9)
                 }
@@ -666,4 +753,26 @@ final class ItemCache {
     }
 
     func release() { loaded = nil }
+}
+
+/// Posição do botão de filtros, para o popover se prender nele.
+struct FilterButtonAnchor: PreferenceKey {
+    static var defaultValue: Anchor<CGRect>?
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
+        value = value ?? nextValue()
+    }
+}
+
+/// Bolinha colorida para menus (imagem que não vira "template" e mantém a cor).
+enum ColorDot {
+    static func image(hex: String) -> NSImage {
+        let size = NSSize(width: 12, height: 12)
+        let image = NSImage(size: size, flipped: false) { rect in
+            NSColor(Color(hex: hex)).setFill()
+            NSBezierPath(ovalIn: rect.insetBy(dx: 1, dy: 1)).fill()
+            return true
+        }
+        image.isTemplate = false
+        return image
+    }
 }

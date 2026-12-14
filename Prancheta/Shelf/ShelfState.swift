@@ -1,3 +1,4 @@
+import CoreGraphics
 import Observation
 import SwiftData
 
@@ -7,16 +8,14 @@ import SwiftData
 @Observable
 final class ShelfState {
     enum Board: Hashable {
+        case smart
         case history
         case favorites
         case pinboard(PersistentIdentifier)
     }
 
     enum Modal: Equatable {
-        case rename(PersistentIdentifier)
         case edit(PersistentIdentifier)
-        case newPinboard(addingItem: PersistentIdentifier?)
-        case editPinboard(PersistentIdentifier)
         case confirmClear
         case newText
     }
@@ -30,6 +29,20 @@ final class ShelfState {
     var displayLimit = ShelfState.pageSize
     static let pageSize = 300
     var selectedID: PersistentIdentifier?
+    /// Posição do card selecionado na janela da barra (origem no canto superior
+    /// esquerdo). A pré-visualização nasce dali; sem observação para não redesenhar.
+    @ObservationIgnored var selectedCardFrame: CGRect = .zero
+    /// Card cujo nome está sendo editado ali mesmo, no cabeçalho.
+    var renamingItemID: PersistentIdentifier?
+    /// Pinboard cujo nome está sendo editado na própria aba.
+    var renamingPinboardID: PersistentIdentifier?
+    /// Popover com os filtros (tipo, app, quadro, data).
+    var isFilterOpen = false
+    /// Nome do app → bundle id, para mostrar o ícone nos filtros.
+    /// Itens sugeridos para a janela onde se vai colar (aba Sugestões).
+    var suggestedIDs: [PersistentIdentifier] = []
+    var isSuggesting = false
+    var knownAppBundles: [String: String] = [:]
     /// Ids dos cards na tela, na ordem. A interface atualiza; o teclado usa.
     var visibleIDs: [PersistentIdentifier] = []
     var modal: Modal?
@@ -79,6 +92,24 @@ final class ShelfState {
         focusSearchRequest += 1
     }
 
+    /// O filtro `raw` (ex.: `tipo:imagem`) está na busca?
+    func hasFilter(_ raw: String) -> Bool {
+        let wanted = SearchQuery.fold(raw)
+        return SearchQuery.tokenize(search).contains { SearchQuery.fold($0) == wanted }
+    }
+
+    /// Liga ou desliga um filtro escrevendo (ou tirando) o trecho na busca.
+    func toggleFilter(_ raw: String) {
+        let wanted = SearchQuery.fold(raw)
+        var tokens = SearchQuery.tokenize(search)
+        if let index = tokens.firstIndex(where: { SearchQuery.fold($0) == wanted }) {
+            tokens.remove(at: index)
+        } else {
+            tokens.append(raw)
+        }
+        search = tokens.isEmpty ? "" : tokens.joined(separator: " ") + " "
+    }
+
     /// Tira um filtro (clicando na etiqueta).
     func remove(filter: SearchQuery.Filter) {
         search = search.replacingOccurrences(of: filter.raw, with: "")
@@ -105,6 +136,9 @@ final class ShelfState {
         search = ""
         selectedID = nil
         modal = nil
+        renamingItemID = nil
+        renamingPinboardID = nil
+        isFilterOpen = false
         draggingItemID = nil
         toast = nil
         focusSearchRequest += 1

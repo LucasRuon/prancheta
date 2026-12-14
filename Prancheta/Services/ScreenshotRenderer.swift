@@ -22,10 +22,10 @@ enum ScreenshotRenderer {
         let wallpaperImage = wallpaper.flatMap { NSImage(contentsOf: $0) }
         let shelf = ShelfView(state: controller.state, controller: controller)
             .modelContainer(Persistence.container)
-            .frame(height: 290)
+            .frame(height: PanelController.panelHeight)
             .padding(10)
             .shadow(color: .black.opacity(0.35), radius: 20, y: 8)
-            .frame(width: 1480, height: 520, alignment: .bottom)
+            .frame(width: 1480, height: 600, alignment: .bottom)
             .background {
                 // Fundo como camada de trás: não muda o tamanho do quadro.
                 if let wallpaperImage {

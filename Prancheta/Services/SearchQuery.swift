@@ -10,6 +10,7 @@ nonisolated struct SearchQuery: Equatable, Sendable {
             case app(String)
             case type(String) // text, link, image, file, sensitive
             case date(start: Date, end: Date)
+            case board(String)
         }
         let kind: Kind
         let label: String
@@ -26,6 +27,7 @@ nonisolated struct SearchQuery: Equatable, Sendable {
             // Separados uma vez aqui, e não a cada item conferido (a busca passa por milhares).
             apps = filters.compactMap { if case .app(let name) = $0.kind { name } else { nil } }
             types = filters.compactMap { if case .type(let type) = $0.kind { type } else { nil } }
+            boards = filters.compactMap { if case .board(let name) = $0.kind { name } else { nil } }
             dateRanges = filters.compactMap {
                 if case .date(let start, let end) = $0.kind { DateRange(start: start, end: end) } else { nil }
             }
@@ -39,6 +41,7 @@ nonisolated struct SearchQuery: Equatable, Sendable {
     private(set) var apps: [String] = []
     private(set) var types: [String] = []
     private(set) var dateRanges: [DateRange] = []
+    private(set) var boards: [String] = []
     /// As palavras em minúsculas e sem acento, em bytes, prontas para o `memmem`.
     private(set) var termBytes: [[UInt8]] = []
 
@@ -66,6 +69,8 @@ nonisolated struct SearchQuery: Equatable, Sendable {
                 } else {
                     query.terms.append(unquote(token))
                 }
+            case "quadro", "board", "pinboard":
+                query.filters.append(Filter(kind: .board(value), label: "Quadro: \(value)", raw: token))
             case "data", "quando", "date":
                 if let range = dateRange(for: value, now: now, calendar: calendar) {
                     query.filters.append(Filter(kind: .date(start: range.start, end: range.end),
@@ -125,6 +130,14 @@ nonisolated struct SearchQuery: Equatable, Sendable {
     func matchesType(_ type: String, isSensitive: Bool) -> Bool {
         guard !types.isEmpty else { return true }
         return types.contains { $0 == type || ($0 == "sensitive" && isSensitive) }
+    }
+
+    /// Quadro (pinboard): basta o item estar em um dos `quadro:`.
+    func matchesBoard(names: [String]) -> Bool {
+        guard !boards.isEmpty else { return true }
+        return boards.contains { board in
+            names.contains { SearchQuery.fold($0) == SearchQuery.fold(board) }
+        }
     }
 
     func matchesDate(_ date: Date) -> Bool {
@@ -208,7 +221,7 @@ nonisolated struct SearchQuery: Equatable, Sendable {
     private static func splitKey(_ token: String) -> (String, String)? {
         guard let colon = token.firstIndex(of: ":") else { return nil }
         let key = fold(String(token[..<colon]))
-        guard ["app", "tipo", "type", "data", "quando", "date"].contains(key) else { return nil }
+        guard ["app", "tipo", "type", "data", "quando", "date", "quadro", "board", "pinboard"].contains(key) else { return nil }
         return (key, unquote(String(token[token.index(after: colon)...])))
     }
 

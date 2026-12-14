@@ -6,6 +6,7 @@ extension SearchQuery {
     func matches(_ item: ClipItem) -> Bool {
         if !types.isEmpty, !matchesType(item.kind.rawValue, isSensitive: item.sensitiveKindRaw != nil) { return false }
         if !apps.isEmpty, !matchesApp(name: item.sourceAppName, bundleID: item.sourceAppBundleID) { return false }
+        if !boards.isEmpty, !matchesBoard(names: item.pinboards.map(\.name)) { return false }
         if !dateRanges.isEmpty, !matchesDate(item.createdAt) { return false }
         guard hasTerms else { return true }
         let index = item.searchIndex

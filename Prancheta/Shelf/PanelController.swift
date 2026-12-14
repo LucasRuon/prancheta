@@ -23,7 +23,9 @@ final class PanelController: NSObject, NSWindowDelegate {
     private var keyMonitor: Any?
     private var scrollMonitor: Any?
     private var isHiding = false
-    private let panelHeight: CGFloat = 290
+    /// Altura da barra: o card mais o espaço das abas, da busca e das margens.
+    static let panelHeight: CGFloat = ClipCardView.size.height + 70
+    private var panelHeight: CGFloat { Self.panelHeight }
     /// Distância da barra até as bordas da tela.
     private let screenMargin: CGFloat = 8
 
@@ -86,6 +88,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         let front = NSWorkspace.shared.frontmostApplication
         state.targetAppName = front?.bundleIdentifier == Bundle.main.bundleIdentifier ? nil : front?.localizedName
         state.prepareForShow()
+        refreshSuggestions(for: front)
 
         panel.setFrame(target.offsetBy(dx: 0, dy: -panelHeight * 0.3), display: false)
         panel.alphaValue = 0
@@ -214,6 +217,22 @@ final class PanelController: NSObject, NSWindowDelegate {
             return false
         }
 
+        // Renomeando ali mesmo: Esc cancela, o resto é digitação (Enter confirma no campo).
+        if state.renamingItemID != nil || state.renamingPinboardID != nil {
+            if event.keyCode == 53 {
+                state.renamingItemID = nil
+                state.renamingPinboardID = nil
+                return true
+            }
+            return false
+        }
+
+        // Popover de filtros aberto: Esc fecha.
+        if state.isFilterOpen, event.keyCode == 53 {
+            state.isFilterOpen = false
+            return true
+        }
+
         let plainModifier = AppSettings.plainTextModifier.flag
         let quickModifier = AppSettings.quickPasteModifier.flag
 
@@ -249,7 +268,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         switch event.keyCode {
         case 53: // Esc: fecha a pré-visualização, depois limpa a busca, depois a barra
             if preview.isShown {
-                preview.hide()
+                preview.hide(cardFrame: selectedCardScreenFrame)
             } else if !state.search.isEmpty {
                 state.search = ""
             } else {
@@ -287,7 +306,7 @@ final class PanelController: NSObject, NSWindowDelegate {
             }
             return true
         case "r":
-            if let item = currentItem { state.modal = .rename(item.persistentModelID) }
+            if let item = currentItem { state.renamingItemID = item.persistentModelID }
             return true
         case "n":
             state.modal = .newText
@@ -309,10 +328,39 @@ final class PanelController: NSObject, NSWindowDelegate {
         }
     }
 
+    /// Lê a janela do app da frente e atualiza a aba Sugestões (se ligada e liberada).
+    private func refreshSuggestions(for app: NSRunningApplication?) {
+        state.suggestedIDs = []
+        guard AppSettings.smartSuggestions, SmartSuggester.hasAccess, let app,
+              app.bundleIdentifier != Bundle.main.bundleIdentifier else { return }
+        state.isSuggesting = true
+        let pid = app.processIdentifier
+        let bundleID = app.bundleIdentifier
+        Task { @MainActor in
+            let ids = await SmartSuggester.shared.suggest(forProcess: pid, bundleID: bundleID)
+            state.suggestedIDs = ids
+            state.isSuggesting = false
+        }
+    }
+
+    /// Botão "Permitir Acesso à Tela…" / "Ativar Sugestões".
+    func enableSuggestions() {
+        UserDefaults.standard.set(true, forKey: SettingsKey.smartSuggestions)
+        if !SmartSuggester.hasAccess { SmartSuggester.requestAccess() }
+        state.toast = SmartSuggester.hasAccess ? "Sugestões ativadas" : "Libere a Prancheta em Gravação de Tela e reabra o app"
+        refreshSuggestions(for: NSWorkspace.shared.frontmostApplication)
+    }
+
+    func disableSuggestions() {
+        UserDefaults.standard.set(false, forKey: SettingsKey.smartSuggestions)
+        state.suggestedIDs = []
+        state.board = .history
+    }
+
     /// Passa para a aba seguinte (ou anterior): histórico, favoritos, pinboards.
     private func switchBoard(by offset: Int) {
         let pinboards = (try? context.fetch(FetchDescriptor<Pinboard>(sortBy: [SortDescriptor(\.createdAt)]))) ?? []
-        let boards: [ShelfState.Board] = [.history, .favorites] + pinboards.map { .pinboard($0.persistentModelID) }
+        let boards: [ShelfState.Board] = [.smart, .history, .favorites] + pinboards.map { .pinboard($0.persistentModelID) }
         let index = boards.firstIndex(of: state.board) ?? 0
         state.board = boards[(index + offset + boards.count) % boards.count]
         state.selectedID = nil
@@ -442,7 +490,7 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     func togglePreview() {
         if preview.isShown {
-            preview.hide()
+            preview.hide(cardFrame: selectedCardScreenFrame)
         } else {
             showPreview()
         }
@@ -454,12 +502,20 @@ final class PanelController: NSObject, NSWindowDelegate {
         showPreview()
     }
 
+    /// O card selecionado em coordenadas de tela (a janela conta de cima para baixo).
+    private var selectedCardScreenFrame: NSRect? {
+        let card = state.selectedCardFrame
+        guard let panel, card != .zero else { return nil }
+        return NSRect(x: panel.frame.minX + card.minX, y: panel.frame.maxY - card.maxY,
+                      width: card.width, height: card.height)
+    }
+
     private func showPreview() {
         guard let panel, let screen = panel.screen, let item = currentItem else {
             preview.hide()
             return
         }
-        preview.show(item, above: panel.frame, on: screen)
+        preview.show(item, above: panel.frame, on: screen, from: selectedCardScreenFrame)
     }
 
     func toggleFavorite(_ item: ClipItem) {
@@ -506,6 +562,35 @@ final class PanelController: NSObject, NSWindowDelegate {
         context.insert(pinboard)
         save()
         return pinboard
+    }
+
+    /// Cria o pinboard já em edição na barra de abas ("Sem Título"), como no Paste.
+    func beginNewPinboard(adding item: ClipItem? = nil) {
+        let count = (try? context.fetchCount(FetchDescriptor<Pinboard>())) ?? 0
+        let pinboard = createPinboard(name: "Sem Título",
+                                      colorHex: PinboardPalette.colors[count % PinboardPalette.colors.count])
+        if let item { toggle(item, in: pinboard) }
+        state.board = .pinboard(pinboard.persistentModelID)
+        state.renamingPinboardID = pinboard.persistentModelID
+    }
+
+    /// Confirma o nome digitado na aba (vazio mantém o nome atual).
+    func finishRename(_ pinboard: Pinboard, to text: String) {
+        guard state.renamingPinboardID == pinboard.persistentModelID else { return }
+        state.renamingPinboardID = nil
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !trimmed.isEmpty { pinboard.name = trimmed }
+        save()
+    }
+
+    /// Confirma o nome digitado no card (vazio volta para o nome do tipo).
+    func finishRename(_ item: ClipItem, to text: String) {
+        guard state.renamingItemID == item.persistentModelID else { return }
+        state.renamingItemID = nil
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        item.title = trimmed.isEmpty ? nil : trimmed
+        item.refreshSearchIndex()
+        save()
     }
 
     func deletePinboard(_ pinboard: Pinboard) {
