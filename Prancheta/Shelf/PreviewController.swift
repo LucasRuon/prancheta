@@ -126,7 +126,7 @@ final class PreviewController {
             opacities.reverse()
         }
 
-        let duration: CFTimeInterval = opening ? 0.46 : 0.28
+        let duration: CFTimeInterval = opening ? 0.34 : 0.22
 
         let move = CAKeyframeAnimation(keyPath: "transform")
         move.values = transforms
