@@ -100,7 +100,6 @@ final class PanelController: NSObject, NSWindowDelegate {
             panel.animator().alphaValue = 1
         }
         installKeyMonitor()
-        installScrollMonitor()
         WelcomeWindowController.shared.noteShortcutUsed()
     }
 
