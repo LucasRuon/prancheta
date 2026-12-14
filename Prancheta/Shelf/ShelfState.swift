@@ -18,9 +18,12 @@ final class ShelfState {
         case edit(PersistentIdentifier)
         case confirmClear
         case newText
+        case confirmDeleteSelection
     }
 
-    var board: Board = .history
+    var board: Board = .history {
+        didSet { if board != oldValue { clearMultiSelection() } }
+    }
     var search = "" {
         didSet { if search != oldValue { displayLimit = Self.pageSize } }
     }
@@ -29,6 +32,11 @@ final class ShelfState {
     var displayLimit = ShelfState.pageSize
     static let pageSize = 300
     var selectedID: PersistentIdentifier?
+    /// Seleção de vários cards, na ordem em que serão colados (a ordem em que
+    /// foram escolhidos). Vazia = só o card selecionado, como sempre foi.
+    var multiSelection: [PersistentIdentifier] = []
+    /// Ponta fixa do ⇧+clique e do ⇧+setas.
+    @ObservationIgnored var selectionAnchor: PersistentIdentifier?
     /// Posição do card selecionado na janela da barra (origem no canto superior
     /// esquerdo). A pré-visualização nasce dali; sem observação para não redesenhar.
     @ObservationIgnored var selectedCardFrame: CGRect = .zero
@@ -44,7 +52,15 @@ final class ShelfState {
     var isSuggesting = false
     var knownAppBundles: [String: String] = [:]
     /// Ids dos cards na tela, na ordem. A interface atualiza; o teclado usa.
-    var visibleIDs: [PersistentIdentifier] = []
+    var visibleIDs: [PersistentIdentifier] = [] {
+        didSet {
+            // Quem saiu da tela (busca mudou, item apagado) sai da seleção.
+            guard !multiSelection.isEmpty else { return }
+            let visible = Set(visibleIDs)
+            let kept = multiSelection.filter(visible.contains)
+            if kept.count != multiSelection.count { setMultiSelection(kept) }
+        }
+    }
     var modal: Modal?
     var canPasteDirectly = false
     /// Nome do app onde o item vai ser colado ("Colar em Ghostty").
@@ -129,9 +145,88 @@ final class ShelfState {
         let index = currentID.flatMap { visibleIDs.firstIndex(of: $0) } ?? 0
         let next = min(max(index + offset, 0), visibleIDs.count - 1)
         selectedID = visibleIDs[next]
+        selectionAnchor = selectedID
+        clearMultiSelection()
+    }
+
+    /// ⇧+setas: estica a seleção para o card ao lado.
+    func extendSelection(by offset: Int) {
+        guard !visibleIDs.isEmpty else { return }
+        let index = currentID.flatMap { visibleIDs.firstIndex(of: $0) } ?? 0
+        let next = min(max(index + offset, 0), visibleIDs.count - 1)
+        extendSelection(to: visibleIDs[next])
+    }
+
+    // MARK: Seleção múltipla
+
+    var isMultiSelecting: Bool { multiSelection.count > 1 }
+
+    /// O card está selecionado (sozinho ou junto com outros)?
+    func isSelected(_ id: PersistentIdentifier) -> Bool {
+        isMultiSelecting ? multiSelection.contains(id) : id == currentID
+    }
+
+    /// Posição do card na seleção (1, 2, 3…), para mostrar a ordem de colagem.
+    func selectionNumber(of id: PersistentIdentifier) -> Int? {
+        guard isMultiSelecting, let index = multiSelection.firstIndex(of: id) else { return nil }
+        return index + 1
+    }
+
+    /// Itens que as ações valem: a seleção, ou só o card atual.
+    var targetIDs: [PersistentIdentifier] {
+        if isMultiSelecting { return multiSelection }
+        return currentID.map { [$0] } ?? []
+    }
+
+    /// ⌘+clique: põe o card na seleção ou tira dela.
+    func toggleInSelection(_ id: PersistentIdentifier) {
+        var list = multiSelection
+        if list.isEmpty, let current = currentID { list = [current] }
+        if let index = list.firstIndex(of: id) {
+            list.remove(at: index)
+        } else {
+            list.append(id)
+        }
+        selectedID = id
+        selectionAnchor = id
+        setMultiSelection(list)
+    }
+
+    /// ⇧+clique e ⇧+setas: seleciona do ponto fixo até o card `id`, na ordem da tela.
+    func extendSelection(to id: PersistentIdentifier) {
+        let anchor = selectionAnchor.flatMap { visibleIDs.contains($0) ? $0 : nil } ?? currentID
+        guard let anchor, let from = visibleIDs.firstIndex(of: anchor),
+              let to = visibleIDs.firstIndex(of: id) else { return }
+        selectionAnchor = anchor
+        selectedID = id
+        // Do ponto fixo até o card novo; se foi para a esquerda, a ordem segue o gesto.
+        let range = from <= to ? Array(visibleIDs[from...to]) : Array(visibleIDs[to...from].reversed())
+        setMultiSelection(range)
+    }
+
+    func selectAll() {
+        guard !visibleIDs.isEmpty else { return }
+        selectionAnchor = visibleIDs.first
+        setMultiSelection(visibleIDs)
+    }
+
+    func clearMultiSelection() {
+        if !multiSelection.isEmpty { multiSelection = [] }
+    }
+
+    /// Com um card só não há "seleção múltipla": volta ao modo normal nele.
+    private func setMultiSelection(_ list: [PersistentIdentifier]) {
+        if list.count > 1 {
+            multiSelection = list
+        } else {
+            multiSelection = []
+            if let only = list.first { selectedID = only }
+        }
     }
 
     func prepareForShow() {
+        multiSelection = []
+        selectionAnchor = nil
         displayLimit = Self.pageSize
         search = ""
         selectedID = nil

@@ -64,6 +64,29 @@ struct EditTextView: View {
     }
 }
 
+struct ConfirmDeleteSelectionView: View {
+    let count: Int
+    let onConfirm: () -> Void
+    let onCancel: () -> Void
+
+    var body: some View {
+        ModalCard(title: "Excluir \(count) itens?") {
+            Text("Não dá para desfazer. Se algum estiver em favoritos ou pinboards, ele também sai de lá.")
+                .font(.system(size: 12))
+                .foregroundStyle(.secondary)
+            HStack {
+                Spacer()
+                Button("Cancelar", action: onCancel)
+                    .keyboardShortcut(.cancelAction)
+                Button("Excluir", role: .destructive, action: onConfirm)
+                    .buttonStyle(.borderedProminent)
+                    .tint(.red)
+                    .keyboardShortcut(.defaultAction)
+            }
+        }
+    }
+}
+
 struct ConfirmClearView: View {
     let onConfirm: () -> Void
     let onCancel: () -> Void

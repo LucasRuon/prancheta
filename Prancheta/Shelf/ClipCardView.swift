@@ -4,6 +4,8 @@ import SwiftUI
 struct ClipCardView: View {
     let item: ClipItem
     let isSelected: Bool
+    /// Posição na seleção múltipla (1, 2, 3…): a ordem em que os itens serão colados.
+    var selectionNumber: Int?
     let shortcutLabel: String?
     /// O nome está sendo editado no próprio cabeçalho.
     var isRenaming = false
@@ -29,6 +31,16 @@ struct ClipCardView: View {
             RoundedRectangle(cornerRadius: corner, style: .continuous)
                 .strokeBorder(isSelected ? Color.accentColor : Color.white.opacity(0.07),
                               lineWidth: isSelected ? 3 : 1)
+        }
+        .overlay(alignment: .bottomTrailing) {
+            if let selectionNumber {
+                Text("\(selectionNumber)")
+                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                    .foregroundStyle(.white)
+                    .frame(minWidth: 22, minHeight: 22)
+                    .background(Color.accentColor, in: Capsule())
+                    .padding(8)
+            }
         }
         .shadow(color: .black.opacity(0.3), radius: 6, y: 3)
         .contentShape(RoundedRectangle(cornerRadius: corner, style: .continuous))

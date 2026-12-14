@@ -269,26 +269,36 @@ final class PanelController: NSObject, NSWindowDelegate {
         case 53: // Esc: fecha a pré-visualização, depois limpa a busca, depois a barra
             if preview.isShown {
                 preview.hide(cardFrame: selectedCardScreenFrame)
+            } else if state.isMultiSelecting {
+                state.clearMultiSelection()
             } else if !state.search.isEmpty {
                 state.search = ""
             } else {
                 hide()
             }
             return true
-        case 123 where !command: // ←
-            state.moveSelection(by: -1)
+        case 123 where !command: // ←  (⇧← estica a seleção)
+            if flags.contains(.shift) { state.extendSelection(by: -1) } else { state.moveSelection(by: -1) }
             return true
-        case 124 where !command: // →
-            state.moveSelection(by: 1)
+        case 124 where !command: // →  (⇧→ estica a seleção)
+            if flags.contains(.shift) { state.extendSelection(by: 1) } else { state.moveSelection(by: 1) }
             return true
         case 36, 76: // Return / Enter (com o modificador de texto simples: sem formatação)
-            if let item = currentItem { paste(item, plainText: flags.contains(plainModifier)) }
+            if state.isMultiSelecting {
+                pasteSelection(plainText: flags.contains(plainModifier))
+            } else if let item = currentItem {
+                paste(item, plainText: flags.contains(plainModifier))
+            }
             return true
         case 49 where state.search.isEmpty && flags.isEmpty: // Espaço
             togglePreview()
             return true
         case 51 where command || state.search.isEmpty: // ⌫ (com a busca vazia) ou ⌘⌫
-            if let item = currentItem { delete(item) }
+            if state.isMultiSelecting {
+                state.modal = .confirmDeleteSelection
+            } else if let item = currentItem {
+                delete(item)
+            }
             return true
         default:
             break
@@ -298,7 +308,14 @@ final class PanelController: NSObject, NSWindowDelegate {
 
         switch characters.lowercased() {
         case "c" where state.search.isEmpty:
-            if let item = currentItem { copy(item) }
+            if state.isMultiSelecting {
+                copySelection()
+            } else if let item = currentItem {
+                copy(item)
+            }
+            return true
+        case "a" where state.search.isEmpty:
+            state.selectAll()
             return true
         case "e":
             if let item = currentItem, item.kind == .text || item.kind == .link {
@@ -364,11 +381,15 @@ final class PanelController: NSObject, NSWindowDelegate {
         let index = boards.firstIndex(of: state.board) ?? 0
         state.board = boards[(index + offset + boards.count) % boards.count]
         state.selectedID = nil
+        state.clearMultiSelection()
     }
 
     // MARK: - Ações sobre os itens
 
     var currentItem: ClipItem? { state.currentID.flatMap(item(for:)) }
+
+    /// Os itens que a ação vale: a seleção múltipla, ou só o card atual.
+    var selectedItems: [ClipItem] { state.targetIDs.compactMap(item(for:)) }
 
     func item(for id: PersistentIdentifier) -> ClipItem? {
         context.model(for: id) as? ClipItem
@@ -419,6 +440,82 @@ final class PanelController: NSObject, NSWindowDelegate {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
             PasteService.sendPasteShortcut()
         }
+    }
+
+    /// Cola todos os itens selecionados, na ordem da seleção.
+    func pasteSelection(plainText: Bool = false) {
+        let items = selectedItems
+        guard items.count > 1 else {
+            if let item = items.first { paste(item, plainText: plainText) }
+            return
+        }
+        guard AppSettings.pasteDestination == .activeApp else { return copySelection() }
+
+        PasteService.copy(items)
+        SoundEffects.play()
+        hide(animated: false)
+
+        guard PasteService.canPasteDirectly else {
+            PasteService.requestPermission()
+            return
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
+            PasteService.sendPasteShortcut()
+        }
+    }
+
+    /// Copia todos os itens selecionados, sem colar.
+    func copySelection() {
+        let items = selectedItems
+        guard items.count > 1 else {
+            if let item = items.first { copy(item) }
+            return
+        }
+        PasteService.copy(items)
+        SoundEffects.play()
+        hide()
+    }
+
+    /// Apaga todos os itens selecionados; a seleção passa para o card ao lado.
+    func deleteSelection() {
+        let items = selectedItems
+        guard items.count > 1 else {
+            if let item = items.first { delete(item) }
+            return
+        }
+        let doomed = Set(items.map(\.persistentModelID))
+        let visible = state.visibleIDs
+        let lastIndex = visible.lastIndex(where: doomed.contains) ?? 0
+        let next = visible[(lastIndex + 1)...].first { !doomed.contains($0) }
+            ?? visible.last { !doomed.contains($0) }
+        state.clearMultiSelection()
+        state.selectedID = next
+        state.selectionAnchor = next
+        items.forEach(context.delete)
+        save()
+        showToast("\(items.count) itens excluídos")
+    }
+
+    func markFavorite(_ items: [ClipItem]) {
+        for item in items where !item.isFavorite {
+            item.isFavorite = true
+            item.expiresAt = nil
+        }
+        save()
+        showToast("\(items.count) itens nos Favoritos")
+    }
+
+    func pin(_ items: [ClipItem], to pinboard: Pinboard) {
+        for item in items where !item.pinboards.contains(pinboard) {
+            item.pinboards.append(pinboard)
+            item.expiresAt = nil
+        }
+        save()
+        showToast("\(items.count) itens fixados em “\(pinboard.name)”")
+    }
+
+    func addToStack(_ items: [ClipItem]) {
+        items.forEach { StackController.shared.add($0) }
     }
 
     /// Só copia, sem colar.
@@ -619,7 +716,12 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     /// Conteúdo entregue quando um card é arrastado para outro app.
     func dragProvider(for item: ClipItem) -> NSItemProvider {
-        ClipDrag.provider(for: item)
+        // Arrastar um card da seleção leva a seleção toda (quando são só textos e links).
+        if state.isMultiSelecting, state.multiSelection.contains(item.persistentModelID),
+           let combined = ClipDrag.combinedTextProvider(for: selectedItems) {
+            return combined
+        }
+        return ClipDrag.provider(for: item)
     }
 
     func save() {
