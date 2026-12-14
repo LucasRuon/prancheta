@@ -14,6 +14,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         WelcomeWindowController.shared.showIfNeeded()
     }
 
+    func applicationWillTerminate(_ notification: Notification) {
+        OCRService.shared.flush()
+    }
+
     /// Prancheta --exportar arquivo.zip [--com-sensiveis]
     /// Prancheta --importar arquivo.zip
     private func runCommandLineIfRequested() -> Bool {
