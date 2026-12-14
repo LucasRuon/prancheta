@@ -38,6 +38,14 @@ final class OCRService {
 
     private var queue: [UUID] = []
     private var isRunning = false
+    /// Resultados lidos e ainda não aplicados aos itens.
+    ///
+    /// Alterar um item (mesmo sem salvar) faz a lista da barra recarregar todos
+    /// os itens do banco, na thread principal (1,4 s com 16 mil itens). Com 2 mil
+    /// imagens na fila, aplicar uma por vez deixava o app travado por horas.
+    /// Por isso o resultado espera na memória e vai para os itens em lotes.
+    private var results: [(uuid: UUID, text: String?)] = []
+    private static let batchSize = 25
     private var context: ModelContext { Persistence.container.mainContext }
 
     /// Imagens copiadas e arquivos de imagem (cópias do Finder).
@@ -90,15 +98,27 @@ final class OCRService {
                 TextRecognizer.recognize(imageData: imageData, fileURL: fileURL)
             }.value
 
-            if let item = fetchItem(uuid) {
-                item.ocrText = text
-                item.ocrDone = true
-                item.refreshSearchIndex()
-                try? context.save()
-            }
+            results.append((uuid, text))
+            // Aplica a cada lote, e também quando a fila esvazia.
+            if results.count >= Self.batchSize || queue.isEmpty { flush() }
             isRunning = false
             runNext()
         }
+    }
+
+    /// Aplica os resultados lidos aos itens, com uma gravação só (também
+    /// chamado ao encerrar o app).
+    func flush() {
+        guard !results.isEmpty else { return }
+        let batch = results
+        results = []
+        for (uuid, text) in batch {
+            guard let item = fetchItem(uuid) else { continue }
+            item.ocrText = text
+            item.ocrDone = true
+            item.refreshSearchIndex()
+        }
+        try? context.save()
     }
 
     private func fetchItem(_ uuid: UUID) -> ClipItem? {
