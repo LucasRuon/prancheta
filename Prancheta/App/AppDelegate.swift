@@ -38,6 +38,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return true
         }
 
+        if let folder = value(after: "--capturar-telas") {
+            ScreenshotRenderer.run(to: folder, wallpaper: value(after: "--papel-de-parede"))
+            exit(0)
+        }
+
         if let folder = value(after: "--capturar-boas-vindas") {
             WelcomeWindowController.shared.renderPages(to: folder)
             exit(0)

@@ -1,0 +1,171 @@
+<div align="center">
+
+<img src="docs/imagens/icone.png" width="128" alt="Ícone da Prancheta">
+
+# Prancheta
+
+**Tudo o que você copia fica guardado, a um atalho de distância.**
+
+Um gerenciador de área de transferência para macOS, feito em Swift e SwiftUI.<br>
+Leve, rápido e privado: seu histórico nunca sai do seu Mac.
+
+![macOS 14+](https://img.shields.io/badge/macOS-14%2B-111?logo=apple)
+![Apple Silicon e Intel](https://img.shields.io/badge/Apple%20Silicon%20%2B%20Intel-universal-ff8a2a)
+![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)
+![Versão 1.1](https://img.shields.io/badge/vers%C3%A3o-1.1-blue)
+
+</div>
+
+<br>
+
+<img src="docs/imagens/barra.png" alt="A barra da Prancheta aberta sobre a tela, com cards de textos, links, imagens e uma senha escondida">
+
+## Por que a Prancheta
+
+O macOS só lembra da **última** coisa que você copiou. A Prancheta lembra de **tudo**: o link de ontem, aquele trecho de código, o print da semana passada, a resposta pronta que você manda todo dia. Aperte <kbd>⇧</kbd><kbd>⌘</kbd><kbd>V</kbd> em qualquer app, escolha o item e ele é colado onde você está.
+
+## Recursos
+
+### 📋 Histórico de tudo
+- **Textos, links, imagens e arquivos**, cada um num card com a cor e o ícone do app de onde veio
+- **Prévia de links**, com título e imagem da página
+- **Imagens do iPhone e iPad** pela Área de Transferência Universal
+- **Formatação preservada**: cola com negrito, cores e fontes, ou sem formatação com <kbd>⇧</kbd><kbd>↩</kbd>
+
+### 🔎 Busca que encontra
+- **Dentro das imagens**: o texto dos prints é lido no próprio Mac (OCR) e aparece na busca
+- **Filtros**: `app:slack`, `tipo:imagem`, `data:hoje`, `"frase exata"`, com sugestões enquanto você digita
+- **Rápida de verdade**: entre 20 e 40 ms por letra digitada, mesmo com 15 mil itens no histórico
+
+### 🔐 Privada por padrão
+- **Nada vai para a internet**: o histórico fica só no seu Mac
+- **Dados sensíveis** (senhas, chaves de API, cartões, CPF e CNPJ, inclusive o alfanumérico) aparecem escondidos, podem se apagar sozinhos ou nem ser salvos
+- **Ignora gerenciadores de senha** e os apps que você escolher
+- **Some do compartilhamento de tela**, se você quiser
+- **Limpa links de rastreio** (`utm_*`, `fbclid`, `gclid`…) e desembrulha links do Facebook, Instagram e Google
+
+### 🗂 Organizada do seu jeito
+- **Favoritos e pinboards** coloridos, com arrastar e soltar
+- **Renomear e editar** qualquer item
+- **Pilha**: copie várias coisas e cole uma por vez, na ordem, com <kbd>⌘</kbd><kbd>V</kbd>
+- **Pré-visualização** em tamanho grande com <kbd>Espaço</kbd>
+
+### 💾 Leve no disco
+- **Imagens em HEIC**: uns 80% menores que PNG, sem perda visível
+- **Limite de espaço** e tempo de retenção configuráveis (favoritos e pinboards nunca são apagados)
+- **Backup** em `.zip` para exportar e importar o histórico
+
+## Atalhos
+
+| Atalho | O que faz |
+|---|---|
+| <kbd>⇧</kbd><kbd>⌘</kbd><kbd>V</kbd> | Abre e fecha a barra (em qualquer app) |
+| <kbd>⇧</kbd><kbd>⌘</kbd><kbd>C</kbd> | Abre e fecha a Pilha |
+| <kbd>←</kbd> <kbd>→</kbd> | Escolhe o item |
+| <kbd>↩</kbd> | Cola no app em que você está |
+| <kbd>⇧</kbd><kbd>↩</kbd> | Cola sem formatação |
+| <kbd>⌘</kbd><kbd>1</kbd> … <kbd>⌘</kbd><kbd>9</kbd> | Cola direto um dos 9 primeiros itens |
+| <kbd>Espaço</kbd> | Pré-visualização |
+| <kbd>⌘</kbd><kbd>C</kbd> | Só copia, sem colar |
+| <kbd>⌘</kbd><kbd>E</kbd> / <kbd>⌘</kbd><kbd>R</kbd> | Edita / renomeia |
+| <kbd>⌫</kbd> | Exclui o item |
+| <kbd>⌘</kbd><kbd>←</kbd> <kbd>⌘</kbd><kbd>→</kbd> | Troca de pinboard |
+| <kbd>⌘</kbd><kbd>N</kbd> | Novo item de texto |
+| <kbd>⌘</kbd><kbd>,</kbd> | Configurações |
+
+Todos os atalhos podem ser mudados em **Configurações → Atalhos**.
+
+## Instalação
+
+1. Baixe o arquivo **`Prancheta-1.1.dmg`** na página de [Releases](../../releases)
+2. Abra o `.dmg` e arraste a **Prancheta** para a pasta **Aplicativos**
+3. Abra a Prancheta. A tela de boas-vindas guia o resto
+
+<img src="docs/imagens/boas-vindas.png" width="520" alt="Tela de boas-vindas: abrir com o atalho, permitir colar direto e abrir ao iniciar o Mac">
+
+### Na primeira abertura
+
+**O macOS pode bloquear o app.** A Prancheta ainda não passa pela notarização da Apple (que exige a conta paga de desenvolvedor), então na primeira vez o macOS avisa que não pode verificar o app. Para liberar:
+
+1. Tente abrir a Prancheta uma vez e feche o aviso
+2. Vá em **Ajustes do Sistema → Privacidade e Segurança**
+3. Role até o aviso sobre a Prancheta e clique em **Abrir Mesmo Assim**
+
+> Prefere o Terminal? `xattr -dr com.apple.quarantine /Applications/Prancheta.app` faz o mesmo.
+
+**Permissão de Acessibilidade.** Para colar direto no app em que você está, a Prancheta simula o <kbd>⌘</kbd><kbd>V</kbd>, e o macOS pede permissão para isso. Sem ela, o app funciona normalmente, mas só copia o item (você cola com <kbd>⌘</kbd><kbd>V</kbd>).
+
+### Atualizando
+
+Saia da Prancheta (ícone na barra de menus → **Sair da Prancheta**), abra o `.dmg` novo e arraste para Aplicativos escolhendo **Substituir**. O histórico e as configurações continuam.
+
+## Privacidade
+
+<img src="docs/imagens/privacidade.png" width="420" align="right" alt="Configurações de privacidade">
+
+- O histórico fica em `~/Library/Application Support/Prancheta`, protegido pela sua conta do macOS e pelo FileVault
+- A única coisa que acessa a internet é a **prévia de links** (título e imagem da página), que pode ser desligada
+- O OCR das imagens usa o Vision da Apple, **no próprio Mac**
+- Para apagar tudo: saia do app e apague a pasta acima
+
+<br clear="right">
+
+## Para desenvolvedores
+
+**Requisitos:** Xcode 26 ou mais novo (Swift 6.2), macOS 14+.
+
+```bash
+git clone https://github.com/LucasRuon/prancheta.git
+cd prancheta
+open Prancheta.xcodeproj        # e ⌘R no Xcode
+```
+
+| Comando | O que faz |
+|---|---|
+| `./Tests/run.sh` | Roda os testes da lógica (detector de dados sensíveis, limpeza de links, filtros da busca) |
+| `./scripts/gerar-dmg.sh` | Compila em Release e gera `dist/Prancheta-<versão>.dmg` |
+| `swift Tools/make-icon.swift <pasta>` | Redesenha o ícone do app |
+
+O app também tem alguns modos de linha de comando, úteis para manutenção:
+
+```bash
+Prancheta --exportar backup.zip [--com-sensiveis]   # exporta o histórico
+Prancheta --importar backup.zip                      # importa um backup
+Prancheta --medir-desempenho                         # mede busca e desenho da barra
+```
+
+<details>
+<summary><b>Como o código está organizado</b></summary>
+
+```
+Prancheta/
+├── App/        início do app, barra de menus e linha de comando
+├── Models/     banco (SwiftData): itens, pinboards e migração
+├── Services/   captura, colar, atalhos, OCR, prévia de links, backup,
+│               detector de dados sensíveis, limpeza de links, busca
+├── Shelf/      a barra: cards, pré-visualização e edição
+├── Stack/      a Pilha
+├── Settings/   janela de configurações
+└── Welcome/    tela de boas-vindas
+Tests/          testes da lógica pura
+Tools/          ícone, histórico de teste e de demonstração
+scripts/        geração do .dmg
+```
+
+</details>
+
+<details>
+<summary><b>Por dentro, para quem está aprendendo</b></summary>
+
+- O macOS não avisa quando algo é copiado: a cada meio segundo o app olha o `changeCount` da área de transferência
+- A barra é um `NSPanel` que recebe o teclado **sem ativar o app**; por isso o app em que você estava continua na frente e o <kbd>⌘</kbd><kbd>V</kbd> simulado cai no lugar certo
+- O atalho global usa a API Carbon `RegisterEventHotKey`, que não pede permissão
+- A busca usa um índice já sem acentos e procura com `memmem`: com 15 mil itens, cada letra leva de 20 a 40 ms (antes eram até 600 ms)
+
+</details>
+
+---
+
+<div align="center">
+<sub>Feito com Swift, SwiftUI e SwiftData por <a href="https://github.com/LucasRuon">Lucas Ruon</a>.</sub>
+</div>
