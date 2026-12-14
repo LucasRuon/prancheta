@@ -6,6 +6,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if runCommandLineIfRequested() { return }
 
         ClipboardMonitor.shared.start()
+        NSApp.servicesProvider = ServicesProvider.shared // Serviços → Salvar na Prancheta
         OCRService.shared.enqueuePending() // imagens que ainda não foram lidas
         PanelController.shared.setup()
         // Atalho global de abrir a barra (padrão ⇧⌘V, muda em Configurações → Atalhos).
