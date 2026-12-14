@@ -9,7 +9,8 @@ APP="$DERIVED/Build/Products/Release/Prancheta.app"
 
 echo "▶ Compilando (Release)…"
 xcodebuild -project Prancheta.xcodeproj -scheme Prancheta -configuration Release \
-    -derivedDataPath "$DERIVED" -destination 'generic/platform=macOS' build -quiet
+    -derivedDataPath "$DERIVED" -destination 'generic/platform=macOS' \
+    CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= build -quiet
 
 VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Contents/Info.plist")
 DMG="dist/Prancheta-$VERSION.dmg"
