@@ -44,6 +44,27 @@ enum Benchmark {
                 view.displayIfNeeded()
                 CATransaction.flush()
             }
+            // Rolagem do mouse: a mesma lógica que o monitor usa, na barra de verdade.
+            render()
+            if let strip = PanelController.horizontalScrollView(in: view, atWindowPoint: NSPoint(x: 400, y: 100)) {
+                let clip = strip.contentView
+                let maxX = (strip.documentView?.frame.width ?? 0) - clip.bounds.width
+                func x() -> Int { Int(clip.bounds.origin.x.rounded()) }
+                report.append("Rolagem: fileira achada; largura rolável \(Int(maxX)) pt, posição inicial \(x())")
+                PanelController.scroll(strip, byVerticalDelta: -300)
+                report.append("Rolagem: roda para baixo (-300) → posição \(x())  (esperado 300)")
+                PanelController.scroll(strip, byVerticalDelta: 120)
+                report.append("Rolagem: roda para cima (+120) → posição \(x())  (esperado 180)")
+                PanelController.scroll(strip, byVerticalDelta: 9999)
+                report.append("Rolagem: passou do início → posição \(x())  (esperado 0)")
+                PanelController.scroll(strip, byVerticalDelta: -99_999_999)
+                report.append("Rolagem: passou do fim → posição \(x())  (esperado \(Int(maxX)))")
+                PanelController.scroll(strip, byVerticalDelta: 99_999_999)
+            } else {
+                report.append("Rolagem: FALHOU, fileira não encontrada")
+            }
+            let hit = PanelController.horizontalScrollView(in: view, atWindowPoint: NSPoint(x: 400, y: 270))
+            report.append("Rolagem: ponto na barra de cima (y=270) → \(hit == nil ? "ignorado (certo)" : "capturado (errado)")")
             memory("antes de desenhar")
             measure("Desenhar a barra (primeira vez)") { render() }
             memory("depois de desenhar")
@@ -57,11 +78,29 @@ enum Benchmark {
                     controller.state.search = text
                     render()
                 }
+                report[report.count - 1] += "   [\(controller.state.visibleIDs.count) cards]"
             }
             measure("Apagar a busca (voltar à lista inteira)") {
                 controller.state.search = ""
                 render()
             }
+            report[report.count - 1] += "   [\(controller.state.visibleIDs.count) cards]"
+            memory("logo depois de apagar a busca")
+
+            // Caminhos novos da lista em janela: Favoritos (predicado) e rolagem além da janela.
+            controller.state.board = .favorites
+            measure("Aba Favoritos") { render() }
+            report[report.count - 1] += "   [\(controller.state.visibleIDs.count) cards]"
+            controller.state.board = .history
+            render()
+            for limit in [1200, 2000, 5000] {
+                controller.state.displayLimit = limit
+                measure("Rolar até \(limit) cards") { render() }
+                report[report.count - 1] += "   [\(controller.state.visibleIDs.count) cards]"
+            }
+            controller.state.displayLimit = ShelfState.pageSize
+            measure("Voltar ao início da lista") { render() }
+            report[report.count - 1] += "   [\(controller.state.visibleIDs.count) cards]"
             for word in ["servidor", "zzz"] {
                 var typed2 = ""
                 for character in word {
@@ -96,6 +135,10 @@ enum Benchmark {
         }
 
         memory("SÓ COM A BARRA (como o app real)")
+        // Custo de cada cópia nova: o monitor poda o histórico a cada item guardado.
+        memory("antes da poda")
+        _ = measure("Poda do histórico (roda a cada cópia)", repeat: 3) { ClipboardMonitor.shared.pruneHistory() }
+        memory("depois da poda")
         report.append("--- daqui em diante, uma segunda cópia só para medir os filtros ---")
 
         let all = measure("Carregar todos os itens (como o @Query)") {

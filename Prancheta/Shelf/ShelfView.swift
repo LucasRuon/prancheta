@@ -6,9 +6,26 @@ struct ShelfView: View {
     @Bindable var state: ShelfState
     let controller: PanelController
 
+    /// Quantos itens recentes o @Query mantém. Carregar a tabela inteira (16 mil
+    /// itens: 280 ms e ~400 MB) a cada mudança travava o app; a janela custa
+    /// uns 20 ms e não cresce com o histórico.
+    private static let windowSize = 1500
+
     // @Query busca no banco e redesenha a tela sozinho quando algo muda.
-    @Query(sort: \ClipItem.createdAt, order: .reverse) private var allItems: [ClipItem]
+    @Query private var recent: [ClipItem]
     @Query(sort: \Pinboard.createdAt) private var pinboards: [Pinboard]
+
+    /// Histórico inteiro e favoritos, carregados só quando preciso (busca,
+    /// rolagem além da janela, aba Favoritos) e descartados a cada gravação.
+    @State private var fullCache = ItemCache(descriptor: {
+        FetchDescriptor<ClipItem>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
+    })
+    @State private var favoritesCache = ItemCache(descriptor: {
+        FetchDescriptor<ClipItem>(predicate: #Predicate { $0.isFavorite },
+                                  sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
+    })
+    /// Muda a cada gravação, para a lista redesenhar com os caches novos.
+    @State private var saveCount = 0
 
     @FocusState private var searchFocused: Bool
     @AppStorage(SettingsKey.smartSuggestions) private var smartEnabled = false
@@ -18,10 +35,33 @@ struct ShelfView: View {
     @AppStorage(SettingsKey.plainTextModifier) private var plainTextModifier = ModifierChoice.shift.rawValue
     @AppStorage(SettingsKey.quickPasteModifier) private var quickPasteModifier = ModifierChoice.command.rawValue
 
+    init(state: ShelfState, controller: PanelController) {
+        _state = Bindable(state)
+        self.controller = controller
+        var window = FetchDescriptor<ClipItem>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
+        window.fetchLimit = Self.windowSize
+        _recent = Query(window)
+    }
+
+    /// A janela está cheia: pode haver mais itens além dela.
+    private var windowIsTruncated: Bool { recent.count >= Self.windowSize }
+
+    /// Só carrega o histórico inteiro com busca ou ao rolar até o fim da janela.
+    private var needsFullSet: Bool {
+        windowIsTruncated && (!state.search.isEmpty || state.displayLimit >= Self.windowSize - 10)
+    }
+
+    private var allItems: [ClipItem] {
+        if needsFullSet { return fullCache.items() }
+        fullCache.release() // volta ao uso normal: libera a memória
+        return recent
+    }
+
     private var plainModifier: ModifierChoice { ModifierChoice(rawValue: plainTextModifier) ?? .shift }
     private var quickModifier: ModifierChoice { ModifierChoice(rawValue: quickPasteModifier) ?? .command }
 
     var body: some View {
+        let _ = saveCount // gravação nova: refaz a lista com os caches novos
         let matches = filteredItems
         let items = Array(matches.prefix(state.displayLimit))
         let hasMore = matches.count > items.count
@@ -47,15 +87,20 @@ struct ShelfView: View {
         .onChange(of: items.map(\.persistentModelID), initial: true) { _, ids in
             state.visibleIDs = ids
         }
-        .onChange(of: allItems.count, initial: true) {
-            // Apps que aparecem no histórico, do mais usado ao menos usado.
-            let counts = Dictionary(allItems.compactMap(\.sourceAppName).map { ($0, 1) }, uniquingKeysWith: +)
+        .onChange(of: recent.count, initial: true) {
+            // Apps que aparecem no histórico recente, do mais usado ao menos usado.
+            let counts = Dictionary(recent.compactMap(\.sourceAppName).map { ($0, 1) }, uniquingKeysWith: +)
             state.knownApps = counts.sorted { $0.value > $1.value }.map(\.key)
             var bundles: [String: String] = [:]
             for item in allItems {
                 if let name = item.sourceAppName, let id = item.sourceAppBundleID, bundles[name] == nil { bundles[name] = id }
             }
             state.knownAppBundles = bundles
+        }
+        .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave)) { _ in
+            fullCache.release()
+            favoritesCache.release()
+            saveCount += 1
         }
         .onChange(of: state.search) {
             state.suggestionIndex = 0 // lista nova começa do primeiro
@@ -100,7 +145,7 @@ struct ShelfView: View {
         case .history:
             base = allItems
         case .favorites:
-            base = allItems.filter(\.isFavorite)
+            base = windowIsTruncated ? favoritesCache.items() : recent.filter(\.isFavorite)
         case .pinboard(let id):
             base = (pinboards.first { $0.persistentModelID == id }?.items ?? [])
                 .sorted { $0.createdAt > $1.createdAt }
@@ -176,36 +221,46 @@ struct ShelfView: View {
                 .help("Sem a permissão de Acessibilidade, o item é só copiado (você cola com ⌘V).")
             }
 
-            Menu {
-                Button("Sobre a Prancheta") {
-                    controller.hide(animated: false)
-                    NSApp.activate()
-                    NSApp.orderFrontStandardAboutPanel(nil)
-                }
-                Button("Boas-vindas e Dicas") { WelcomeWindowController.shared.show() }
-                Divider()
-                Button("Novo Item de Texto") { state.modal = .newText }
-                    .keyboardShortcut("n")
-                Button("Configurações…") { SettingsWindowController.shared.show() }
-                    .keyboardShortcut(",")
-                Divider()
-                Button(StackController.shared.isActive ? "Fechar Pilha" : "Abrir Pilha") {
-                    controller.hide(animated: false)
-                    StackController.shared.toggle()
-                }
-                PauseMenu()
-                Button("Limpar Histórico…") { state.modal = .confirmClear }
-                Divider()
-                Button("Sair da Prancheta") { NSApp.terminate(nil) }
-                    .keyboardShortcut("q")
-            } label: {
+            // Botão comum + NSMenu: o `Menu` do SwiftUI só respondia ao clique em
+            // cima das três bolinhas (uns 14 pt) e é instável neste painel.
+            Button { showMainMenu() } label: {
                 Image(systemName: "ellipsis")
+                    .font(.system(size: 13, weight: .semibold))
+                    .frame(width: 30, height: 26)
+                    .contentShape(Rectangle())
             }
-            .menuStyle(.borderlessButton)
-            .menuIndicator(.hidden)
-            .fixedSize()
+            .buttonStyle(.plain)
+            .help("Menu da Prancheta")
         }
         .padding(.horizontal, 20)
+    }
+
+    /// Menu do botão ⋯: aberto como NSMenu na posição do mouse.
+    private func showMainMenu() {
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+
+        menu.addItem(NSMenuItem.action("Sobre a Prancheta") {
+            controller.hide(animated: false)
+            NSApp.activate()
+            NSApp.orderFrontStandardAboutPanel(nil)
+        })
+        menu.addItem(NSMenuItem.action("Boas-vindas e Dicas") { WelcomeWindowController.shared.show() })
+        menu.addItem(.separator())
+        menu.addItem(NSMenuItem.action("Novo Item de Texto", key: "n") { state.modal = .newText })
+        menu.addItem(NSMenuItem.action("Configurações…", key: ",") { SettingsWindowController.shared.show() })
+        menu.addItem(.separator())
+        menu.addItem(NSMenuItem.action(StackController.shared.isActive ? "Fechar Pilha" : "Abrir Pilha") {
+            controller.hide(animated: false)
+            StackController.shared.toggle()
+        })
+        menu.addItem(PauseMenu.makeMenuItem())
+        menu.addItem(NSMenuItem.action("Limpar Histórico…") { state.modal = .confirmClear })
+        menu.addItem(.separator())
+        menu.addItem(NSMenuItem.action("Sair da Prancheta", key: "q") { NSApp.terminate(nil) })
+
+        // Fora de uma view (`in: nil`), o ponto é em coordenadas da tela.
+        menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
     }
 
     private var searchField: some View {
@@ -623,7 +678,7 @@ struct BoardTab: View {
 struct PauseMenu: View {
     var body: some View {
         let monitor = ClipboardMonitor.shared
-        Menu(pauseTitle(monitor)) {
+        Menu(Self.title(for: monitor)) {
             if monitor.isPaused {
                 Button("Retomar Agora") { monitor.resume() }
                 Divider()
@@ -635,11 +690,69 @@ struct PauseMenu: View {
         }
     }
 
-    private func pauseTitle(_ monitor: ClipboardMonitor) -> String {
+    static func title(for monitor: ClipboardMonitor) -> String {
         guard let until = monitor.pausedUntil else { return "Pausar a Prancheta" }
         if until == .distantFuture { return "Pausado" }
         return "Pausado até \(until.formatted(date: .omitted, time: .shortened))"
     }
+
+    /// O mesmo submenu, em AppKit, para o menu do botão ⋯.
+    static func makeMenuItem() -> NSMenuItem {
+        let monitor = ClipboardMonitor.shared
+        let submenu = NSMenu()
+        submenu.autoenablesItems = false
+        if monitor.isPaused {
+            submenu.addItem(NSMenuItem.action("Retomar Agora") { monitor.resume() })
+            submenu.addItem(.separator())
+        }
+        submenu.addItem(NSMenuItem.action("Por 5 minutos") { monitor.pause(for: 5 * 60) })
+        submenu.addItem(NSMenuItem.action("Por 15 minutos") { monitor.pause(for: 15 * 60) })
+        submenu.addItem(NSMenuItem.action("Por 1 hora") { monitor.pause(for: 60 * 60) })
+        submenu.addItem(NSMenuItem.action("Até eu retomar") { monitor.pause(for: nil) })
+
+        let item = NSMenuItem(title: title(for: monitor), action: nil, keyEquivalent: "")
+        item.submenu = submenu
+        return item
+    }
+}
+
+/// Guarda o fechamento de um item de NSMenu (o AppKit só conhece target/action).
+private final class MenuAction: NSObject {
+    let handler: () -> Void
+    init(_ handler: @escaping () -> Void) { self.handler = handler }
+    @objc func run() { handler() }
+}
+
+extension NSMenuItem {
+    /// Item de menu que executa um fechamento. O `target` do AppKit não retém,
+    /// então a ação fica guardada em `representedObject`.
+    static func action(_ title: String, key: String = "", handler: @escaping () -> Void) -> NSMenuItem {
+        let action = MenuAction(handler)
+        let item = NSMenuItem(title: title, action: #selector(MenuAction.run), keyEquivalent: key)
+        item.target = action
+        item.representedObject = action
+        return item
+    }
+}
+
+/// Resultado de uma consulta guardado enquanto nada é gravado. Fica fora do
+/// @State observável: carregar dentro do `body` não pode disparar redesenho.
+final class ItemCache {
+    private let makeDescriptor: () -> FetchDescriptor<ClipItem>
+    private var loaded: [ClipItem]?
+
+    init(descriptor: @escaping () -> FetchDescriptor<ClipItem>) {
+        makeDescriptor = descriptor
+    }
+
+    func items() -> [ClipItem] {
+        if let loaded { return loaded }
+        let result = (try? Persistence.container.mainContext.fetch(makeDescriptor())) ?? []
+        loaded = result
+        return result
+    }
+
+    func release() { loaded = nil }
 }
 
 /// Posição do botão de filtros, para o popover se prender nele.
