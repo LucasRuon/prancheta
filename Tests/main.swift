@@ -1,4 +1,4 @@
-// Testes da lógica pura do MeuPaste (sem interface).
+// Testes da lógica pura da Prancheta (sem interface).
 // Rodar: ./Tests/run.sh
 import Foundation
 

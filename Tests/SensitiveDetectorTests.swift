@@ -31,10 +31,10 @@ func runSensitiveDetectorTests() {
 
     // Não podem disparar
     check("João 4:46–54", nil)
-    check("teste do MeuPaste", nil)
+    check("teste da Prancheta", nil)
     check("distribuidor.acesso@teste.com.", nil, "e-mail")
-    check("MeuPaste.xcodeproj", nil, "nome de arquivo")
-    check("com.lucasruon.MeuPaste", nil, "bundle id")
+    check("Prancheta.xcodeproj", nil, "nome de arquivo")
+    check("com.lucasruon.Prancheta", nil, "bundle id")
     check("R$1.234,56", nil, "valor em reais")
     check("12/10/2026", nil, "data")
     check("111.111.111-11", nil, "CPF repetido")
@@ -44,7 +44,7 @@ func runSensitiveDetectorTests() {
     check("3f2a9c1e8b7d6a5f4e3d2c1b0a9f8e7d6c5b4a39", nil, "hash do git")
     check("550e8400-e29b-41d4-a716-446655440000", nil, "UUID")
     check("https://www.apple.com/br/macbook-air/", nil, "link")
-    check("/Users/lucasruon/Developer/MeuPaste", nil, "caminho")
+    check("/Users/lucasruon/Developer/Prancheta", nil, "caminho")
     check("Olá do teste da v1", nil)
     check("useState", nil, "variável")
     check(String(repeating: "texto longo com CPF 529.982.247-25 no meio. ", count: 10), nil, "texto longo com CPF")
