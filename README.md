@@ -47,6 +47,7 @@ O macOS só lembra da **última** coisa que você copiou. A Prancheta lembra de 
 ### 🗂 Organizada do seu jeito
 - **Favoritos e pinboards** coloridos, com arrastar e soltar
 - **Renomear e editar** qualquer item
+- **Seleção múltipla**: <kbd>⌘</kbd>+clique soma ou tira um card, <kbd>⇧</kbd>+clique ou <kbd>⇧</kbd><kbd>←</kbd><kbd>→</kbd> seleciona um trecho, <kbd>⌘</kbd><kbd>A</kbd> seleciona tudo. Cole, copie, arraste, favorite, fixe ou exclua todos de uma vez; os textos saem na ordem em que você escolheu, um por linha
 - **Pilha**: copie várias coisas e cole uma por vez, na ordem, com <kbd>⌘</kbd><kbd>V</kbd>
 - **Pré-visualização** em tamanho grande com <kbd>Espaço</kbd>
 - **Arrastar para outros apps**: links viram links, textos levam a formatação, imagens e arquivos soltam como arquivo (com o nome que você deu)
@@ -68,6 +69,8 @@ O macOS só lembra da **última** coisa que você copiou. A Prancheta lembra de 
 | <kbd>⌘</kbd><kbd>1</kbd> … <kbd>⌘</kbd><kbd>9</kbd> | Cola direto um dos 9 primeiros itens |
 | <kbd>Espaço</kbd> | Pré-visualização |
 | <kbd>⌘</kbd><kbd>C</kbd> | Só copia, sem colar |
+| <kbd>⇧</kbd><kbd>←</kbd> <kbd>⇧</kbd><kbd>→</kbd> | Estica a seleção para vários itens |
+| <kbd>⌘</kbd><kbd>A</kbd> | Seleciona todos os itens da tela |
 | <kbd>⌘</kbd><kbd>E</kbd> / <kbd>⌘</kbd><kbd>R</kbd> | Edita / renomeia |
 | <kbd>⌫</kbd> | Exclui o item |
 | <kbd>⌘</kbd><kbd>←</kbd> <kbd>⌘</kbd><kbd>→</kbd> | Troca de pinboard |
