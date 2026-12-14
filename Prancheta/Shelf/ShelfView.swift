@@ -6,9 +6,26 @@ struct ShelfView: View {
     @Bindable var state: ShelfState
     let controller: PanelController
 
+    /// Quantos itens recentes o @Query mantém. Carregar a tabela inteira (16 mil
+    /// itens: 280 ms e ~400 MB) a cada mudança travava o app; a janela custa
+    /// uns 20 ms e não cresce com o histórico.
+    private static let windowSize = 1500
+
     // @Query busca no banco e redesenha a tela sozinho quando algo muda.
-    @Query(sort: \ClipItem.createdAt, order: .reverse) private var allItems: [ClipItem]
+    @Query private var recent: [ClipItem]
     @Query(sort: \Pinboard.createdAt) private var pinboards: [Pinboard]
+
+    /// Histórico inteiro e favoritos, carregados só quando preciso (busca,
+    /// rolagem além da janela, aba Favoritos) e descartados a cada gravação.
+    @State private var fullCache = ItemCache(descriptor: {
+        FetchDescriptor<ClipItem>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
+    })
+    @State private var favoritesCache = ItemCache(descriptor: {
+        FetchDescriptor<ClipItem>(predicate: #Predicate { $0.isFavorite },
+                                  sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
+    })
+    /// Muda a cada gravação, para a lista redesenhar com os caches novos.
+    @State private var saveCount = 0
 
     @FocusState private var searchFocused: Bool
 
@@ -17,10 +34,33 @@ struct ShelfView: View {
     @AppStorage(SettingsKey.plainTextModifier) private var plainTextModifier = ModifierChoice.shift.rawValue
     @AppStorage(SettingsKey.quickPasteModifier) private var quickPasteModifier = ModifierChoice.command.rawValue
 
+    init(state: ShelfState, controller: PanelController) {
+        _state = Bindable(state)
+        self.controller = controller
+        var window = FetchDescriptor<ClipItem>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
+        window.fetchLimit = Self.windowSize
+        _recent = Query(window)
+    }
+
+    /// A janela está cheia: pode haver mais itens além dela.
+    private var windowIsTruncated: Bool { recent.count >= Self.windowSize }
+
+    /// Só carrega o histórico inteiro com busca ou ao rolar até o fim da janela.
+    private var needsFullSet: Bool {
+        windowIsTruncated && (!state.search.isEmpty || state.displayLimit >= Self.windowSize - 10)
+    }
+
+    private var allItems: [ClipItem] {
+        if needsFullSet { return fullCache.items() }
+        fullCache.release() // volta ao uso normal: libera a memória
+        return recent
+    }
+
     private var plainModifier: ModifierChoice { ModifierChoice(rawValue: plainTextModifier) ?? .shift }
     private var quickModifier: ModifierChoice { ModifierChoice(rawValue: quickPasteModifier) ?? .command }
 
     var body: some View {
+        let _ = saveCount // gravação nova: refaz a lista com os caches novos
         let matches = filteredItems
         let items = Array(matches.prefix(state.displayLimit))
         let hasMore = matches.count > items.count
@@ -44,10 +84,15 @@ struct ShelfView: View {
         .onChange(of: items.map(\.persistentModelID), initial: true) { _, ids in
             state.visibleIDs = ids
         }
-        .onChange(of: allItems.count, initial: true) {
-            // Apps que aparecem no histórico, do mais usado ao menos usado.
-            let counts = Dictionary(allItems.compactMap(\.sourceAppName).map { ($0, 1) }, uniquingKeysWith: +)
+        .onChange(of: recent.count, initial: true) {
+            // Apps que aparecem no histórico recente, do mais usado ao menos usado.
+            let counts = Dictionary(recent.compactMap(\.sourceAppName).map { ($0, 1) }, uniquingKeysWith: +)
             state.knownApps = counts.sorted { $0.value > $1.value }.map(\.key)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave)) { _ in
+            fullCache.release()
+            favoritesCache.release()
+            saveCount += 1
         }
         .onChange(of: state.search) {
             state.suggestionIndex = 0 // lista nova começa do primeiro
@@ -89,7 +134,7 @@ struct ShelfView: View {
         case .history:
             base = allItems
         case .favorites:
-            base = allItems.filter(\.isFavorite)
+            base = windowIsTruncated ? favoritesCache.items() : recent.filter(\.isFavorite)
         case .pinboard(let id):
             base = (pinboards.first { $0.persistentModelID == id }?.items ?? [])
                 .sorted { $0.createdAt > $1.createdAt }
@@ -601,4 +646,24 @@ extension NSMenuItem {
         item.representedObject = action
         return item
     }
+}
+
+/// Resultado de uma consulta guardado enquanto nada é gravado. Fica fora do
+/// @State observável: carregar dentro do `body` não pode disparar redesenho.
+final class ItemCache {
+    private let makeDescriptor: () -> FetchDescriptor<ClipItem>
+    private var loaded: [ClipItem]?
+
+    init(descriptor: @escaping () -> FetchDescriptor<ClipItem>) {
+        makeDescriptor = descriptor
+    }
+
+    func items() -> [ClipItem] {
+        if let loaded { return loaded }
+        let result = (try? Persistence.container.mainContext.fetch(makeDescriptor())) ?? []
+        loaded = result
+        return result
+    }
+
+    func release() { loaded = nil }
 }

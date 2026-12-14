@@ -78,11 +78,29 @@ enum Benchmark {
                     controller.state.search = text
                     render()
                 }
+                report[report.count - 1] += "   [\(controller.state.visibleIDs.count) cards]"
             }
             measure("Apagar a busca (voltar à lista inteira)") {
                 controller.state.search = ""
                 render()
             }
+            report[report.count - 1] += "   [\(controller.state.visibleIDs.count) cards]"
+            memory("logo depois de apagar a busca")
+
+            // Caminhos novos da lista em janela: Favoritos (predicado) e rolagem além da janela.
+            controller.state.board = .favorites
+            measure("Aba Favoritos") { render() }
+            report[report.count - 1] += "   [\(controller.state.visibleIDs.count) cards]"
+            controller.state.board = .history
+            render()
+            for limit in [1200, 2000, 5000] {
+                controller.state.displayLimit = limit
+                measure("Rolar até \(limit) cards") { render() }
+                report[report.count - 1] += "   [\(controller.state.visibleIDs.count) cards]"
+            }
+            controller.state.displayLimit = ShelfState.pageSize
+            measure("Voltar ao início da lista") { render() }
+            report[report.count - 1] += "   [\(controller.state.visibleIDs.count) cards]"
             for word in ["servidor", "zzz"] {
                 var typed2 = ""
                 for character in word {
@@ -117,6 +135,10 @@ enum Benchmark {
         }
 
         memory("SÓ COM A BARRA (como o app real)")
+        // Custo de cada cópia nova: o monitor poda o histórico a cada item guardado.
+        memory("antes da poda")
+        _ = measure("Poda do histórico (roda a cada cópia)", repeat: 3) { ClipboardMonitor.shared.pruneHistory() }
+        memory("depois da poda")
         report.append("--- daqui em diante, uma segunda cópia só para medir os filtros ---")
 
         let all = measure("Carregar todos os itens (como o @Query)") {
