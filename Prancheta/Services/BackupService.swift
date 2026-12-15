@@ -92,6 +92,14 @@ enum BackupService {
         let skippedSensitive: Int
     }
 
+    /// Andamento da importação, para a tela de Ajustes mostrar a barra e a %.
+    enum ImportProgress: Equatable {
+        /// Descompactando o .zip e lendo o manifest (o `ditto` não informa o andamento).
+        case unpacking
+        /// `done` de `total` itens do backup já processados.
+        case importing(done: Int, total: Int)
+    }
+
     // MARK: Exportar
 
     static func export(to destination: URL, includeSensitive: Bool) async throws -> ExportResult {
@@ -158,7 +166,9 @@ enum BackupService {
 
     // MARK: Importar
 
-    static func importBackup(from source: URL) async throws -> ImportResult {
+    static func importBackup(from source: URL,
+                             progress: ((ImportProgress) -> Void)? = nil) async throws -> ImportResult {
+        progress?(.unpacking)
         let workFolder = FileManager.default.temporaryDirectory
             .appending(path: "Prancheta-import-\(UUID().uuidString)", directoryHint: .isDirectory)
         defer { try? FileManager.default.removeItem(at: workFolder) }
@@ -181,6 +191,9 @@ enum BackupService {
             return (root, manifest)
         }.value
 
+        let total = manifest.items.count
+        progress?(.importing(done: 0, total: total))
+
         // Pinboards: reaproveita os que têm o mesmo nome.
         let existingPinboards = (try? context.fetch(FetchDescriptor<Pinboard>())) ?? []
         var pinboardsByBackupID: [String: Pinboard] = [:]
@@ -200,7 +213,9 @@ enum BackupService {
         var added = 0, alreadyPresent = 0, outsideRetention = 0, skippedSensitive = 0
         let sensitiveAction = AppSettings.sensitiveAction
 
-        for backup in manifest.items {
+        for (index, backup) in manifest.items.enumerated() {
+            // Também conta os itens que são pulados; a barra anda de qualquer jeito.
+            if index % 20 == 0 { progress?(.importing(done: index, total: total)) }
             if existingIDs.contains(backup.uuid) {
                 alreadyPresent += 1
                 continue
@@ -260,6 +275,7 @@ enum BackupService {
             if added % 100 == 0 { try? context.save() }
         }
         try? context.save()
+        progress?(.importing(done: total, total: total))
         OCRService.shared.enqueuePending()
         return ImportResult(added: added, alreadyPresent: alreadyPresent, outsideRetention: outsideRetention,
                             skippedSensitive: skippedSensitive)
