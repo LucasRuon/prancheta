@@ -88,6 +88,8 @@ enum BackupService {
         let added: Int
         let alreadyPresent: Int
         let outsideRetention: Int
+        /// Sensíveis que ficaram de fora porque a regra é "Não guardar".
+        let skippedSensitive: Int
     }
 
     // MARK: Exportar
@@ -195,7 +197,8 @@ enum BackupService {
 
         let existingIDs = Set(((try? context.fetch(FetchDescriptor<ClipItem>())) ?? []).map(\.uuid))
         let cutoff = AppSettings.retention.interval.map { Date.now.addingTimeInterval(-$0) }
-        var added = 0, alreadyPresent = 0, outsideRetention = 0
+        var added = 0, alreadyPresent = 0, outsideRetention = 0, skippedSensitive = 0
+        let sensitiveAction = AppSettings.sensitiveAction
 
         for backup in manifest.items {
             if existingIDs.contains(backup.uuid) {
@@ -210,13 +213,28 @@ enum BackupService {
                 continue
             }
 
+            // Link só se for mesmo um endereço da web: um backup adulterado
+            // poderia trazer "file://" ou outro esquema para o "Abrir link".
+            var kind = ClipKind(rawValue: backup.kind) ?? .text
+            if kind == .link, !LinkSafety.isWebLink(backup.text) { kind = .text }
+
+            // As regras de dados sensíveis valem também para o que é importado.
+            var sensitive = backup.sensitiveKind.flatMap(SensitiveKind.init(rawValue:))
+            if sensitive == nil, AppSettings.sensitiveDetection, kind == .text || kind == .link {
+                sensitive = SensitiveDetector.detect(backup.text, categories: AppSettings.sensitiveCategories)
+            }
+            if sensitive != nil, sensitiveAction == .skip, !isKept {
+                skippedSensitive += 1
+                continue
+            }
+
             func load(_ relative: String?) async -> Data? {
-                guard let relative else { return nil }
-                let url = root.appending(path: relative)
+                // Só anexos que estão mesmo dentro do backup (ver BackupSafety).
+                guard let relative, let url = BackupSafety.attachmentURL(relative, in: root) else { return nil }
                 return await Task.detached(priority: .utility) { try? Data(contentsOf: url) }.value
             }
 
-            let item = ClipItem(kind: ClipKind(rawValue: backup.kind) ?? .text, text: backup.text,
+            let item = ClipItem(kind: kind, text: backup.text,
                                 imageData: await load(backup.imageFile),
                                 rtfData: await load(backup.rtfFile), htmlData: await load(backup.htmlFile),
                                 sourceAppBundleID: backup.sourceAppBundleID, sourceAppName: backup.sourceAppName)
@@ -229,7 +247,10 @@ enum BackupService {
             item.linkPreviewLoaded = backup.linkTitle != nil || item.linkImageData != nil
             item.ocrText = backup.ocrText
             item.ocrDone = backup.ocrText != nil
-            item.sensitiveKindRaw = backup.sensitiveKind
+            item.sensitiveKindRaw = sensitive?.rawValue
+            if sensitive != nil, sensitiveAction == .expire, !isKept {
+                item.expiresAt = Date.now.addingTimeInterval(AppSettings.sensitiveExpiry)
+            }
             item.recomputeByteSize()
             item.refreshSearchIndex()
             context.insert(item)
@@ -240,7 +261,8 @@ enum BackupService {
         }
         try? context.save()
         OCRService.shared.enqueuePending()
-        return ImportResult(added: added, alreadyPresent: alreadyPresent, outsideRetention: outsideRetention)
+        return ImportResult(added: added, alreadyPresent: alreadyPresent, outsideRetention: outsideRetention,
+                            skippedSensitive: skippedSensitive)
     }
 
     // MARK: Compactação

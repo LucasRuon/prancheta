@@ -52,6 +52,10 @@ O macOS só lembra da **última** coisa que você copiou. A Prancheta lembra de 
 - **Pré-visualização** em tamanho grande com <kbd>Espaço</kbd>
 - **Arrastar para outros apps**: links viram links, textos levam a formatação, imagens e arquivos soltam como arquivo (com o nome que você deu)
 
+### 🔗 Integra com o Mac
+- **Atalhos e Siri**: ações prontas no app Atalhos (e no Spotlight): *Obter Itens Recentes*, *Buscar na Prancheta* (com os mesmos filtros `app:`, `tipo:`, `data:`), *Copiar Item*, *Salvar Texto* e *Abrir o Histórico*. Cada item devolve texto, tipo, app de origem e data, e as imagens saem como PNG
+- **Menu Serviços**: selecione um texto em qualquer app e escolha **Serviços → Salvar na Prancheta** para guardar no histórico sem mexer no que está copiado
+
 ### 💾 Leve no disco
 - **Imagens em HEIC**: uns 80% menores que PNG, sem perda visível
 - **Limite de espaço** e tempo de retenção configuráveis (favoritos e pinboards nunca são apagados)
@@ -101,14 +105,14 @@ Todos os atalhos podem ser mudados em **Configurações → Atalhos**.
 
 ### Atualizando
 
-Saia da Prancheta (ícone na barra de menus → **Sair da Prancheta**), abra o `.dmg` novo e arraste para Aplicativos escolhendo **Substituir**. O histórico e as configurações continuam.
+Quando sai uma versão nova, a Prancheta avisa no menu da barra (**Baixar a Versão X…**). Também dá para conferir em **Configurações → Geral → Verificar Agora**. Para atualizar, saia da Prancheta (ícone na barra de menus → **Sair da Prancheta**), abra o `.dmg` novo e arraste para Aplicativos escolhendo **Substituir**. O histórico e as configurações continuam.
 
 ## Privacidade
 
 <img src="docs/imagens/privacidade.png" width="420" align="right" alt="Configurações de privacidade">
 
 - O histórico fica em `~/Library/Application Support/Prancheta`, protegido pela sua conta do macOS e pelo FileVault
-- A única coisa que acessa a internet é a **prévia de links** (título e imagem da página), que pode ser desligada
+- Só duas coisas acessam a internet, e as duas podem ser desligadas: a **prévia de links** (título e imagem da página) e o **aviso de versão nova**, que uma vez por dia pergunta ao GitHub qual é a última versão. Nada do seu histórico é enviado
 - O OCR das imagens usa o Vision da Apple, **no próprio Mac**
 - Para apagar tudo: saia do app e apague a pasta acima
 
@@ -149,6 +153,7 @@ Prancheta/
 │               detector de dados sensíveis, limpeza de links, busca
 ├── Shelf/      a barra: cards, pré-visualização e edição
 ├── Stack/      a Pilha
+├── Intents/    ações do app Atalhos e da Siri
 ├── Settings/   janela de configurações
 └── Welcome/    tela de boas-vindas
 Tests/          testes da lógica pura

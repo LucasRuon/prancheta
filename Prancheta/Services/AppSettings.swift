@@ -324,6 +324,7 @@ enum SettingsKey {
     static let ocrEnabled = "ocrEnabled"
     static let cleanLinksOnCopy = "cleanLinksOnCopy"
     static let smartSuggestions = "smartSuggestions"
+    static let checkForUpdates = "checkForUpdates"
 }
 
 enum AppSettings {
@@ -350,7 +351,8 @@ enum AppSettings {
             SettingsKey.storageLimit: StorageLimit.gb1.rawValue,
             SettingsKey.imageQuality: ImageQuality.high.rawValue,
             SettingsKey.sensitiveDetection: true,
-            SettingsKey.sensitiveAction: SensitiveAction.mask.rawValue,
+            // Sensível só fica guardado por alguns minutos (o banco não é criptografado).
+            SettingsKey.sensitiveAction: SensitiveAction.expire.rawValue,
             SettingsKey.sensitiveExpiry: SensitiveExpiry.fiveMinutes.rawValue,
             SettingsKey.detectPasswords: true,
             SettingsKey.detectTokens: true,
@@ -359,6 +361,7 @@ enum AppSettings {
             SettingsKey.ocrEnabled: true,
             SettingsKey.cleanLinksOnCopy: false,
             SettingsKey.smartSuggestions: false,
+            SettingsKey.checkForUpdates: true,
         ])
     }
 
@@ -391,12 +394,13 @@ enum AppSettings {
 
     static var ocrEnabled: Bool { store.bool(forKey: SettingsKey.ocrEnabled) }
     static var smartSuggestions: Bool { store.bool(forKey: SettingsKey.smartSuggestions) }
+    static var checkForUpdates: Bool { store.bool(forKey: SettingsKey.checkForUpdates) }
     static var cleanLinksOnCopy: Bool { store.bool(forKey: SettingsKey.cleanLinksOnCopy) }
 
     static var sensitiveDetection: Bool { store.bool(forKey: SettingsKey.sensitiveDetection) }
 
     static var sensitiveAction: SensitiveAction {
-        SensitiveAction(rawValue: store.string(forKey: SettingsKey.sensitiveAction) ?? "") ?? .mask
+        SensitiveAction(rawValue: store.string(forKey: SettingsKey.sensitiveAction) ?? "") ?? .expire
     }
 
     static var sensitiveExpiry: TimeInterval {

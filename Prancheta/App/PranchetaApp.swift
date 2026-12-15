@@ -25,11 +25,16 @@ struct PranchetaApp: App {
                 StackController.shared.toggle()
             }
             PauseMenu()
+            if let release = UpdateChecker.shared.available {
+                Divider()
+                Button("Baixar a Versão \(release.version.description)…") { NSWorkspace.shared.open(release.page) }
+            }
             if !PasteService.canPasteDirectly {
                 Divider()
                 Button("Permitir Colar Direto…") { PasteService.requestPermission() }
             }
             Divider()
+            Button("Verificar Atualizações…") { UpdateChecker.shared.checkAndReport() }
             Button("Sair da Prancheta") { NSApp.terminate(nil) }
                 .keyboardShortcut("q")
         }

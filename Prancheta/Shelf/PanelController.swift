@@ -556,8 +556,9 @@ final class PanelController: NSObject, NSWindowDelegate {
     }
 
     /// "Novo Item de Texto" (⌘N): cria um item digitado à mão.
-    func createTextItem(_ text: String) {
-        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+    @discardableResult
+    func createTextItem(_ text: String) -> ClipItem? {
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
         let item = ClipItem(kind: ClipboardMonitor.isLink(text) ? .link : .text, text: text,
                             sourceAppBundleID: Bundle.main.bundleIdentifier, sourceAppName: "Prancheta")
         if AppSettings.sensitiveDetection {
@@ -569,6 +570,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         state.board = .history
         state.selectedID = item.persistentModelID
         LinkPreviewService.shared.fetchIfNeeded(item)
+        return item
     }
 
     func delete(_ item: ClipItem) {
@@ -709,7 +711,7 @@ final class PanelController: NSObject, NSWindowDelegate {
     }
 
     func openLink(_ item: ClipItem) {
-        guard let url = item.linkURL else { return }
+        guard let url = item.linkURL, LinkSafety.isWebURL(url) else { return }
         NSWorkspace.shared.open(url)
         hide()
     }
