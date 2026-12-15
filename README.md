@@ -112,7 +112,7 @@ Todos os atalhos podem ser mudados em **Configurações → Atalhos**.
 
 Quando sai uma versão nova, a Prancheta avisa no menu da barra (**Baixar a Versão X…**). Também dá para conferir em **Configurações → Geral → Verificar Agora**. Para atualizar, saia da Prancheta (ícone na barra de menus → **Sair da Prancheta**), abra o `.dmg` novo e arraste para Aplicativos escolhendo **Substituir**. O histórico e as configurações continuam.
 
-> **Depois de atualizar, o macOS pede acesso às Chaves.** O histórico é cifrado com uma chave guardada nas Chaves, e o macOS confirma quando uma versão nova do app quer lê-la. Digite a senha do Mac e escolha **Permitir Sempre**. Isso acontece uma vez por versão, porque o app ainda não tem a assinatura da Apple.
+> **Na primeira atualização para a versão com assinatura fixa, o macOS pede acesso às Chaves uma última vez.** O histórico é cifrado com uma chave guardada nas Chaves, e o macOS confirma quando um app que ele ainda não conhece quer lê-la. Digite a senha do Mac e escolha **Permitir Sempre**. Daí em diante, as versões novas são assinadas sempre com o mesmo certificado, o macOS as reconhece como o mesmo app e não pergunta mais (o mesmo vale para a permissão de Acessibilidade).
 
 ## Privacidade
 
@@ -146,6 +146,8 @@ open Prancheta.xcodeproj        # e ⌘R no Xcode
 | `./scripts/criar-certificado.sh` | Cria, uma vez, o certificado autoassinado "Prancheta Code Signing" que o `gerar-dmg.sh` usa para assinar sempre com a mesma identidade (mantém a permissão de Acessibilidade entre versões) |
 | `swift Tools/make-icon.swift <pasta>` | Redesenha o ícone do app |
 | `swift Tools/make-dmg-background.swift <pasta>` | Redesenha o fundo da janela do `.dmg` (o `gerar-dmg.sh` já faz isso) |
+
+**Guarde uma cópia do certificado.** A chave privada do "Prancheta Code Signing" (criada por `scripts/criar-certificado.sh`) existe só no chaveiro deste Mac, e é ela que faz cada versão nova ser reconhecida como o mesmo app. Para guardar: abra o **Acesso às Chaves**, vá em **Início de Sessão → Meus Certificados**, clique com o botão direito em **Prancheta Code Signing → Exportar…**, escolha o formato `.p12`, defina uma senha e guarde o arquivo fora do Mac (num gerenciador de senhas, por exemplo). Para assinar em outro Mac, abra o `.p12` lá e importe no chaveiro de início de sessão. Nunca coloque esse arquivo no repositório. Se a chave se perder, um certificado novo vira "outro app" para o macOS: quem atualizar refaz uma vez a permissão de Acessibilidade e o acesso às Chaves.
 
 O app também tem alguns modos de linha de comando, úteis para manutenção:
 
