@@ -28,7 +28,6 @@ struct ShelfView: View {
     @State private var saveCount = 0
 
     @FocusState private var searchFocused: Bool
-    @AppStorage(SettingsKey.smartSuggestions) private var smartEnabled = false
 
     // Configurações que mudam o que aparece nos menus e nos cards.
     @AppStorage(SettingsKey.pasteDestination) private var pasteDestination = PasteDestination.activeApp.rawValue
@@ -164,9 +163,6 @@ struct ShelfView: View {
     private var filteredItems: [ClipItem] {
         let base: [ClipItem]
         switch state.board {
-        case .smart:
-            let byID = Dictionary(allItems.map { ($0.persistentModelID, $0) }, uniquingKeysWith: { first, _ in first })
-            base = state.suggestedIDs.compactMap { byID[$0] }
         case .history:
             base = allItems
         case .favorites:
@@ -192,8 +188,6 @@ struct ShelfView: View {
             filterButton
             filterChips
 
-            BoardTab(title: "Sugestões", showsOrb: true,
-                     isSelected: state.board == .smart) { state.board = .smart }
             BoardTab(title: "Área de transferência", systemImage: "clock",
                      isSelected: state.board == .history) { state.board = .history }
             BoardTab(title: "Favoritos", systemImage: "star.fill",
@@ -474,11 +468,7 @@ struct ShelfView: View {
             }
         }
         .overlay {
-            if state.board == .smart, !(smartEnabled && SmartSuggester.hasAccess) {
-                SmartIntroView(isEnabled: smartEnabled, hasAccess: SmartSuggester.hasAccess,
-                               onAllow: { controller.enableSuggestions() },
-                               onDisable: { controller.disableSuggestions() })
-            } else if items.isEmpty {
+            if items.isEmpty {
                 emptyState
             }
         }
@@ -490,7 +480,6 @@ struct ShelfView: View {
             "Nada encontrado para “\(state.search)”"
         } else {
             switch state.board {
-            case .smart: state.isSuggesting ? "Lendo a janela…" : "Nenhuma sugestão para esta janela"
             case .history: "Copie alguma coisa e ela aparece aqui"
             case .favorites: "Clique com o botão direito num card e escolha Favoritar"
             case .pinboard: "Clique com o botão direito num card e escolha Adicionar ao pinboard"
@@ -675,8 +664,6 @@ struct BoardTab: View {
     let title: String
     var systemImage: String?
     var dotColor: Color?
-    /// Mostra a esfera animada no lugar do ícone (aba Sugestões).
-    var showsOrb = false
     let isSelected: Bool
     /// O nome está sendo digitado na própria aba.
     var isEditing = false
@@ -718,7 +705,6 @@ struct BoardTab: View {
                     Image(systemName: systemImage)
                         .font(.system(size: 11, weight: .semibold))
                 }
-                if showsOrb { SmartOrb(size: 15) }
                 if let dotColor {
                     Circle().fill(dotColor).frame(width: 9, height: 9)
                 }

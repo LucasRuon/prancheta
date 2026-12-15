@@ -35,7 +35,7 @@ echo "▶ Conferindo assinatura…"
 codesign --verify --deep --strict "$APP"
 codesign -d -r- "$APP" 2>&1 | sed -n 's/^designated => /  requisito: /p'
 # get-task-allow é só para depurar: com ela, outro processo pode se anexar ao
-# app e usar as permissões dele (Acessibilidade, Gravação de Tela).
+# app e usar a permissão de Acessibilidade dele.
 if codesign -d --entitlements - --xml "$APP" 2>/dev/null | grep -q "get-task-allow"; then
     echo "✘ O app saiu com a permissão get-task-allow; não publique este build." >&2
     exit 1

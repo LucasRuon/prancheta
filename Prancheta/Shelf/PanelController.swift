@@ -88,7 +88,6 @@ final class PanelController: NSObject, NSWindowDelegate {
         let front = NSWorkspace.shared.frontmostApplication
         state.targetAppName = front?.bundleIdentifier == Bundle.main.bundleIdentifier ? nil : front?.localizedName
         state.prepareForShow()
-        refreshSuggestions(for: front)
 
         panel.setFrame(target.offsetBy(dx: 0, dy: -panelHeight * 0.3), display: false)
         panel.alphaValue = 0
@@ -347,39 +346,10 @@ final class PanelController: NSObject, NSWindowDelegate {
         }
     }
 
-    /// Lê a janela do app da frente e atualiza a aba Sugestões (se ligada e liberada).
-    private func refreshSuggestions(for app: NSRunningApplication?) {
-        state.suggestedIDs = []
-        guard AppSettings.smartSuggestions, SmartSuggester.hasAccess, let app,
-              app.bundleIdentifier != Bundle.main.bundleIdentifier else { return }
-        state.isSuggesting = true
-        let pid = app.processIdentifier
-        let bundleID = app.bundleIdentifier
-        Task { @MainActor in
-            let ids = await SmartSuggester.shared.suggest(forProcess: pid, bundleID: bundleID)
-            state.suggestedIDs = ids
-            state.isSuggesting = false
-        }
-    }
-
-    /// Botão "Permitir Acesso à Tela…" / "Ativar Sugestões".
-    func enableSuggestions() {
-        UserDefaults.standard.set(true, forKey: SettingsKey.smartSuggestions)
-        if !SmartSuggester.hasAccess { SmartSuggester.requestAccess() }
-        state.toast = SmartSuggester.hasAccess ? "Sugestões ativadas" : "Libere a Prancheta em Gravação de Tela e reabra o app"
-        refreshSuggestions(for: NSWorkspace.shared.frontmostApplication)
-    }
-
-    func disableSuggestions() {
-        UserDefaults.standard.set(false, forKey: SettingsKey.smartSuggestions)
-        state.suggestedIDs = []
-        state.board = .history
-    }
-
     /// Passa para a aba seguinte (ou anterior): histórico, favoritos, pinboards.
     private func switchBoard(by offset: Int) {
         let pinboards = (try? context.fetch(FetchDescriptor<Pinboard>(sortBy: [SortDescriptor(\.createdAt)]))) ?? []
-        let boards: [ShelfState.Board] = [.smart, .history, .favorites] + pinboards.map { .pinboard($0.persistentModelID) }
+        let boards: [ShelfState.Board] = [.history, .favorites] + pinboards.map { .pinboard($0.persistentModelID) }
         let index = boards.firstIndex(of: state.board) ?? 0
         state.board = boards[(index + offset + boards.count) % boards.count]
         state.selectedID = nil
