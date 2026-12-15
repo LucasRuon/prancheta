@@ -61,7 +61,9 @@ final class UpdateChecker {
             guard (response as? HTTPURLResponse)?.statusCode == 200,
                   let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
                   let tag = json["tag_name"] as? String, let version = AppVersion(tag),
-                  let link = (json["html_url"] as? String).flatMap(URL.init(string:))
+                  let link = (json["html_url"] as? String).flatMap(URL.init(string:)),
+                  link.scheme == "https", link.host() == "github.com",
+                  link.path().hasPrefix("/LucasRuon/prancheta/")
             else { throw URLError(.badServerResponse) }
 
             UserDefaults.standard.set(Date(), forKey: Self.lastCheckKey)

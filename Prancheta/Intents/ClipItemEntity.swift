@@ -95,15 +95,19 @@ struct ClipItemQuery: EntityStringQuery {
 
 /// Lê o histórico para as ações do Atalhos. Tudo roda no processo do app, na
 /// thread principal, com o mesmo banco da barra.
+///
+/// Itens sensíveis (senha, chave, cartão, CPF, CNPJ) nunca saem por aqui:
+/// qualquer atalho, inclusive um baixado da internet, poderia lê-los.
 @MainActor
 enum ClipItemStore {
     private static var context: ModelContext { Persistence.container.mainContext }
 
     static func recent(limit: Int, kind: ClipKind? = nil) -> [ClipItemEntity] {
-        var descriptor = FetchDescriptor<ClipItem>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
+        var descriptor = FetchDescriptor<ClipItem>(predicate: #Predicate { $0.sensitiveKindRaw == nil },
+                                                   sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
         if let kind {
             let raw = kind.rawValue
-            descriptor.predicate = #Predicate { $0.kindRaw == raw }
+            descriptor.predicate = #Predicate { $0.kindRaw == raw && $0.sensitiveKindRaw == nil }
         }
         descriptor.fetchLimit = limit
         return ((try? context.fetch(descriptor)) ?? []).map(ClipItemEntity.init)
@@ -112,7 +116,8 @@ enum ClipItemStore {
     /// Mesma busca da barra: aceita `app:`, `tipo:`, `data:` e "frase exata".
     static func search(_ text: String, limit: Int) -> [ClipItemEntity] {
         let query = SearchQuery.parse(text)
-        let descriptor = FetchDescriptor<ClipItem>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
+        let descriptor = FetchDescriptor<ClipItem>(predicate: #Predicate { $0.sensitiveKindRaw == nil },
+                                                   sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
         let all = (try? context.fetch(descriptor)) ?? []
         return all.lazy.filter(query.matches).prefix(limit).map(ClipItemEntity.init)
     }
@@ -123,7 +128,7 @@ enum ClipItemStore {
 
     static func item(withID id: String) -> ClipItem? {
         guard let uuid = UUID(uuidString: id) else { return nil }
-        let descriptor = FetchDescriptor<ClipItem>(predicate: #Predicate { $0.uuid == uuid })
+        let descriptor = FetchDescriptor<ClipItem>(predicate: #Predicate { $0.uuid == uuid && $0.sensitiveKindRaw == nil })
         return try? context.fetch(descriptor).first
     }
 

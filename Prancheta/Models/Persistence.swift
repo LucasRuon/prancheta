@@ -63,6 +63,7 @@ enum Persistence {
         for statement in [
             "CREATE INDEX IF NOT EXISTS Prancheta_ClipItem_createdAt ON ZCLIPITEM (ZCREATEDAT)",
             "CREATE INDEX IF NOT EXISTS Prancheta_ClipItem_uuid ON ZCLIPITEM (ZUUID)",
+            "CREATE INDEX IF NOT EXISTS Prancheta_ClipItem_contentHash ON ZCLIPITEM (ZCONTENTHASH)",
         ] {
             sqlite3_exec(db, statement, nil, nil, nil) // tabela ainda não existe na 1ª abertura: tenta de novo na próxima
         }

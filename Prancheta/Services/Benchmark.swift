@@ -70,6 +70,14 @@ enum Benchmark {
             memory("depois de desenhar")
             measure("Desenhar de novo (sem mudança)", repeat: 5) { render() }
 
+            // No app, o índice de busca é montado em segundo plano depois de abrir
+            // (ClipboardMonitor.warmSearchIndexes); aqui, de uma vez, para medir.
+            measure("Montar o índice de busca (em segundo plano no app)") {
+                let all = (try? context.fetch(FetchDescriptor<ClipItem>())) ?? []
+                for item in all { _ = item.searchIndex }
+            }
+            memory("depois de montar o índice")
+
             var typed = ""
             for character in "pedido" {
                 typed.append(character)

@@ -39,9 +39,10 @@ O macOS só lembra da **última** coisa que você copiou. A Prancheta lembra de 
 
 ### 🔐 Privada por padrão
 - **Nada vai para a internet**: o histórico fica só no seu Mac
+- **Histórico cifrado**: o conteúdo guardado é cifrado (AES-256) com uma chave nas Chaves do macOS; outro programa que copiar o banco não consegue ler
 - **Dados sensíveis** (senhas, chaves de API, cartões, CPF e CNPJ, inclusive o alfanumérico) aparecem escondidos, podem se apagar sozinhos ou nem ser salvos
 - **Ignora gerenciadores de senha** e os apps que você escolher
-- **Some do compartilhamento de tela**, se você quiser
+- **Some do compartilhamento de tela** de fábrica (dá para mostrar, se você quiser)
 - **Limpa links de rastreio** (`utm_*`, `fbclid`, `gclid`…) e desembrulha links do Facebook, Instagram e Google
 
 ### 🗂 Organizada do seu jeito
@@ -109,11 +110,17 @@ Todos os atalhos podem ser mudados em **Configurações → Atalhos**.
 
 Quando sai uma versão nova, a Prancheta avisa no menu da barra (**Baixar a Versão X…**). Também dá para conferir em **Configurações → Geral → Verificar Agora**. Para atualizar, saia da Prancheta (ícone na barra de menus → **Sair da Prancheta**), abra o `.dmg` novo e arraste para Aplicativos escolhendo **Substituir**. O histórico e as configurações continuam.
 
+> **Depois de atualizar, o macOS pede acesso às Chaves.** O histórico é cifrado com uma chave guardada nas Chaves, e o macOS confirma quando uma versão nova do app quer lê-la. Digite a senha do Mac e escolha **Permitir Sempre**. Isso acontece uma vez por versão, porque o app ainda não tem a assinatura da Apple.
+
 ## Privacidade
 
 <img src="docs/imagens/privacidade.png" width="420" align="right" alt="Configurações de privacidade">
 
-- O histórico fica em `~/Library/Application Support/Prancheta`, protegido pela sua conta do macOS e pelo FileVault
+- O histórico fica em `~/Library/Application Support/Prancheta`. O conteúdo de cada item (texto, nome, imagem, formatação, prévia do link e texto lido por OCR) é **cifrado com AES-256**, com uma chave que fica nas Chaves do macOS (item "Prancheta: chave do histórico"). Ficam abertos só os dados para ordenar e filtrar: data, tipo, app de origem, favorito e nomes dos pinboards
+- **Não apague a chave nas Chaves**: sem ela, o histórico não pode ser lido. Se ela sumir, a Prancheta avisa e oferece começar um histórico novo (o antigo vai para o Lixo)
+- A primeira abertura depois de atualizar para a versão com criptografia cifra o histórico que já existia (alguns segundos com 16 mil itens) e compacta o banco, para não sobrar o texto antigo no arquivo. Cópias feitas antes disso (Time Machine, por exemplo) continuam em texto puro
+- O backup exportado (Configurações → Dados → Exportar Backup) **não** é cifrado: guarde-o em lugar seguro
+- **Não volte para uma versão anterior** à criptografia: ela abre o banco, mas mostra e cola o conteúdo cifrado (`enc1:…`) em vez do texto. Nada se perde, e voltar para a versão nova resolve
 - Só duas coisas acessam a internet, e as duas podem ser desligadas: a **prévia de links** (título e imagem da página) e o **aviso de versão nova**, que uma vez por dia pergunta ao GitHub qual é a última versão. Nada do seu histórico é enviado
 - O OCR das imagens usa o Vision da Apple, **no próprio Mac**
 - Para apagar tudo: saia do app e apague a pasta acima
@@ -132,7 +139,7 @@ open Prancheta.xcodeproj        # e ⌘R no Xcode
 
 | Comando | O que faz |
 |---|---|
-| `./Tests/run.sh` | Roda os testes da lógica (detector de dados sensíveis, limpeza de links, filtros da busca) |
+| `./Tests/run.sh` | Roda os testes da lógica (detector de dados sensíveis, limpeza de links, filtros da busca, criptografia, segurança de links e backups) |
 | `./scripts/gerar-dmg.sh` | Compila em Release e gera `dist/Prancheta-<versão>.dmg` |
 | `swift Tools/make-icon.swift <pasta>` | Redesenha o ícone do app |
 | `swift Tools/make-dmg-background.swift <pasta>` | Redesenha o fundo da janela do `.dmg` (o `gerar-dmg.sh` já faz isso) |
@@ -140,9 +147,20 @@ open Prancheta.xcodeproj        # e ⌘R no Xcode
 O app também tem alguns modos de linha de comando, úteis para manutenção:
 
 ```bash
-Prancheta --exportar backup.zip [--com-sensiveis]   # exporta o histórico
 Prancheta --importar backup.zip                      # importa um backup
-Prancheta --medir-desempenho                         # mede busca e desenho da barra
+```
+
+Os modos que **leem** o histórico só existem em builds de desenvolvimento (Debug, ou Release com `DEV_TOOLS`). No app publicado, qualquer programa poderia rodá-los e levar o histórico decifrado. Use sempre com um banco de teste em `PRANCHETA_STORE_DIR` (ele ganha uma chave própria nas Chaves):
+
+```bash
+xcodebuild -project Prancheta.xcodeproj -scheme Prancheta -configuration Release \
+    -derivedDataPath build/devtools CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= \
+    "SWIFT_ACTIVE_COMPILATION_CONDITIONS=\$(inherited) DEV_TOOLS" build
+P=build/devtools/Build/Products/Release/Prancheta.app/Contents/MacOS/Prancheta
+PRANCHETA_STORE_DIR=<pasta> $P --exportar backup.zip [--com-sensiveis]   # exporta o histórico
+PRANCHETA_STORE_DIR=<pasta> $P --medir-desempenho                        # mede busca e desenho da barra
+PRANCHETA_STORE_DIR=<pasta> $P --cifrar-historico                        # cifra um banco antigo e sai
+PRANCHETA_STORE_DIR=<pasta> $P --capturar-telas <saída>                  # imagens do README
 ```
 
 <details>

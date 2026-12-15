@@ -58,7 +58,7 @@ final class ClipboardMonitor {
         }
         pruneHistory()
         purgeExpired()
-        buildMissingSearchIndexes()
+        warmSearchIndexes()
         if !UserDefaults.standard.bool(forKey: SettingsKey.sensitiveMigrationDone) {
             classifyExistingItems()
             UserDefaults.standard.set(true, forKey: SettingsKey.sensitiveMigrationDone)
@@ -284,12 +284,14 @@ final class ClipboardMonitor {
             return last
         }
 
+        // O texto está cifrado no banco: compara pela impressão digital e
+        // confere o texto de quem bater.
         let kindRaw = captured.kind.rawValue
-        let text = captured.text
+        let hash = Sealer.fingerprint(captured.text, key: HistoryKey.current)
         let descriptor = FetchDescriptor<ClipItem>(
-            predicate: #Predicate { $0.kindRaw == kindRaw && $0.text == text }
+            predicate: #Predicate { $0.kindRaw == kindRaw && $0.contentHash == hash }
         )
-        return try? context.fetch(descriptor).first
+        return (try? context.fetch(descriptor))?.first { $0.text == captured.text }
     }
 
     // MARK: - Manutenção do histórico
@@ -395,12 +397,29 @@ final class ClipboardMonitor {
         if changed { try? context.save() }
     }
 
-    /// Calcula o índice de busca dos itens que ainda não têm (itens antigos).
-    private func buildMissingSearchIndexes() {
-        let descriptor = FetchDescriptor<ClipItem>(predicate: #Predicate { $0.searchIndex == "" })
-        guard let items = try? context.fetch(descriptor), !items.isEmpty else { return }
-        for item in items { item.refreshSearchIndex() }
-        try? context.save()
+    /// Monta o índice de busca (em memória) de todo o histórico, aos poucos e
+    /// sem travar a barra, para a primeira busca já sair rápida. O índice não
+    /// fica no banco: seria uma segunda cópia de todo o texto.
+    private func warmSearchIndexes() {
+        Task { @MainActor in
+            // Em lotes (do mais recente ao mais antigo), com pausas entre eles:
+            // carregar os 16 mil itens de uma vez travaria a barra ~300 ms.
+            var alive = Set<UUID>()
+            var offset = 0
+            while true {
+                var descriptor = FetchDescriptor<ClipItem>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
+                descriptor.fetchOffset = offset
+                descriptor.fetchLimit = 300
+                guard let batch = try? context.fetch(descriptor), !batch.isEmpty else { break }
+                for item in batch {
+                    _ = item.searchIndex
+                    alive.insert(item.uuid)
+                }
+                offset += batch.count
+                try? await Task.sleep(for: .milliseconds(10))
+            }
+            ClipItem.forgetSearchIndexes(except: alive)
+        }
     }
 
     /// Marca os itens que já estavam no histórico antes desta versão
