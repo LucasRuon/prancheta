@@ -94,9 +94,11 @@ Cole no Terminal:
 curl -fsSL https://raw.githubusercontent.com/LucasRuon/prancheta/main/install.sh | bash
 ```
 
-O [script](install.sh) baixa a última versão, confere o arquivo (hash da release e assinatura da Prancheta), instala em **Aplicativos** e abre o app. Assim o macOS não mostra o aviso de "app não verificado". O mesmo comando atualiza uma Prancheta já instalada: ele fecha o app, troca pela versão nova e abre de novo.
+Na primeira instalação, o [script](install.sh) baixa a última versão, confere o hash do arquivo e a assinatura da Prancheta, instala em **Aplicativos** e abre o app.
 
-> Para instalar uma versão específica: `curl -fsSL https://raw.githubusercontent.com/LucasRuon/prancheta/main/install.sh | PRANCHETA_VERSION=1.4.3 bash`
+Para atualizar, repita o mesmo comando. Se a versão em **Aplicativos** for igual ou mais recente, o script avisa e encerra sem baixar o `.dmg` nem fechar o app. Se houver uma atualização, ele baixa e verifica o pacote, fecha a Prancheta, substitui a cópia instalada e abre o app de novo.
+
+> Para forçar a instalação de uma versão específica, mesmo que seja igual ou anterior à instalada, use `curl -fsSL https://raw.githubusercontent.com/LucasRuon/prancheta/main/install.sh | PRANCHETA_VERSION=1.4.3 bash`.
 
 ### Pelo `.dmg`
 

@@ -2,6 +2,7 @@
 # Compila os arquivos de lógica pura do app junto com os testes e roda.
 set -e
 cd "$(dirname "$0")/.."
+/bin/bash Tests/InstallerTests.sh
 OUT=$(mktemp -d)
 APP_FILES=(
   Prancheta/Services/SensitiveDetector.swift

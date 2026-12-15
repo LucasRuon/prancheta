@@ -9,7 +9,7 @@
 # faria: hash da release e assinatura com o certificado da Prancheta.
 #
 # Variáveis opcionais:
-#   PRANCHETA_VERSION=1.4   instala essa versão em vez da última
+#   PRANCHETA_VERSION=1.4   força a instalação dessa versão, mesmo se já instalada
 #   PRANCHETA_NO_OPEN=1     não abre o app no fim
 set -euo pipefail
 
@@ -22,6 +22,19 @@ REQUIREMENT='identifier "com.lucasruon.Prancheta" and certificate root = H"935d0
 
 info() { printf '\033[1m▶ %s\033[0m\n' "$1"; }
 fail() { printf '\033[31m✘ %s\033[0m\n' "$1" >&2; exit 1; }
+
+# Compara cada parte como número, como em AppVersion.swift (1.10 > 1.9 e 1.4 = 1.4.0).
+compare_versions() {
+    awk -v a="$1" -v b="$2" 'BEGIN {
+        n = split(a, x, /[.]/)
+        m = split(b, y, /[.]/)
+        for (i = 1; i <= n || i <= m; i++) {
+            if (x[i] + 0 < y[i] + 0) { print -1; exit }
+            if (x[i] + 0 > y[i] + 0) { print 1; exit }
+        }
+        print 0
+    }'
+}
 
 # Tudo dentro de main: se o download do script for cortado no meio, o bash não
 # executa um pedaço solto.
@@ -40,6 +53,22 @@ main() {
         [[ "$tag" == v* ]] || fail "Não encontrei a última release em github.com/$REPO."
     fi
     local version=${tag#v}
+    local numeric_version='^[0-9]+([.][0-9]+)*$'
+    [[ "$version" =~ $numeric_version ]] || fail "Versão inválida: $version."
+
+    if [ -z "${PRANCHETA_VERSION:-}" ] && [ -d "$DEST" ]; then
+        local installed comparison
+        installed=$(plutil -extract CFBundleShortVersionString raw "$DEST/Contents/Info.plist" 2>/dev/null) \
+            || fail "Não consegui ler a versão instalada em $DEST."
+        [[ "$installed" =~ $numeric_version ]] || fail "Versão instalada inválida: $installed."
+        comparison=$(compare_versions "$installed" "$version")
+        case "$comparison" in
+            0) info "A Prancheta $installed já está atualizada."; return 0 ;;
+            1) info "A Prancheta $installed é mais recente que a versão publicada ($version). Mantendo a instalada."; return 0 ;;
+            -1) info "Atualizando a Prancheta de $installed para ${version}…" ;;
+        esac
+    fi
+
     local base="https://github.com/$REPO/releases/download/$tag"
     local dmg_name="Prancheta-$version.dmg"
 
