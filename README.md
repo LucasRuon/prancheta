@@ -86,6 +86,20 @@ Todos os atalhos podem ser mudados em **Configurações → Atalhos**.
 
 ## Instalação
 
+### Pelo Terminal (recomendado)
+
+Cole no Terminal:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/LucasRuon/prancheta/main/install.sh | bash
+```
+
+O [script](install.sh) baixa a última versão, confere o arquivo (hash da release e assinatura da Prancheta), instala em **Aplicativos** e abre o app. Assim o macOS não mostra o aviso de "app não verificado". O mesmo comando atualiza uma Prancheta já instalada: ele fecha o app, troca pela versão nova e abre de novo.
+
+> Para instalar uma versão específica: `curl -fsSL https://raw.githubusercontent.com/LucasRuon/prancheta/main/install.sh | PRANCHETA_VERSION=1.4 bash`
+
+### Pelo `.dmg`
+
 1. Baixe o arquivo **`Prancheta-1.4.dmg`** na página de [Releases](../../releases)
 2. Abra o `.dmg` e arraste a **Prancheta** para a pasta **Aplicativos**
 3. Abra a Prancheta. A tela de boas-vindas guia o resto
@@ -94,7 +108,7 @@ Todos os atalhos podem ser mudados em **Configurações → Atalhos**.
 
 ### Na primeira abertura
 
-**O macOS pode bloquear o app.** A Prancheta ainda não passa pela notarização da Apple (que exige a conta paga de desenvolvedor), então na primeira vez o macOS avisa que não pode verificar o app. Para liberar:
+**Instalou pelo `.dmg`? O macOS pode bloquear o app.** A Prancheta ainda não passa pela notarização da Apple (que exige a conta paga de desenvolvedor), então na primeira vez o macOS avisa que não pode verificar o app. Quem instala pelo Terminal não vê esse aviso. Para liberar:
 
 1. Tente abrir a Prancheta uma vez e feche o aviso
 2. Vá em **Ajustes do Sistema → Privacidade e Segurança**
