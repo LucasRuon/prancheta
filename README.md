@@ -103,6 +103,8 @@ Todos os atalhos podem ser mudados em **Configurações → Atalhos**.
 
 **Permissão de Acessibilidade.** Para colar direto no app em que você está, a Prancheta simula o <kbd>⌘</kbd><kbd>V</kbd>, e o macOS pede permissão para isso. Sem ela, o app funciona normalmente, mas só copia o item (você cola com <kbd>⌘</kbd><kbd>V</kbd>).
 
+> **Escolha "Substituir".** Se o macOS perguntar o que fazer porque já existe uma Prancheta em Aplicativos, escolha **Substituir** (com a Prancheta fechada). **Manter ambos** deixa duas cópias, e as duas disputam a área de transferência e o atalho. Se isso acontecer, a Prancheta avisa ao abrir e mostra onde está a outra cópia. Ela também avisa se for aberta de dentro do `.dmg`, sem arrastar para Aplicativos.
+
 ### Atualizando
 
 Quando sai uma versão nova, a Prancheta avisa no menu da barra (**Baixar a Versão X…**). Também dá para conferir em **Configurações → Geral → Verificar Agora**. Para atualizar, saia da Prancheta (ícone na barra de menus → **Sair da Prancheta**), abra o `.dmg` novo e arraste para Aplicativos escolhendo **Substituir**. O histórico e as configurações continuam.
@@ -133,6 +135,7 @@ open Prancheta.xcodeproj        # e ⌘R no Xcode
 | `./Tests/run.sh` | Roda os testes da lógica (detector de dados sensíveis, limpeza de links, filtros da busca) |
 | `./scripts/gerar-dmg.sh` | Compila em Release e gera `dist/Prancheta-<versão>.dmg` |
 | `swift Tools/make-icon.swift <pasta>` | Redesenha o ícone do app |
+| `swift Tools/make-dmg-background.swift <pasta>` | Redesenha o fundo da janela do `.dmg` (o `gerar-dmg.sh` já faz isso) |
 
 O app também tem alguns modos de linha de comando, úteis para manutenção:
 

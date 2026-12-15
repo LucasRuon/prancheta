@@ -10,6 +10,7 @@ APP_FILES=(
   Prancheta/Services/LinkSafety.swift
   Prancheta/Services/BackupSafety.swift
   Prancheta/Services/AppVersion.swift
+  Prancheta/Services/InstallCheck.swift
 )
 xcrun swiftc -O $APP_FILES Tests/TestSupport.swift Tests/*Tests.swift Tests/main.swift -o "$OUT/testes"
 "$OUT/testes"
