@@ -104,6 +104,8 @@ Todos os atalhos podem ser mudados em **Configurações → Atalhos**.
 
 **Permissão de Acessibilidade.** Para colar direto no app em que você está, a Prancheta simula o <kbd>⌘</kbd><kbd>V</kbd>, e o macOS pede permissão para isso. Sem ela, o app funciona normalmente, mas só copia o item (você cola com <kbd>⌘</kbd><kbd>V</kbd>).
 
+> **A permissão já está ligada e o app pede de novo?** O macOS amarra a permissão ao arquivo do app. Em versões assinadas sem certificado (ad-hoc), cada versão nova é "outro app": a chave em Ajustes continua ligada, mas vale para a versão antiga. A Prancheta reconhece isso, explica e, em **Corrigir e Permitir**, apaga a entrada antiga e pede a permissão de novo. As próximas releases são assinadas sempre com o mesmo certificado, e a permissão passa a se manter entre versões (a primeira atualização para essa assinatura ainda pede uma vez).
+
 > **Escolha "Substituir".** Se o macOS perguntar o que fazer porque já existe uma Prancheta em Aplicativos, escolha **Substituir** (com a Prancheta fechada). **Manter ambos** deixa duas cópias, e as duas disputam a área de transferência e o atalho. Se isso acontecer, a Prancheta avisa ao abrir e mostra onde está a outra cópia. Ela também avisa se for aberta de dentro do `.dmg`, sem arrastar para Aplicativos.
 
 ### Atualizando
@@ -141,6 +143,7 @@ open Prancheta.xcodeproj        # e ⌘R no Xcode
 |---|---|
 | `./Tests/run.sh` | Roda os testes da lógica (detector de dados sensíveis, limpeza de links, filtros da busca, criptografia, segurança de links e backups) |
 | `./scripts/gerar-dmg.sh` | Compila em Release e gera `dist/Prancheta-<versão>.dmg` |
+| `./scripts/criar-certificado.sh` | Cria, uma vez, o certificado autoassinado "Prancheta Code Signing" que o `gerar-dmg.sh` usa para assinar sempre com a mesma identidade (mantém a permissão de Acessibilidade entre versões) |
 | `swift Tools/make-icon.swift <pasta>` | Redesenha o ícone do app |
 | `swift Tools/make-dmg-background.swift <pasta>` | Redesenha o fundo da janela do `.dmg` (o `gerar-dmg.sh` já faz isso) |
 

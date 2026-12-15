@@ -59,13 +59,16 @@ enum PasteService {
     /// Simular teclas em outro app exige a permissão de Acessibilidade
     /// (Ajustes do Sistema → Privacidade e Segurança → Acessibilidade).
     static var canPasteDirectly: Bool {
-        AXIsProcessTrusted()
+        let trusted = AXIsProcessTrusted()
+        if trusted { AccessibilityPermission.rememberGranted() }
+        return trusted
     }
 
-    /// Mostra o pedido de permissão do sistema.
-    static func requestPermission() {
-        let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
-        _ = AXIsProcessTrustedWithOptions(options)
+    /// Mostra o pedido de permissão do sistema (ou o aviso de permissão desatualizada).
+    /// - Parameter automatic: `true` quando veio de uma tentativa de colar; o pedido
+    ///   aparece só uma vez por abertura do app.
+    static func requestPermission(automatic: Bool = false) {
+        AccessibilityPermission.request(automatic: automatic)
     }
 
     /// Simula ⌘V no app que está em primeiro plano.
