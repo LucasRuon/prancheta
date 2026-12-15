@@ -81,6 +81,7 @@ struct ShelfView: View {
                 .strokeBorder(Color.white.opacity(0.1))
         }
         .overlay(alignment: .bottom) { toastView }
+        .overlay(alignment: .bottom) { selectionBar }
         .overlay { modalLayer }
         .overlayPreferenceValue(FilterButtonAnchor.self) { filterLayer($0) }
         .animation(.easeOut(duration: 0.16), value: state.isFilterOpen)
@@ -117,8 +118,32 @@ struct ShelfView: View {
     private func dropDraggedItem(_ action: (ClipItem) -> Void) -> Bool {
         defer { state.draggingItemID = nil }
         guard let id = state.draggingItemID, let item = controller.item(for: id) else { return false }
-        action(item)
+        // Arrastar um card da seleção múltipla leva todos os selecionados.
+        if state.isMultiSelecting, state.multiSelection.contains(id) {
+            controller.selectedItems.forEach(action)
+        } else {
+            action(item)
+        }
         return true
+    }
+
+    /// Faixa de baixo quando há vários cards selecionados: quantos são e o que dá para fazer.
+    @ViewBuilder
+    private var selectionBar: some View {
+        if state.isMultiSelecting, state.toast == nil {
+            HStack(spacing: 10) {
+                Text("\(state.multiSelection.count) selecionados")
+                    .font(.system(size: 12, weight: .semibold))
+                Text("↩ cola   ⌘C copia   ⌫ exclui   esc cancela")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 7)
+            .background(.thickMaterial, in: Capsule())
+            .padding(.bottom, 10)
+            .transition(.move(edge: .bottom).combined(with: .opacity))
+        }
     }
 
     @ViewBuilder
@@ -387,7 +412,8 @@ struct ShelfView: View {
                     ForEach(Array(items.enumerated()), id: \.element.persistentModelID) { index, item in
                         let id = item.persistentModelID
                         ClipCardView(item: item,
-                                     isSelected: id == state.currentID,
+                                     isSelected: state.isSelected(id),
+                                     selectionNumber: state.selectionNumber(of: id),
                                      shortcutLabel: index < 9 ? "\(quickModifier.symbol)\(index + 1)" : nil,
                                      isRenaming: state.renamingItemID == id,
                                      onRename: { controller.finishRename(item, to: $0) })
@@ -405,13 +431,27 @@ struct ShelfView: View {
                             }
                             // Um gesto só: dois gestos de clique juntos impedem o arrastar.
                             .onTapGesture {
-                                if (NSApp.currentEvent?.clickCount ?? 1) >= 2 {
+                                let event = NSApp.currentEvent
+                                let flags = event?.modifierFlags.intersection(Shortcut.relevantFlags) ?? []
+                                if flags.contains(.command) {
+                                    state.toggleInSelection(id)      // ⌘+clique: soma ou tira
+                                } else if flags.contains(.shift) {
+                                    state.extendSelection(to: id)    // ⇧+clique: seleciona o trecho
+                                } else if (event?.clickCount ?? 1) >= 2 {
                                     controller.paste(item)
                                 } else {
+                                    state.clearMultiSelection()
                                     state.selectedID = id
+                                    state.selectionAnchor = id
                                 }
                             }
-                            .contextMenu { cardMenu(for: item) }
+                            .contextMenu {
+                                if state.isMultiSelecting, state.multiSelection.contains(id) {
+                                    selectionMenu
+                                } else {
+                                    cardMenu(for: item)
+                                }
+                            }
                             .onDrag {
                                 state.draggingItemID = id
                                 return controller.dragProvider(for: item)
@@ -459,6 +499,34 @@ struct ShelfView: View {
         Text(message)
             .font(.system(size: 13))
             .foregroundStyle(.secondary)
+    }
+
+    /// Menu do botão direito num card que faz parte de uma seleção múltipla.
+    @ViewBuilder
+    private var selectionMenu: some View {
+        let count = state.multiSelection.count
+        if pasteDestination == PasteDestination.clipboard.rawValue {
+            Button("Copiar \(count) Itens para a Área de Transferência") { controller.pasteSelection() }
+        } else {
+            Button("Colar \(count) Itens em \(state.targetAppName ?? "app da frente")") { controller.pasteSelection() }
+        }
+        Button("Copiar \(count) Itens") { controller.copySelection() }
+
+        Divider()
+
+        Menu("Fixar") {
+            ForEach(pinboards) { pinboard in
+                Button(pinboard.name) { controller.pin(controller.selectedItems, to: pinboard) }
+            }
+        }
+        .disabled(pinboards.isEmpty)
+        Button("Adicionar à Pilha") { controller.addToStack(controller.selectedItems) }
+        Button("Favoritar") { controller.markFavorite(controller.selectedItems) }
+
+        Divider()
+
+        Button("Excluir \(count) Itens", role: .destructive) { state.modal = .confirmDeleteSelection }
+        Button("Limpar Seleção") { state.clearMultiSelection() }
     }
 
     /// Menu do botão direito, na mesma ordem do Paste. Os atalhos mostrados
@@ -580,6 +648,11 @@ struct ShelfView: View {
                                      closeModal()
                                  },
                                  onCancel: closeModal)
+                case .confirmDeleteSelection:
+                    ConfirmDeleteSelectionView(count: state.multiSelection.count, onConfirm: {
+                        controller.deleteSelection()
+                        state.modal = nil
+                    }, onCancel: closeModal)
                 case .confirmClear:
                     ConfirmClearView(onConfirm: {
                         controller.clearHistory()

@@ -30,6 +30,32 @@ enum PasteService {
         if moveToTop { item.createdAt = .now }
     }
 
+    /// Vários itens de uma vez, na ordem dada.
+    /// - Textos e links viram um texto só, um por linha (sem formatação).
+    /// - Imagens e arquivos vão como itens próprios, para Finder, Mail e Slack
+    ///   receberem todos.
+    static func copy(_ items: [ClipItem]) {
+        guard items.count > 1 else {
+            if let item = items.first { copy(item) }
+            return
+        }
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.writeObjects(pasteboardWriters(for: items))
+        ClipboardMonitor.shared.markOwnChange()
+    }
+
+    static func pasteboardWriters(for items: [ClipItem]) -> [NSPasteboardWriting] {
+        var writers: [NSPasteboardWriting] = []
+        let lines = items.filter { $0.kind == .text || $0.kind == .link }.map(\.text)
+        if !lines.isEmpty { writers.append(lines.joined(separator: "\n") as NSString) }
+        for item in items where item.kind == .image {
+            if let data = item.imageData, let image = NSImage(data: data) { writers.append(image) }
+        }
+        for item in items where item.kind == .file { writers += item.fileURLs.map { $0 as NSURL } }
+        return writers
+    }
+
     /// Simular teclas em outro app exige a permissão de Acessibilidade
     /// (Ajustes do Sistema → Privacidade e Segurança → Acessibilidade).
     static var canPasteDirectly: Bool {

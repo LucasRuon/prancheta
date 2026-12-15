@@ -22,6 +22,15 @@ enum ClipDrag {
         }
     }
 
+    /// Vários textos e links arrastados juntos: um texto só, um por linha.
+    /// Com imagens ou arquivos na seleção, só o card arrastado vai (`nil`).
+    static func combinedTextProvider(for items: [ClipItem]) -> NSItemProvider? {
+        guard items.count > 1, items.allSatisfy({ $0.kind == .text || $0.kind == .link }) else { return nil }
+        let provider = NSItemProvider()
+        provider.registerObject(items.map(\.text).joined(separator: "\n") as NSString, visibility: .all)
+        return provider
+    }
+
     // MARK: Texto e link
 
     private static func textProvider(for item: ClipItem) -> NSItemProvider {
