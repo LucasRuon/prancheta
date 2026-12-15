@@ -12,6 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         HotKeyCenter.shared.reload()
         // Primeira abertura: boas-vindas e configuração inicial.
         WelcomeWindowController.shared.showIfNeeded()
+        UpdateChecker.shared.start()
     }
 
     func applicationWillTerminate(_ notification: Notification) {
