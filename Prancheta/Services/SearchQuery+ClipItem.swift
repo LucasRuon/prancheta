@@ -9,9 +9,6 @@ extension SearchQuery {
         if !boards.isEmpty, !matchesBoard(names: item.pinboards.map(\.name)) { return false }
         if !dateRanges.isEmpty, !matchesDate(item.createdAt) { return false }
         guard hasTerms else { return true }
-        let index = item.searchIndex
-        return matchesTerms(inIndex: index.isEmpty
-            ? SearchQuery.buildIndex([item.text, item.title, item.sourceAppName, item.linkTitle, item.ocrText])
-            : index)
+        return matchesTerms(inIndex: item.searchIndex)
     }
 }

@@ -2,9 +2,21 @@ import AppKit
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // A chave que cifra o histórico vem antes de qualquer acesso ao banco.
+        _ = HistoryKey.current
+
         // Modo linha de comando: exporta ou importa um backup e sai.
         if runCommandLineIfRequested() { return }
 
+        // Histórico de versões anteriores: cifra o que estava em texto puro
+        // antes de começar a capturar.
+        Task { @MainActor in
+            await HistoryEncryption.migrateIfNeeded()
+            self.startApp()
+        }
+    }
+
+    private func startApp() {
         ClipboardMonitor.shared.start()
         NSApp.servicesProvider = ServicesProvider.shared // Serviços → Salvar na Prancheta
         OCRService.shared.enqueuePending() // imagens que ainda não foram lidas
@@ -21,8 +33,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         OCRService.shared.flush()
     }
 
-    /// Prancheta --exportar arquivo.zip [--com-sensiveis]
     /// Prancheta --importar arquivo.zip
+    ///
+    /// Os comandos que leem o histórico (--exportar, --capturar-telas,
+    /// --medir-desempenho) só existem em builds de desenvolvimento (Debug ou
+    /// com DEV_TOOLS). No app publicado, qualquer programa poderia rodá-los e
+    /// levar o histórico decifrado, sem passar pelo aviso das Chaves.
     private func runCommandLineIfRequested() -> Bool {
         let arguments = CommandLine.arguments
         func value(after flag: String) -> URL? {
@@ -30,6 +46,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return URL(fileURLWithPath: arguments[index + 1])
         }
 
+        #if DEBUG || DEV_TOOLS
         if let destination = value(after: "--exportar") {
             Task {
                 do {
@@ -50,13 +67,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             exit(0)
         }
 
-        if let folder = value(after: "--capturar-boas-vindas") {
-            WelcomeWindowController.shared.renderPages(to: folder)
+        if arguments.contains("--medir-desempenho") {
+            Benchmark.run()
             exit(0)
         }
 
-        if arguments.contains("--medir-desempenho") {
-            Benchmark.run()
+        // Cifra o banco (como na abertura normal) e sai. Para testar com PRANCHETA_STORE_DIR.
+        if arguments.contains("--cifrar-historico") {
+            Task { @MainActor in
+                let start = Date()
+                await HistoryEncryption.migrateIfNeeded()
+                print("Histórico cifrado em \(String(format: "%.1f", Date().timeIntervalSince(start))) s")
+                exit(0)
+            }
+            return true
+        }
+        #endif
+
+        if let folder = value(after: "--capturar-boas-vindas") {
+            WelcomeWindowController.shared.renderPages(to: folder)
             exit(0)
         }
 

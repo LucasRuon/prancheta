@@ -9,6 +9,7 @@ APP_FILES=(
   Prancheta/Services/SearchQuery.swift
   Prancheta/Services/LinkSafety.swift
   Prancheta/Services/BackupSafety.swift
+  Prancheta/Services/Sealer.swift
   Prancheta/Services/AppVersion.swift
   Prancheta/Services/InstallCheck.swift
 )

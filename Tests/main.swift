@@ -7,6 +7,7 @@ runLinkCleanerTests()
 runSearchQueryTests()
 runLinkSafetyTests()
 runBackupSafetyTests()
+runSealerTests()
 runAppVersionTests()
 runInstallCheckTests()
 
