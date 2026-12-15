@@ -18,7 +18,6 @@ final class LinkPreviewService {
         else { return }
 
         let uuid = item.uuid
-        let id = item.persistentModelID
         inFlight.insert(uuid)
 
         Task {
@@ -31,8 +30,14 @@ final class LinkPreviewService {
             let rawImage = await Self.loadImageData(from: metadata?.imageProvider ?? metadata?.iconProvider)
             let image = rawImage.flatMap { ImageCompressor.thumbnailHEIC($0, maxPixels: 640) }
 
+            // Procura pelo uuid, e não por `persistentModelID`: o ID de um item ainda
+            // não salvo é temporário (caso da importação de backup, que salva em
+            // lotes) e `model(for:)` devolveria um objeto sem dados, derrubando o app
+            // ao gravar. O item também pode ter sido apagado durante a espera.
             let context = Persistence.container.mainContext
-            guard let item = context.model(for: id) as? ClipItem else { return }
+            var descriptor = FetchDescriptor<ClipItem>(predicate: #Predicate { $0.uuid == uuid })
+            descriptor.fetchLimit = 1
+            guard let item = try? context.fetch(descriptor).first else { return }
             item.linkTitle = metadata?.title
             item.linkImageData = image
             item.linkPreviewLoaded = true
