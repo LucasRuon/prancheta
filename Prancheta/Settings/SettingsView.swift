@@ -70,6 +70,7 @@ struct GeneralSettingsView: View {
     @State private var openAtLogin = LoginItem.isEnabled
     @State private var includeSensitiveInBackup = false
     @State private var backupBusy = false
+    @State private var importProgress: BackupService.ImportProgress?
     @State private var backupMessage: String?
     @State private var stats: (count: Int, bytes: Int64) = (0, 0)
     @State private var imageBytes = 0
@@ -135,9 +136,24 @@ struct GeneralSettingsView: View {
                     Button("Exportar Histórico…", action: exportHistory)
                     Button("Importar Backup…", action: importBackup)
                     Spacer()
-                    if backupBusy { ProgressView().controlSize(.small) }
+                    if backupBusy, importProgress == nil { ProgressView().controlSize(.small) }
                 }
                 .disabled(backupBusy)
+                if let importProgress {
+                    VStack(alignment: .leading, spacing: 4) {
+                        switch importProgress {
+                        case .unpacking:
+                            ProgressView().progressViewStyle(.linear)
+                            Text("Descompactando o arquivo…")
+                        case .importing(let done, let total):
+                            ProgressView(value: Double(done), total: Double(max(total, 1)))
+                            Text("Importando \(done.formatted()) de \(total.formatted()) itens · \(total == 0 ? 100 : done * 100 / total)%")
+                                .monospacedDigit()
+                        }
+                    }
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                }
                 Toggle("Incluir dados sensíveis no backup", isOn: $includeSensitiveInBackup)
                     .toggleStyle(.checkbox)
                 if let backupMessage {
@@ -247,10 +263,12 @@ struct GeneralSettingsView: View {
         guard panel.runModal() == .OK, let url = panel.url else { return }
 
         backupBusy = true
-        backupMessage = "Importando…"
+        backupMessage = nil
+        importProgress = .unpacking
         Task {
+            defer { importProgress = nil }
             do {
-                let result = try await BackupService.importBackup(from: url)
+                let result = try await BackupService.importBackup(from: url) { importProgress = $0 }
                 var message = "Importados \(result.added) itens."
                 if result.alreadyPresent > 0 { message += " \(result.alreadyPresent) já estavam no histórico." }
                 if result.outsideRetention > 0 {
