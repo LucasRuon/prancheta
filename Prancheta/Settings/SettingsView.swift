@@ -65,6 +65,7 @@ struct GeneralSettingsView: View {
     @AppStorage(SettingsKey.imageQuality) private var imageQuality = ImageQuality.high.rawValue
     @AppStorage(SettingsKey.ocrEnabled) private var ocrEnabled = true
     @AppStorage(SettingsKey.cleanLinksOnCopy) private var cleanLinksOnCopy = false
+    @AppStorage(SettingsKey.checkForUpdates) private var checkForUpdates = true
 
     @State private var openAtLogin = LoginItem.isEnabled
     @State private var includeSensitiveInBackup = false
@@ -82,6 +83,15 @@ struct GeneralSettingsView: View {
                     set: { LoginItem.setEnabled($0); openAtLogin = LoginItem.isEnabled }
                 ))
                 Toggle("Efeitos Sonoros", isOn: $soundEffects)
+                DetailToggle(title: "Avisar sobre Versões Novas",
+                             detail: "Uma vez por dia, olha no GitHub se saiu uma versão nova. Só isso vai pela rede; nada do seu histórico.",
+                             isOn: $checkForUpdates)
+                HStack {
+                    Text("Versão \(UpdateChecker.installedVersion?.description ?? "?")")
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Verificar Agora") { UpdateChecker.shared.checkAndReport() }
+                }
             }
 
             Section("Colar Itens") {

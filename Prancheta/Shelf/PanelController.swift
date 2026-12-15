@@ -619,15 +619,7 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     /// Conteúdo entregue quando um card é arrastado para outro app.
     func dragProvider(for item: ClipItem) -> NSItemProvider {
-        switch item.kind {
-        case .text, .link:
-            return NSItemProvider(object: item.text as NSString)
-        case .image:
-            guard let data = item.imageData, let image = NSImage(data: data) else { return NSItemProvider() }
-            return NSItemProvider(object: image)
-        case .file:
-            return item.fileURLs.first.flatMap { NSItemProvider(contentsOf: $0) } ?? NSItemProvider()
-        }
+        ClipDrag.provider(for: item)
     }
 
     func save() {

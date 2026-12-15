@@ -49,6 +49,7 @@ O macOS só lembra da **última** coisa que você copiou. A Prancheta lembra de 
 - **Renomear e editar** qualquer item
 - **Pilha**: copie várias coisas e cole uma por vez, na ordem, com <kbd>⌘</kbd><kbd>V</kbd>
 - **Pré-visualização** em tamanho grande com <kbd>Espaço</kbd>
+- **Arrastar para outros apps**: links viram links, textos levam a formatação, imagens e arquivos soltam como arquivo (com o nome que você deu)
 
 ### 💾 Leve no disco
 - **Imagens em HEIC**: uns 80% menores que PNG, sem perda visível
@@ -97,14 +98,14 @@ Todos os atalhos podem ser mudados em **Configurações → Atalhos**.
 
 ### Atualizando
 
-Saia da Prancheta (ícone na barra de menus → **Sair da Prancheta**), abra o `.dmg` novo e arraste para Aplicativos escolhendo **Substituir**. O histórico e as configurações continuam.
+Quando sai uma versão nova, a Prancheta avisa no menu da barra (**Baixar a Versão X…**). Também dá para conferir em **Configurações → Geral → Verificar Agora**. Para atualizar, saia da Prancheta (ícone na barra de menus → **Sair da Prancheta**), abra o `.dmg` novo e arraste para Aplicativos escolhendo **Substituir**. O histórico e as configurações continuam.
 
 ## Privacidade
 
 <img src="docs/imagens/privacidade.png" width="420" align="right" alt="Configurações de privacidade">
 
 - O histórico fica em `~/Library/Application Support/Prancheta`, protegido pela sua conta do macOS e pelo FileVault
-- A única coisa que acessa a internet é a **prévia de links** (título e imagem da página), que pode ser desligada
+- Só duas coisas acessam a internet, e as duas podem ser desligadas: a **prévia de links** (título e imagem da página) e o **aviso de versão nova**, que uma vez por dia pergunta ao GitHub qual é a última versão. Nada do seu histórico é enviado
 - O OCR das imagens usa o Vision da Apple, **no próprio Mac**
 - Para apagar tudo: saia do app e apague a pasta acima
 
