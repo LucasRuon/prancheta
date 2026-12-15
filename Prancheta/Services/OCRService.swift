@@ -121,11 +121,25 @@ final class OCRService {
         results = []
         for (uuid, text) in batch {
             guard let item = fetchItem(uuid) else { continue }
-            item.ocrText = text
+            // Print com senha, chave ou cartão: o texto lido não fica guardado
+            // (nem pesquisável). A imagem continua no histórico.
+            item.ocrText = text.flatMap { Self.containsSensitive($0) ? nil : $0 }
             item.ocrDone = true
             item.refreshSearchIndex()
         }
         try? context.save()
+    }
+
+    private static func containsSensitive(_ text: String) -> Bool {
+        guard AppSettings.sensitiveDetection else { return false }
+        var categories = AppSettings.sensitiveCategories
+        // "Parece senha" daria falso positivo demais em prints de código e telas.
+        categories.passwords = false
+        if categories.tokens, SensitiveDetector.containsKnownSecret(text) { return true }
+        // Linha por linha: um print costuma ter o dado sozinho numa linha.
+        return text.split(whereSeparator: \.isNewline).contains {
+            SensitiveDetector.detect(String($0), categories: categories) != nil
+        }
     }
 
     private func fetchItem(_ uuid: UUID) -> ClipItem? {

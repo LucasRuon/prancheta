@@ -13,7 +13,8 @@ final class LinkPreviewService {
 
     func fetchIfNeeded(_ item: ClipItem) {
         guard AppSettings.linkPreviews, item.kind == .link, !item.linkPreviewLoaded,
-              !inFlight.contains(item.uuid), let url = item.linkURL
+              !inFlight.contains(item.uuid), let url = item.linkURL,
+              LinkSafety.shouldFetchPreview(url)
         else { return }
 
         let uuid = item.uuid
