@@ -173,9 +173,9 @@ Os modos que **leem** o histórico só existem em builds de desenvolvimento (Deb
 
 ```bash
 xcodebuild -project Prancheta.xcodeproj -scheme Prancheta -configuration Release \
-    -derivedDataPath build/devtools CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= \
+    -derivedDataPath build.noindex/devtools CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= \
     "SWIFT_ACTIVE_COMPILATION_CONDITIONS=\$(inherited) DEV_TOOLS" build
-P=build/devtools/Build/Products/Release/Prancheta.app/Contents/MacOS/Prancheta
+P=build.noindex/devtools/Build/Products/Release/Prancheta.app/Contents/MacOS/Prancheta
 PRANCHETA_STORE_DIR=<pasta> $P --exportar backup.zip [--com-sensiveis]   # exporta o histórico
 PRANCHETA_STORE_DIR=<pasta> $P --medir-desempenho                        # mede busca e desenho da barra
 PRANCHETA_STORE_DIR=<pasta> $P --cifrar-historico                        # cifra um banco antigo e sai
