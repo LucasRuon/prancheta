@@ -14,6 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Primeira abertura: boas-vindas e configuração inicial.
         WelcomeWindowController.shared.showIfNeeded()
         UpdateChecker.shared.start()
+        InstallChecker.runAfterLaunch()
     }
 
     func applicationWillTerminate(_ notification: Notification) {
