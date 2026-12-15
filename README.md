@@ -12,7 +12,7 @@ Leve, rápido e privado: seu histórico nunca sai do seu Mac.
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-111?logo=apple)
 ![Apple Silicon e Intel](https://img.shields.io/badge/Apple%20Silicon%20%2B%20Intel-universal-ff8a2a)
 ![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)
-![Versão 1.3.2](https://img.shields.io/badge/vers%C3%A3o-1.3.2-blue)
+![Versão 1.4](https://img.shields.io/badge/vers%C3%A3o-1.4-blue)
 
 </div>
 
@@ -86,7 +86,7 @@ Todos os atalhos podem ser mudados em **Configurações → Atalhos**.
 
 ## Instalação
 
-1. Baixe o arquivo **`Prancheta-1.3.2.dmg`** na página de [Releases](../../releases)
+1. Baixe o arquivo **`Prancheta-1.4.dmg`** na página de [Releases](../../releases)
 2. Abra o `.dmg` e arraste a **Prancheta** para a pasta **Aplicativos**
 3. Abra a Prancheta. A tela de boas-vindas guia o resto
 
