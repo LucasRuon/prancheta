@@ -307,7 +307,7 @@ struct RadioRow: View {
 // MARK: - Privacidade
 
 struct PrivacySettingsView: View {
-    @AppStorage(SettingsKey.showDuringScreenSharing) private var showDuringScreenSharing = true
+    @AppStorage(SettingsKey.showDuringScreenSharing) private var showDuringScreenSharing = false
     @AppStorage(SettingsKey.linkPreviews) private var linkPreviews = true
     @AppStorage(SettingsKey.ignoreConfidential) private var ignoreConfidential = true
     @AppStorage(SettingsKey.ignoreTransient) private var ignoreTransient = true

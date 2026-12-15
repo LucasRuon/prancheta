@@ -340,7 +340,8 @@ enum AppSettings {
             SettingsKey.alwaysPlainText: false,
             SettingsKey.soundEffects: true,
             SettingsKey.retention: RetentionPeriod.year.rawValue,
-            SettingsKey.showDuringScreenSharing: true,
+            // Em chamadas com tela compartilhada, o histórico não aparece para os outros.
+            SettingsKey.showDuringScreenSharing: false,
             SettingsKey.linkPreviews: true,
             SettingsKey.ignoreConfidential: true,
             SettingsKey.ignoreTransient: true,
