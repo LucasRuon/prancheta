@@ -7,9 +7,11 @@ import SwiftData
 /// A chave que cifra o histórico, guardada nas Chaves do macOS.
 ///
 /// Só a Prancheta tem acesso à chave sem pedir: outro programa que tentar
-/// lê-la faz o macOS perguntar a você. Como o app é assinado sem certificado
-/// da Apple, cada versão nova conta como outro programa, e o macOS pergunta
-/// uma vez depois de atualizar (responda "Permitir Sempre").
+/// lê-la faz o macOS perguntar a você. O macOS reconhece o app pela
+/// assinatura: com o certificado fixo "Prancheta Code Signing"
+/// (scripts/criar-certificado.sh), as versões novas têm acesso direto; num
+/// build com assinatura ad-hoc, cada versão conta como outro programa e o
+/// macOS pergunta uma vez (responda "Permitir Sempre").
 ///
 /// Nunca cria uma chave nova por cima de um histórico já cifrado: o arquivo
 /// `.chave-id`, ao lado do banco, guarda a identificação da chave em uso.
