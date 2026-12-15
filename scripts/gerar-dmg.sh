@@ -17,8 +17,23 @@ DMG="dist/Prancheta-$VERSION.dmg"
 STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
 
+# Assinatura estável: com um certificado fixo, o macOS reconhece a Prancheta como o
+# mesmo app em toda versão e mantém a permissão de Acessibilidade depois de
+# atualizar. Sem ele, a assinatura é ad-hoc (identifica o app pelo hash do binário,
+# que muda a cada build, e a permissão precisa ser refeita a cada versão).
+# Crie o certificado uma vez com scripts/criar-certificado.sh.
+IDENTITY="Prancheta Code Signing"
+if security find-identity -p codesigning | grep -q "\"$IDENTITY\""; then
+    echo "▶ Assinando com \"$IDENTITY\"…"
+    codesign --force --deep --options runtime -s "$IDENTITY" "$APP"
+else
+    echo "⚠ Certificado \"$IDENTITY\" não encontrado: assinatura ad-hoc (quem atualizar" >&2
+    echo "  terá de refazer a permissão de Acessibilidade). Veja scripts/criar-certificado.sh." >&2
+fi
+
 echo "▶ Conferindo assinatura…"
 codesign --verify --deep --strict "$APP"
+codesign -d -r- "$APP" 2>&1 | sed -n 's/^designated => /  requisito: /p'
 # get-task-allow é só para depurar: com ela, outro processo pode se anexar ao
 # app e usar as permissões dele (Acessibilidade, Gravação de Tela).
 if codesign -d --entitlements - --xml "$APP" 2>/dev/null | grep -q "get-task-allow"; then

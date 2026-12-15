@@ -34,7 +34,7 @@ final class StackController {
         guard !isActive else { return }
         isActive = true
         canWatchPaste = PasteService.canPasteDirectly
-        if !canWatchPaste { PasteService.requestPermission() }
+        if !canWatchPaste { PasteService.requestPermission(automatic: true) }
         startWatchingPaste()
         showPanel()
     }

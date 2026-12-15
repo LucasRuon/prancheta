@@ -414,7 +414,7 @@ final class PanelController: NSObject, NSWindowDelegate {
 
         guard AppSettings.pasteDestination == .activeApp else { return hide() }
         hide(animated: false)
-        guard PasteService.canPasteDirectly else { return PasteService.requestPermission() }
+        guard PasteService.canPasteDirectly else { return PasteService.requestPermission(automatic: true) }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { PasteService.sendPasteShortcut() }
     }
 
@@ -435,7 +435,7 @@ final class PanelController: NSObject, NSWindowDelegate {
 
         guard PasteService.canPasteDirectly else {
             // Sem permissão, o item fica copiado e o sistema pede a permissão.
-            PasteService.requestPermission()
+            PasteService.requestPermission(automatic: true)
             return
         }
         // Espera o foco voltar para o outro app antes de mandar o ⌘V.
@@ -458,7 +458,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         hide(animated: false)
 
         guard PasteService.canPasteDirectly else {
-            PasteService.requestPermission()
+            PasteService.requestPermission(automatic: true)
             return
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
