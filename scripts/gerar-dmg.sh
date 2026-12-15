@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-DERIVED=build/release
+DERIVED=build.noindex/release
 APP="$DERIVED/Build/Products/Release/Prancheta.app"
 
 echo "▶ Compilando (Release)…"
