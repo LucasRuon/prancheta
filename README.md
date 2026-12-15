@@ -120,6 +120,7 @@ Quando sai uma versão nova, a Prancheta avisa no menu da barra (**Baixar a Vers
 - **Não apague a chave nas Chaves**: sem ela, o histórico não pode ser lido. Se ela sumir, a Prancheta avisa e oferece começar um histórico novo (o antigo vai para o Lixo)
 - A primeira abertura depois de atualizar para a versão com criptografia cifra o histórico que já existia (alguns segundos com 16 mil itens) e compacta o banco, para não sobrar o texto antigo no arquivo. Cópias feitas antes disso (Time Machine, por exemplo) continuam em texto puro
 - O backup exportado (Configurações → Dados → Exportar Backup) **não** é cifrado: guarde-o em lugar seguro
+- **Não volte para uma versão anterior** à criptografia: ela abre o banco, mas mostra e cola o conteúdo cifrado (`enc1:…`) em vez do texto. Nada se perde, e voltar para a versão nova resolve
 - Só duas coisas acessam a internet, e as duas podem ser desligadas: a **prévia de links** (título e imagem da página) e o **aviso de versão nova**, que uma vez por dia pergunta ao GitHub qual é a última versão. Nada do seu histórico é enviado
 - O OCR das imagens usa o Vision da Apple, **no próprio Mac**
 - Para apagar tudo: saia do app e apague a pasta acima

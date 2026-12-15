@@ -402,13 +402,23 @@ final class ClipboardMonitor {
     /// fica no banco: seria uma segunda cópia de todo o texto.
     private func warmSearchIndexes() {
         Task { @MainActor in
-            let descriptor = FetchDescriptor<ClipItem>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
-            guard let items = try? context.fetch(descriptor) else { return }
-            for (offset, item) in items.enumerated() {
-                _ = item.searchIndex
-                if offset % 300 == 299 { try? await Task.sleep(for: .milliseconds(5)) }
+            // Em lotes (do mais recente ao mais antigo), com pausas entre eles:
+            // carregar os 16 mil itens de uma vez travaria a barra ~300 ms.
+            var alive = Set<UUID>()
+            var offset = 0
+            while true {
+                var descriptor = FetchDescriptor<ClipItem>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
+                descriptor.fetchOffset = offset
+                descriptor.fetchLimit = 300
+                guard let batch = try? context.fetch(descriptor), !batch.isEmpty else { break }
+                for item in batch {
+                    _ = item.searchIndex
+                    alive.insert(item.uuid)
+                }
+                offset += batch.count
+                try? await Task.sleep(for: .milliseconds(10))
             }
-            ClipItem.forgetSearchIndexes(except: Set(items.map(\.uuid)))
+            ClipItem.forgetSearchIndexes(except: alive)
         }
     }
 

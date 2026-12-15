@@ -8,13 +8,18 @@ enum Thumbnails {
     private static var sizes: [UUID: String] = [:]
 
     /// Miniatura da imagem copiada.
+    /// O cache vem antes de ler a imagem: ler `imageData` decifra a imagem inteira.
     static func image(for item: ClipItem) -> NSImage? {
-        thumbnail(of: item.imageData, key: item.uuid.uuidString)
+        let key = item.uuid.uuidString
+        if let cached = cache.object(forKey: key as NSString) { return cached }
+        return thumbnail(of: item.imageData, key: key)
     }
 
     /// Miniatura da prévia de um link.
     static func linkImage(for item: ClipItem) -> NSImage? {
-        thumbnail(of: item.linkImageData, key: item.uuid.uuidString + "-link")
+        let key = item.uuid.uuidString + "-link"
+        if let cached = cache.object(forKey: key as NSString) { return cached }
+        return thumbnail(of: item.linkImageData, key: key)
     }
 
     /// Miniatura de um arquivo de imagem no disco (cópias do Finder).

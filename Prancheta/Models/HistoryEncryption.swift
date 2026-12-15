@@ -76,7 +76,9 @@ enum HistoryKey {
                 return key
 
             case .notFound:
-                if savedID != nil {
+                // O .chave-id pode ter sumido (cópia sem arquivos ocultos); o
+                // banco também diz se já tem conteúdo cifrado.
+                if savedID != nil || storeHasSealedContent() {
                     askToStartOver(message: "A chave que protege o histórico não foi encontrada nas Chaves.")
                 }
                 let key = SymmetricKey(size: .bits256)
@@ -92,6 +94,24 @@ enum HistoryKey {
                 askToRetry(status: status, creating: false)
             }
         }
+    }
+
+    /// Lê direto no SQLite (o banco ainda não foi aberto pelo SwiftData).
+    private static func storeHasSealedContent() -> Bool {
+        let path = Persistence.folder.appending(path: "Prancheta.store").path
+        guard FileManager.default.fileExists(atPath: path) else { return false }
+        var db: OpaquePointer?
+        guard sqlite3_open_v2(path, &db, SQLITE_OPEN_READONLY, nil) == SQLITE_OK else {
+            sqlite3_close(db)
+            return false
+        }
+        defer { sqlite3_close(db) }
+        var statement: OpaquePointer?
+        // A coluna só existe a partir desta versão; sem ela, nada foi cifrado.
+        guard sqlite3_prepare_v2(db, "SELECT 1 FROM ZCLIPITEM WHERE ZCONTENTSEALED = 1 LIMIT 1", -1, &statement, nil) == SQLITE_OK
+        else { return false }
+        defer { sqlite3_finalize(statement) }
+        return sqlite3_step(statement) == SQLITE_ROW
     }
 
     private static func read() -> ReadResult {
@@ -162,7 +182,20 @@ enum HistoryKey {
                      ".chave-id", ".compactar-pendente"]
         for name in names {
             let url = Persistence.folder.appending(path: name)
-            if manager.fileExists(atPath: url.path) { try? manager.trashItem(at: url, resultingItemURL: nil) }
+            guard manager.fileExists(atPath: url.path) else { continue }
+            do {
+                try manager.trashItem(at: url, resultingItemURL: nil)
+            } catch {
+                // Seguir com o banco antigo no lugar gravaria a chave nova como
+                // se fosse a dele, e os itens antigos ficariam vazios sem aviso.
+                let failure = NSAlert()
+                failure.alertStyle = .critical
+                failure.messageText = "Não foi possível mover o histórico antigo para o Lixo"
+                failure.informativeText = "Mova a pasta \(Persistence.folder.path) para outro lugar e abra a Prancheta de novo. (\(error.localizedDescription))"
+                failure.addButton(withTitle: "Sair")
+                failure.runModal()
+                exit(1)
+            }
         }
     }
 }
@@ -182,40 +215,42 @@ enum HistoryEncryption {
     /// Conta os itens ainda em texto puro a cada abertura (leva milissegundos)
     /// e cifra os que houver.
     static func migrateIfNeeded() async {
-        if await migrate() {
+        let pendingDescriptor = FetchDescriptor<ClipItem>(predicate: #Predicate { !$0.contentSealed })
+        let total = (try? Persistence.container.mainContext.fetchCount(pendingDescriptor)) ?? 0
+        let progress = total > 300 ? MigrationProgressWindow(total: total) : nil
+        defer { progress?.close() }
+
+        if total > 0 {
+            // A marca vem antes: se o app fechar no meio, a compactação ainda acontece depois.
             FileManager.default.createFile(atPath: vacuumMarker.path, contents: nil)
+            await migrate(pendingDescriptor, total: total, progress: progress)
         }
-        if FileManager.default.fileExists(atPath: vacuumMarker.path), compactStore() {
-            try? FileManager.default.removeItem(at: vacuumMarker)
+        if FileManager.default.fileExists(atPath: vacuumMarker.path) {
+            progress?.showCompacting()
+            await Task.yield()
+            if compactStore() { try? FileManager.default.removeItem(at: vacuumMarker) }
         }
     }
 
-    /// Devolve `true` se cifrou todos os itens pendentes (havendo algum).
-    private static func migrate() async -> Bool {
-        let pendingDescriptor = FetchDescriptor<ClipItem>(predicate: #Predicate { !$0.contentSealed })
-        let total = (try? Persistence.container.mainContext.fetchCount(pendingDescriptor)) ?? 0
-        guard total > 0 else { return false }
-
-        let progress = total > 300 ? MigrationProgressWindow(total: total) : nil
-        defer { progress?.close() }
+    private static func migrate(_ pendingDescriptor: FetchDescriptor<ClipItem>, total: Int,
+                                progress: MigrationProgressWindow?) async {
 
         var done = 0
         while true {
             let context = ModelContext(Persistence.container)
             context.autosaveEnabled = false
             var descriptor = pendingDescriptor
-            descriptor.fetchLimit = 100
+            descriptor.fetchLimit = 50 // imagens antigas em PNG podem ter 25 MB cada
             guard let batch = try? context.fetch(descriptor), !batch.isEmpty else { break }
             for item in batch { item.sealLegacyContent() }
             do { try context.save() } catch {
                 NSLog("Prancheta: falha ao cifrar um lote do histórico: \(error)")
-                return false // o que faltou fica para a próxima abertura
+                return // o que faltou fica para a próxima abertura
             }
             done += batch.count
             progress?.update(done)
             await Task.yield()
         }
-        return true
     }
 
     /// VACUUM reescreve o banco só com as linhas atuais (já cifradas) e o
@@ -229,9 +264,12 @@ enum HistoryEncryption {
         }
         defer { sqlite3_close(db) }
         sqlite3_busy_timeout(db, 5000)
-        let vacuum = sqlite3_exec(db, "VACUUM", nil, nil, nil)
-        sqlite3_exec(db, "PRAGMA wal_checkpoint(TRUNCATE)", nil, nil, nil)
-        return vacuum == SQLITE_OK
+        guard sqlite3_exec(db, "VACUUM", nil, nil, nil) == SQLITE_OK else { return false }
+        // O checkpoint devolve "busy" na 1ª coluna se não conseguiu passar tudo do -wal.
+        var statement: OpaquePointer?
+        guard sqlite3_prepare_v2(db, "PRAGMA wal_checkpoint(TRUNCATE)", -1, &statement, nil) == SQLITE_OK else { return false }
+        defer { sqlite3_finalize(statement) }
+        return sqlite3_step(statement) == SQLITE_ROW && sqlite3_column_int(statement, 0) == 0
     }
 }
 
@@ -240,6 +278,7 @@ enum HistoryEncryption {
 private final class MigrationProgressWindow {
     private let panel: NSPanel
     private let bar = NSProgressIndicator()
+    private let label = NSTextField(labelWithString: "Protegendo o histórico com criptografia…")
     private let total: Int
 
     init(total: Int) {
@@ -247,7 +286,6 @@ private final class MigrationProgressWindow {
         panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 360, height: 96),
                         styleMask: [.titled], backing: .buffered, defer: false)
         panel.title = "Prancheta"
-        let label = NSTextField(labelWithString: "Protegendo o histórico com criptografia…")
         bar.isIndeterminate = false
         bar.minValue = 0
         bar.maxValue = Double(total)
@@ -266,6 +304,13 @@ private final class MigrationProgressWindow {
     func update(_ done: Int) {
         bar.doubleValue = Double(min(done, total))
         bar.displayIfNeeded()
+    }
+
+    func showCompacting() {
+        label.stringValue = "Compactando o banco…"
+        bar.isIndeterminate = true
+        bar.startAnimation(nil)
+        panel.displayIfNeeded()
     }
 
     func close() { panel.orderOut(nil) }

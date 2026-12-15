@@ -91,9 +91,24 @@ final class ClipItem {
     private static func open(_ stored: Data?) -> Data? { stored.flatMap { Sealer.open($0, key: key) } }
     private static func seal(_ data: Data?) -> Data? { data.map { Sealer.seal($0, key: key) } }
 
+    /// Textos já decifrados dos itens em uso (os cards leem `text` várias
+    /// vezes a cada desenho). O sistema esvazia sob pressão de memória.
+    nonisolated(unsafe) private static let textCache: NSCache<NSUUID, NSString> = {
+        let cache = NSCache<NSUUID, NSString>()
+        cache.countLimit = 2000
+        return cache
+    }()
+
     var text: String {
-        get { Self.open(textStore) }
+        get {
+            let key = uuid as NSUUID
+            if let cached = Self.textCache.object(forKey: key) { return cached as String }
+            let plain = Self.open(textStore)
+            Self.textCache.setObject(plain as NSString, forKey: key)
+            return plain
+        }
         set {
+            Self.textCache.removeObject(forKey: uuid as NSUUID)
             textStore = Self.seal(newValue)
             contentHash = newValue.isEmpty ? "" : Sealer.fingerprint(newValue, key: Self.key)
             refreshSearchIndex()
@@ -162,15 +177,20 @@ final class ClipItem {
     }
 
     /// Cifra o que uma versão anterior gravou em texto puro (ver `HistoryEncryption`).
+    ///
+    /// Só roda em itens com `contentSealed == false`, cujo conteúdo é todo
+    /// texto puro: por isso lê os campos guardados direto, sem olhar a marca
+    /// (um texto antigo que comece com "enc1:" não pode ser tomado por cifrado).
     func sealLegacyContent() {
-        if !Sealer.isSealed(textStore) || (contentHash.isEmpty && !textStore.isEmpty) { text = text }
-        if let stored = titleStore, !Sealer.isSealed(stored) { title = stored }
-        if let stored = linkTitleStore, !Sealer.isSealed(stored) { linkTitle = stored }
-        if let stored = ocrTextStore, !Sealer.isSealed(stored) { ocrText = stored }
-        if let stored = imageStore, !Sealer.isSealed(stored) { imageData = stored }
-        if let stored = rtfStore, !Sealer.isSealed(stored) { rtfData = stored }
-        if let stored = htmlStore, !Sealer.isSealed(stored) { htmlData = stored }
-        if let stored = linkImageStore, !Sealer.isSealed(stored) { linkImageData = stored }
+        guard !contentSealed else { return }
+        text = textStore
+        if let stored = titleStore { title = stored }
+        if let stored = linkTitleStore { linkTitle = stored }
+        if let stored = ocrTextStore { ocrText = stored }
+        if let stored = imageStore { imageData = stored }
+        if let stored = rtfStore { rtfData = stored }
+        if let stored = htmlStore { htmlData = stored }
+        if let stored = linkImageStore { linkImageData = stored }
         recomputeByteSize()
         contentSealed = true
     }
