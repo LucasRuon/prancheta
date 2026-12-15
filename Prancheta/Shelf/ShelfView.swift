@@ -686,6 +686,7 @@ struct BoardTab: View {
     let action: () -> Void
 
     @State private var isTargeted = false
+    @State private var isHovering = false
 
     var body: some View {
         if isEditing {
@@ -733,9 +734,11 @@ struct BoardTab: View {
             .contentShape(Capsule())
             .scaleEffect(isTargeted ? 1.08 : 1)
             .animation(.easeOut(duration: 0.12), value: isTargeted)
+            .animation(.easeOut(duration: 0.1), value: isHovering)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(isSelected || isTargeted ? .primary : .secondary)
+        .foregroundStyle(isSelected || isTargeted || isHovering ? .primary : .secondary)
+        .onHover { isHovering = $0 }
         .onDrop(of: [.data, .text, .image, .fileURL, .url], isTargeted: onDropItem == nil ? nil : $isTargeted) { _ in
             onDropItem?() ?? false
         }
@@ -743,7 +746,9 @@ struct BoardTab: View {
 
     private var background: Color {
         if isTargeted { return Color.accentColor.opacity(0.35) }
-        return isSelected ? Color.white.opacity(0.16) : .clear
+        if isSelected { return Color.white.opacity(0.16) }
+        // Pré-seleção ao passar o mouse: um destaque mais leve que o da aba ativa.
+        return isHovering ? Color.white.opacity(0.09) : .clear
     }
 }
 
