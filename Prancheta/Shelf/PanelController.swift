@@ -169,9 +169,7 @@ final class PanelController: NSObject, NSWindowDelegate {
     /// Devolve `true` se o evento foi tratado (rolou a fileira na horizontal).
     private func redirectVerticalScroll(_ event: NSEvent) -> Bool {
         // Rolagem já horizontal (Shift, ou dois dedos de lado) segue o caminho normal.
-        // Com o popover de filtros aberto, a rolagem é dele (a lista de filtros): sem
-        // isso a roda atravessava o popover e andava na fileira de cards por trás.
-        guard let panel, event.window === panel, state.modal == nil, !state.isFilterOpen,
+        guard let panel, event.window === panel, state.modal == nil,
               abs(event.scrollingDeltaY) > abs(event.scrollingDeltaX),
               let content = panel.contentView,
               let scrollView = Self.horizontalScrollView(in: content, atWindowPoint: event.locationInWindow)
