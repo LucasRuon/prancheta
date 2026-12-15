@@ -8,7 +8,6 @@ import SwiftData
 @Observable
 final class ShelfState {
     enum Board: Hashable {
-        case smart
         case history
         case favorites
         case pinboard(PersistentIdentifier)
@@ -47,9 +46,6 @@ final class ShelfState {
     /// Popover com os filtros (tipo, app, quadro, data).
     var isFilterOpen = false
     /// Nome do app → bundle id, para mostrar o ícone nos filtros.
-    /// Itens sugeridos para a janela onde se vai colar (aba Sugestões).
-    var suggestedIDs: [PersistentIdentifier] = []
-    var isSuggesting = false
     var knownAppBundles: [String: String] = [:]
     /// Ids dos cards na tela, na ordem. A interface atualiza; o teclado usa.
     var visibleIDs: [PersistentIdentifier] = [] {
