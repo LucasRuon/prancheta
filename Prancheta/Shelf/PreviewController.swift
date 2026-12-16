@@ -27,6 +27,7 @@ final class PreviewController {
         guard let panel, let hosting else { return }
 
         let wasShown = isShown
+        InteractiveLinkPreview.shared.select(item, switching: wasShown)
         generation += 1
         isClosing = false
         hosting.layer?.removeAnimation(forKey: Self.animationKey)
@@ -53,6 +54,7 @@ final class PreviewController {
     }
 
     func hide(cardFrame: NSRect? = nil) {
+        InteractiveLinkPreview.shared.stop()
         guard let panel, panel.isVisible, !isClosing else { return }
         generation += 1
         let token = generation
@@ -248,24 +250,7 @@ struct PreviewView: View {
             }
 
         case .link:
-            VStack(alignment: .leading, spacing: 10) {
-                if let data = item.linkImageData, let image = NSImage(data: data) {
-                    Image(nsImage: image)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .clipShape(RoundedRectangle(cornerRadius: 8))
-                }
-                if let title = item.linkTitle {
-                    Text(title).font(.system(size: 15, weight: .semibold))
-                }
-                Text(item.text)
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-                    .textSelection(.enabled)
-            }
-            .padding(14)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            InteractiveLinkView(item: item).id(item.uuid)
 
         case .image:
             HStack(spacing: 0) {

@@ -28,7 +28,7 @@ O macOS só lembra da **última** coisa que você copiou. A Prancheta lembra de 
 
 ### 📋 Histórico de tudo
 - **Textos, links, imagens e arquivos**, cada um num card com a cor e o ícone do app de onde veio
-- **Prévia de links**, com título e imagem da página
+- **Prévia de links** com título e imagem no card. Com <kbd>Espaço</kbd>, você pode ler páginas, ver imagens e PDFs ou dar play em vídeos compatíveis sem sair da barra
 - **Imagens do iPhone e iPad** pela Área de Transferência Universal
 - **Formatação preservada**: cola com negrito, cores e fontes, ou sem formatação com <kbd>⇧</kbd><kbd>↩</kbd>
 
@@ -38,7 +38,7 @@ O macOS só lembra da **última** coisa que você copiou. A Prancheta lembra de 
 - **Rápida de verdade**: entre 20 e 40 ms por letra digitada, mesmo com 15 mil itens no histórico
 
 ### 🔐 Privada por padrão
-- **Nada vai para a internet**: o histórico fica só no seu Mac
+- **Histórico local**: o banco fica no seu Mac. Você controla os acessos à internet das prévias de links e do aviso de atualização
 - **Histórico cifrado**: o conteúdo guardado é cifrado (AES-256) com uma chave nas Chaves do macOS; outro programa que copiar o banco não consegue ler
 - **Dados sensíveis** (senhas, chaves de API, cartões, CPF e CNPJ, inclusive o alfanumérico) aparecem escondidos, podem se apagar sozinhos ou nem ser salvos
 - **Ignora gerenciadores de senha** e os apps que você escolher
@@ -139,7 +139,10 @@ Quando sai uma versão nova, a Prancheta avisa no menu da barra (**Baixar a Vers
 - A primeira abertura depois de atualizar para a versão com criptografia cifra o histórico que já existia (alguns segundos com 16 mil itens) e compacta o banco, para não sobrar o texto antigo no arquivo. Cópias feitas antes disso (Time Machine, por exemplo) continuam em texto puro
 - O backup exportado (Configurações → Dados → Exportar Backup) **não** é cifrado: guarde-o em lugar seguro
 - **Não volte para uma versão anterior** à criptografia: ela abre o banco, mas mostra e cola o conteúdo cifrado (`enc1:…`) em vez do texto. Nada se perde, e voltar para a versão nova resolve
-- Só duas coisas acessam a internet, e as duas podem ser desligadas: a **prévia de links** (título e imagem da página) e o **aviso de versão nova**, que uma vez por dia pergunta ao GitHub qual é a última versão. Nada do seu histórico é enviado
+- **Gerar Visualizações de Links** busca título e imagem ao copiar ou exibir um card. Desligar essa opção em Configurações → Privacidade também desativa a prévia interativa
+- **Prévia interativa de links** é uma escolha separada. Na primeira prévia elegível, escolha **Ativar prévia interativa** ou **Só título e imagem**. Dá para alterar a escolha em Privacidade. Quando ativada, a página e recursos de terceiros podem receber uma visita ao abrir a prévia ou parar por meio segundo em outro link. A sessão é temporária e não usa o login do navegador
+- A prévia interativa usa HTTPS na porta padrão. Links identificados como sensíveis, locais ou de uso único ficam de fora. Se um site exigir login ou impedir a exibição, use **Abrir no Navegador** para acessar o endereço original. Ao trocar de item ou fechar a prévia, a reprodução para
+- O **aviso de versão nova** consulta o GitHub uma vez por dia e pode ser desligado em Configurações → Geral
 - O OCR das imagens usa o Vision da Apple, **no próprio Mac**
 - Para apagar tudo: saia do app e apague a pasta acima
 
@@ -158,6 +161,7 @@ open Prancheta.xcodeproj        # e ⌘R no Xcode
 | Comando | O que faz |
 |---|---|
 | `./Tests/run.sh` | Roda os testes da lógica (detector de dados sensíveis, limpeza de links, filtros da busca, criptografia, segurança de links e backups) |
+| `zsh Tools/LinkPreview/run.zsh --test` | Testa a prévia interativa com dados em memória. Sem `--test`, abre a barra de exemplos para [verificação no Mac](Tools/LinkPreview/RESULTADOS.md) |
 | `./scripts/gerar-dmg.sh` | Compila em Release e gera `dist/Prancheta-<versão>.dmg` |
 | `./scripts/criar-certificado.sh` | Cria, uma vez, o certificado autoassinado "Prancheta Code Signing" que o `gerar-dmg.sh` usa para assinar sempre com a mesma identidade (mantém a permissão de Acessibilidade entre versões) |
 | `swift Tools/make-icon.swift <pasta>` | Redesenha o ícone do app |

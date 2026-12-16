@@ -460,6 +460,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         let lastIndex = visible.lastIndex(where: doomed.contains) ?? 0
         let next = visible[(lastIndex + 1)...].first { !doomed.contains($0) }
             ?? visible.last { !doomed.contains($0) }
+        if let id = state.currentID, doomed.contains(id) { InteractiveLinkPreview.shared.stop() }
         state.clearMultiSelection()
         state.selectedID = next
         state.selectionAnchor = next
@@ -510,6 +511,7 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     /// Salva o texto editado. A formatação guardada era do texto antigo, então sai.
     func updateText(of item: ClipItem, to text: String) {
+        let refresh = preview.isShown && state.currentID == item.persistentModelID && item.text != text
         item.text = text
         item.rtfData = nil
         item.htmlData = nil
@@ -524,6 +526,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         item.sensitiveKindRaw = AppSettings.sensitiveDetection
             ? SensitiveDetector.detect(text, categories: AppSettings.sensitiveCategories)?.rawValue : nil
         save()
+        if refresh { refreshPreview() }
         if item.sensitiveKind == nil { LinkPreviewService.shared.fetchIfNeeded(item) }
     }
 
@@ -549,6 +552,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         // A seleção passa para o card ao lado, e não volta para o primeiro.
         let id = item.persistentModelID
         if id == state.currentID, let index = state.visibleIDs.firstIndex(of: id) {
+            InteractiveLinkPreview.shared.stop()
             let neighbors = state.visibleIDs
             state.selectedID = index + 1 < neighbors.count ? neighbors[index + 1]
                 : (index > 0 ? neighbors[index - 1] : nil)

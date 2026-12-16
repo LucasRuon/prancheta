@@ -9,19 +9,23 @@ final class LinkPreviewService {
     static let shared = LinkPreviewService()
 
     /// Itens com busca em andamento, para não buscar o mesmo link duas vezes.
-    private var inFlight: Set<UUID> = []
+    private var inFlight: [UUID: URL] = [:]
+
+    static func canApply(_ url: URL, to item: ClipItem) -> Bool {
+        AppSettings.linkPreviews && item.kind == .link && item.sensitiveKind == nil && item.linkURL == url
+    }
 
     func fetchIfNeeded(_ item: ClipItem) {
-        guard AppSettings.linkPreviews, item.kind == .link, !item.linkPreviewLoaded,
-              !inFlight.contains(item.uuid), let url = item.linkURL,
+        guard !item.linkPreviewLoaded, let url = item.linkURL, Self.canApply(url, to: item),
+              inFlight[item.uuid] != url,
               LinkSafety.shouldFetchPreview(url)
         else { return }
 
         let uuid = item.uuid
-        inFlight.insert(uuid)
+        inFlight[uuid] = url
 
         Task {
-            defer { inFlight.remove(uuid) }
+            defer { if inFlight[uuid] == url { inFlight[uuid] = nil } }
 
             let provider = LPMetadataProvider()
             provider.timeout = 10
@@ -37,7 +41,7 @@ final class LinkPreviewService {
             let context = Persistence.container.mainContext
             var descriptor = FetchDescriptor<ClipItem>(predicate: #Predicate { $0.uuid == uuid })
             descriptor.fetchLimit = 1
-            guard let item = try? context.fetch(descriptor).first else { return }
+            guard let item = try? context.fetch(descriptor).first, Self.canApply(url, to: item) else { return }
             item.linkTitle = metadata?.title
             item.linkImageData = image
             item.linkPreviewLoaded = true
