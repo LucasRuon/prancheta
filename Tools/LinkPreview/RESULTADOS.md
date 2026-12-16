@@ -39,6 +39,8 @@ Os endereços usados estão em [Sample.all](Prototype.swift). A consulta HTTP co
 
 ## Integração no app
 
+No teste de Lucas com a integração, somente o MP4 direto da MDN falhou entre os sete exemplos. O endereço `flower.mp4` respondeu com `video/mp4` (HTTP 200) e aceitou intervalos de bytes (HTTP 206). A nova versão abre links `.mp4` num player HTML com controles dentro da mesma sessão WebKit. O teste automático verifica a seleção desse player, o endereço, os controles, a ausência de autoplay e a suspensão. Falta repetir play e pausa no Mac com a versão corrigida.
+
 O filtro por exemplos foi substituído por uma política de transporte por sessão. `--test` usa o proxy com resolução controlada e interrompe cada tentativa antes da saída:
 
 | Resposta simulada do DNS | Tentativas observadas na saída do filtro |

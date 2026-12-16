@@ -7,6 +7,19 @@ import WebKit
 private final class TestPage: WKWebView {
     var stopped = false
     var suspended = false
+    var onLoad: ((URLRequest) -> Void)?
+    var document: String?
+
+    override func load(_ request: URLRequest) -> WKNavigation? {
+        onLoad?(request)
+        return nil
+    }
+
+    override func loadHTMLString(_ string: String, baseURL: URL?) -> WKNavigation? {
+        precondition(baseURL == nil)
+        document = string
+        return nil
+    }
 
     override func stopLoading() {
         stopped = true
@@ -31,15 +44,19 @@ func checkPrototype() async {
     defaults.register(defaults: [SettingsKey.linkPreviews: true])
     var requests: [URLRequest] = []
     var loadTimes: [ContinuousClock.Instant] = []
-    let lab = InteractiveLinkPreview(defaults: defaults, makePage: TestPage.init(frame:configuration:)) { view, request in
-        loadTimes.append(.now)
-        requests.append(request)
+    let lab = InteractiveLinkPreview(defaults: defaults) { frame, configuration in
+        let view = TestPage(frame: frame, configuration: configuration)
+        view.onLoad = { request in
+            loadTimes.append(.now)
+            requests.append(request)
+        }
         let config = view.configuration
         precondition(!config.websiteDataStore.isPersistent)
         precondition(config.websiteDataStore.proxyConfigurations.count == 1)
         precondition(!config.websiteDataStore.proxyConfigurations[0].allowFailover)
         precondition(config.mediaTypesRequiringUserActionForPlayback == .all)
         precondition(!config.allowsAirPlayForMediaPlayback && !config.preferences.javaScriptCanOpenWindowsAutomatically)
+        return view
     }
     func loadPage(_ item: ClipItem) async -> TestPage {
         lab.select(item, switching: false)
@@ -79,10 +96,34 @@ func checkPrototype() async {
         defaults.set(true, forKey: SettingsKey.interactiveLinkPreview)
         for sample in Sample.all {
             precondition(lab.eligible(sample.makeItem()) == sample.url)
-            _ = await loadPage(sample.makeItem())
+            let page = await loadPage(sample.makeItem())
+            if sample.url.pathExtension == "mp4" {
+                guard let html = page.document else { preconditionFailure("MP4 aberto como página") }
+                precondition(html.contains("<video controls") && !html.contains("autoplay"))
+                precondition(html.contains("src=\"\(sample.url.absoluteString)\""))
+                precondition(lab.displayedHost == sample.url.host())
+                let blank = URL(string: "about:blank")!
+                let response = URLResponse(url: blank, mimeType: "text/html", expectedContentLength: -1, textEncodingName: nil)
+                precondition(lab.navigationPolicy(URLRequest(url: blank), main: true, type: .other, download: false) == .allow)
+                precondition(lab.responsePolicy(response, main: true, canShow: true) == .allow)
+                precondition(lab.navigationPolicy(URLRequest(url: first.linkURL!), main: true, type: .other, download: false) == .cancel)
+                lab.webView(page, didFinish: nil)
+                precondition(lab.phase == .ready)
+                lab.stop()
+                precondition(page.suspended && page.stopped)
+            } else {
+                precondition(page.document == nil)
+            }
         }
+        precondition(requests.map(\.url) == Sample.all.filter { $0.url.pathExtension != "mp4" }.map(\.url))
+        let movie = Sample("Vídeo", "https://example.org/movie.MP4?a=1&b=2").makeItem()
+        let moviePage = await loadPage(movie)
+        precondition(moviePage.document?.contains("movie.MP4?a=1&amp;b=2") == true)
+        precondition(movie.text == "https://example.org/movie.MP4?a=1&b=2")
         lab.stop()
-        precondition(requests.map(\.url) == Sample.all.map(\.url))
+        precondition(lab.displayedHost == nil)
+        precondition(lab.eligible(Sample("Restrito", "https://example.org/movie.mp4?token=abc").makeItem()) == nil)
+        print("OK: MP4 direto com controles, sem autoplay e com encerramento na troca.")
         requests.removeAll()
     } catch { print("Falha nas regras da prévia: \(error)"); exit(1) }
     print("OK: sessão e gesto para mídia nos sete exemplos.")
@@ -360,7 +401,23 @@ func probeWebKit() async {
             try? await Task.sleep(for: .milliseconds(100))
             if lab.phase != .waiting && lab.phase != .loading { break }
         }
-        if lab.phase == .ready { loaded += 1 }
+        if sample.url.pathExtension == "mp4", lab.phase == .ready, let page = lab.page {
+            // O documento local pode carregar mesmo que o vídeo remoto falhe.
+            let check = """
+                (() => { const v = document.querySelector('video');
+                    return !!v && v.controls && v.paused && !v.error && v.readyState >= 1 && v.videoWidth > 0;
+                })()
+                """
+            var ready = false
+            for _ in 0..<50 where lab.phase == .ready {
+                if (try? await page.evaluateJavaScript(check)) as? Bool == true { ready = true; break }
+                try? await Task.sleep(for: .milliseconds(100))
+            }
+            if ready { loaded += 1 }
+            print("MP4: \(ready ? "metadados carregados e vídeo pausado" : "metadados não confirmados antes do clique")")
+        } else if lab.phase == .ready {
+            loaded += 1
+        }
         print("\(sample.title): \(lab.phase)")
         lab.stop()
     }

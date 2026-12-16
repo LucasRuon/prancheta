@@ -3,7 +3,7 @@ import WebKit
 import Network
 
 @Observable
-final class InteractiveLinkPreview: NSObject, WKNavigationDelegate, WKUIDelegate {
+final class InteractiveLinkPreview: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     static let shared = InteractiveLinkPreview()
     static let timeout: Duration = .seconds(10)
     enum Phase: Equatable {
@@ -19,15 +19,13 @@ final class InteractiveLinkPreview: NSObject, WKNavigationDelegate, WKUIDelegate
     private var selectedID: UUID?
     private let defaults: UserDefaults
     private let makePage: @MainActor (CGRect, WKWebViewConfiguration) -> WKWebView
-    private let load: (WKWebView, URLRequest) -> Void
+    private var directVideo = false
     private var appliedChoice: Bool?
 
     init(defaults: UserDefaults = .standard,
-         makePage: @escaping @MainActor (CGRect, WKWebViewConfiguration) -> WKWebView = WKWebView.init(frame:configuration:),
-         load: @escaping (WKWebView, URLRequest) -> Void = { view, request in view.load(request) }) {
+         makePage: @escaping @MainActor (CGRect, WKWebViewConfiguration) -> WKWebView = WKWebView.init(frame:configuration:)) {
         self.defaults = defaults
         self.makePage = makePage
-        self.load = load
     }
 
     func choose(_ allowed: Bool, for item: ClipItem) {
@@ -89,11 +87,43 @@ final class InteractiveLinkPreview: NSObject, WKNavigationDelegate, WKUIDelegate
                 view.navigationDelegate = self
                 view.uiDelegate = self
                 page = view
-                load(view, URLRequest(url: url, timeoutInterval: 10))
+                if url.pathExtension.lowercased() == "mp4" {
+                    directVideo = true
+                    displayedHost = url.host()
+                    view.configuration.userContentController.add(self, name: "videoError")
+                    view.loadHTMLString(Self.videoDocument(url), baseURL: nil)
+                } else {
+                    view.load(URLRequest(url: url, timeoutInterval: 10))
+                }
             } catch {
                 if !Task.isCancelled { fail("Não foi possível preparar a prévia.") }
             }
         }
+    }
+
+    // O MP4 é um recurso do player, não o documento principal. O WebKit
+    // mantém a mesma sessão filtrada e pede os trechos conforme a reprodução.
+    static func videoDocument(_ url: URL) -> String {
+        let source = url.absoluteString
+            .replacingOccurrences(of: "&", with: "&amp;")
+            .replacingOccurrences(of: "\"", with: "&quot;")
+            .replacingOccurrences(of: "<", with: "&lt;")
+            .replacingOccurrences(of: ">", with: "&gt;")
+        return """
+        <!doctype html><html lang="pt-BR"><head>
+        <meta name="referrer" content="no-referrer">
+        <style>body{margin:0;background:black}video{display:block;width:100%;height:100vh;object-fit:contain}</style>
+        </head><body>
+        <video controls playsinline preload="metadata" aria-label="Prévia do vídeo"
+               onerror="window.webkit.messageHandlers.videoError.postMessage('error')" src="\(source)"></video>
+        </body></html>
+        """
+    }
+
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard directVideo, let page, message.webView === page, message.frameInfo.isMainFrame,
+              message.name == "videoError" else { return }
+        fail("Não foi possível reproduzir o vídeo.")
     }
 
     private func timedOut() {
@@ -112,11 +142,15 @@ final class InteractiveLinkPreview: NSObject, WKNavigationDelegate, WKUIDelegate
         deadline?.cancel()
         deadline = nil
         if let page {
+            if directVideo {
+                page.configuration.userContentController.removeScriptMessageHandler(forName: "videoError")
+            }
             page.navigationDelegate = nil
             page.uiDelegate = nil
             page.stopLoading()
             page.setAllMediaPlaybackSuspended(true, completionHandler: nil)
         }
+        directVideo = false
         network?.stop()
         network = nil
         page = nil
@@ -173,6 +207,9 @@ final class InteractiveLinkPreview: NSObject, WKNavigationDelegate, WKUIDelegate
 
     func navigationPolicy(_ request: URLRequest, main: Bool, type: WKNavigationType, download: Bool) -> WKNavigationActionPolicy {
         if main && phase != .loading { return .cancel }
+        if directVideo {
+            return main && type == .other && !download && request.url?.absoluteString == "about:blank" ? .allow : .cancel
+        }
         guard let url = request.url, type == .other, request.httpMethod == "GET",
               !download, Self.allows(url) else {
             if main { fail("Este destino não permite prévia.") }
@@ -187,6 +224,10 @@ final class InteractiveLinkPreview: NSObject, WKNavigationDelegate, WKUIDelegate
     }
 
     func responsePolicy(_ response: URLResponse, main: Bool, canShow: Bool) -> WKNavigationResponsePolicy {
+        if directVideo {
+            return main && phase == .loading && response.url?.absoluteString == "about:blank"
+                && response.mimeType == "text/html" && canShow ? .allow : .cancel
+        }
         guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode),
               let url = http.url, Self.allows(url), canShow,
               http.value(forHTTPHeaderField: "Content-Disposition")?.trimmingCharacters(in: .whitespaces)
