@@ -50,7 +50,7 @@ final class Prototype: NSObject, NSApplicationDelegate, NSWindowDelegate {
     static func main() {
         let testing = CommandLine.arguments.contains("--test")
         let probing = CommandLine.arguments.contains("--probe")
-        if !testing, !probing, CGMainDisplayID() == kCGNullDirectDisplay {
+        if !testing, CGMainDisplayID() == kCGNullDirectDisplay {
             print("Sem monitor gráfico. Execute no Terminal de uma sessão gráfica do Mac.")
             exit(2)
         }

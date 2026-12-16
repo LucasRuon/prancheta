@@ -18,13 +18,15 @@ final class InteractiveLinkPreview: NSObject, WKNavigationDelegate, WKUIDelegate
     private var deadline: Task<Void, Never>?
     private var selectedID: UUID?
     private let defaults: UserDefaults
+    private let makePage: @MainActor (CGRect, WKWebViewConfiguration) -> WKWebView
     private let load: (WKWebView, URLRequest) -> Void
     private var appliedChoice: Bool?
 
-    init(defaults: UserDefaults = .standard, load: @escaping (WKWebView, URLRequest) -> Void = { view, request in
-        view.load(request)
-    }) {
+    init(defaults: UserDefaults = .standard,
+         makePage: @escaping @MainActor (CGRect, WKWebViewConfiguration) -> WKWebView = WKWebView.init(frame:configuration:),
+         load: @escaping (WKWebView, URLRequest) -> Void = { view, request in view.load(request) }) {
         self.defaults = defaults
+        self.makePage = makePage
         self.load = load
     }
 
@@ -34,14 +36,13 @@ final class InteractiveLinkPreview: NSObject, WKNavigationDelegate, WKUIDelegate
     }
 
     private var choice: Bool? {
-        defaults.object(forKey: SettingsKey.interactiveLinkPreview) as? Bool
+        defaults.bool(forKey: SettingsKey.linkPreviews)
+            ? defaults.object(forKey: SettingsKey.interactiveLinkPreview) as? Bool : false
     }
 
     func preferencesChanged(for item: ClipItem) {
-        guard selectedID == item.uuid else { return }
-        if !defaults.bool(forKey: SettingsKey.linkPreviews) || choice != appliedChoice {
-            select(item, switching: false)
-        }
+        guard selectedID == item.uuid, appliedChoice != choice else { return }
+        select(item, switching: false)
     }
 
     func eligible(_ item: ClipItem) -> URL? {
@@ -83,8 +84,8 @@ final class InteractiveLinkPreview: NSObject, WKNavigationDelegate, WKUIDelegate
                 let rules = try await Self.rules()
                 guard !Task.isCancelled else { return }
                 guard eligible(item) == url, choice == true else { stop(); return }
-                let view = WKWebView(frame: CGRect(x: 0, y: 0, width: 720, height: 400),
-                                     configuration: Self.configuration(rules, proxy: proxy))
+                let view = makePage(CGRect(x: 0, y: 0, width: 720, height: 400),
+                                    Self.configuration(rules, proxy: proxy))
                 view.navigationDelegate = self
                 view.uiDelegate = self
                 page = view
@@ -95,7 +96,7 @@ final class InteractiveLinkPreview: NSObject, WKNavigationDelegate, WKUIDelegate
         }
     }
 
-    func timedOut() {
+    private func timedOut() {
         if phase == .loading { fail("Tempo de espera esgotado.") }
     }
 
@@ -132,6 +133,7 @@ final class InteractiveLinkPreview: NSObject, WKNavigationDelegate, WKUIDelegate
         config.websiteDataStore = .nonPersistent()
         config.websiteDataStore.proxyConfigurations = [proxy]
         config.mediaTypesRequiringUserActionForPlayback = .all
+        config.allowsAirPlayForMediaPlayback = false
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
         config.userContentController.add(rules)
         return config
@@ -165,10 +167,15 @@ final class InteractiveLinkPreview: NSObject, WKNavigationDelegate, WKUIDelegate
 
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
         guard page === webView, let frame = action.targetFrame else { return .cancel }
-        if frame.isMainFrame && phase != .loading { return .cancel }
-        guard let url = action.request.url, action.navigationType == .other,
-              !action.shouldPerformDownload, Self.allows(url) else {
-            if frame.isMainFrame { fail("Este destino não permite prévia.") }
+        return navigationPolicy(action.request, main: frame.isMainFrame, type: action.navigationType,
+                                download: action.shouldPerformDownload)
+    }
+
+    func navigationPolicy(_ request: URLRequest, main: Bool, type: WKNavigationType, download: Bool) -> WKNavigationActionPolicy {
+        if main && phase != .loading { return .cancel }
+        guard let url = request.url, type == .other, request.httpMethod == "GET",
+              !download, Self.allows(url) else {
+            if main { fail("Este destino não permite prévia.") }
             return .cancel
         }
         return .allow
@@ -176,14 +183,19 @@ final class InteractiveLinkPreview: NSObject, WKNavigationDelegate, WKUIDelegate
 
     func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse) async -> WKNavigationResponsePolicy {
         guard page === webView else { return .cancel }
-        guard let http = response.response as? HTTPURLResponse, (200...299).contains(http.statusCode),
-              let url = http.url, Self.allows(url), response.canShowMIMEType,
-              http.value(forHTTPHeaderField: "Content-Disposition")?.lowercased().hasPrefix("attachment") != true
+        return responsePolicy(response.response, main: response.isForMainFrame, canShow: response.canShowMIMEType)
+    }
+
+    func responsePolicy(_ response: URLResponse, main: Bool, canShow: Bool) -> WKNavigationResponsePolicy {
+        guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode),
+              let url = http.url, Self.allows(url), canShow,
+              http.value(forHTTPHeaderField: "Content-Disposition")?.trimmingCharacters(in: .whitespaces)
+                .lowercased().hasPrefix("attachment") != true
         else {
-            if response.isForMainFrame { fail("O site não permite exibir este conteúdo.") }
+            if main { fail("O site não permite exibir este conteúdo.") }
             return .cancel
         }
-        if response.isForMainFrame { displayedHost = url.host() }
+        if main { displayedHost = url.host() }
         return .allow
     }
 
@@ -220,9 +232,18 @@ final class InteractiveLinkPreview: NSObject, WKNavigationDelegate, WKUIDelegate
 
 struct InteractiveLinkView: View {
     let item: ClipItem
-    private let preview = InteractiveLinkPreview.shared
+    let preview: InteractiveLinkPreview
     @AppStorage(SettingsKey.linkPreviews) private var enabled = true
     @AppStorage(SettingsKey.interactiveLinkPreview) private var choice: Bool?
+
+    enum Consent: String, CaseIterable {
+        case local = "Só título e imagem"
+        case interactive = "Ativar prévia interativa"
+    }
+
+    func choose(_ option: Consent) {
+        preview.choose(option == .interactive, for: item)
+    }
 
     var body: some View {
         VStack(spacing: 12) {
@@ -232,9 +253,8 @@ struct InteractiveLinkView: View {
                 Spacer()
                 if preview.eligible(item) != nil, preview.phase != .consent, preview.phase != .waiting {
                     let local = choice != true
-                    Button(local ? "Ativar prévia interativa" : "Só título e imagem") {
-                        preview.choose(local, for: item)
-                    }
+                    let option: Consent = local ? .interactive : .local
+                    Button(option.rawValue) { choose(option) }
                 }
                 Button("Abrir no Navegador") { PanelController.shared.openLink(item) }
                     .help(item.linkURL?.host() ?? "")
@@ -258,8 +278,8 @@ struct InteractiveLinkView: View {
                             Text("Ao abrir a prévia ou parar 0,5 s em outro link, o site e terceiros podem receber uma visita.")
                                 .multilineTextAlignment(.center).frame(maxWidth: 420)
                             HStack {
-                                Button("Só título e imagem") { preview.choose(false, for: item) }
-                                Button("Ativar prévia interativa") { preview.choose(true, for: item) }
+                                Button(Consent.local.rawValue) { choose(.local) }
+                                Button(Consent.interactive.rawValue) { choose(.interactive) }
                                     .buttonStyle(.borderedProminent)
                             }
                         case .failed(let reason): Text(reason)

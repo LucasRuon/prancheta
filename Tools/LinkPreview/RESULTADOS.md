@@ -11,7 +11,9 @@ No Terminal, na raiz do projeto, rode `zsh Tools/LinkPreview/run.zsh`. Na janela
 3. Em cada vídeo, verifique se começa parado. Clique em play, pause e retome. Use → durante a reprodução e confirme que o som para e as setas continuam controlando a barra. Repita fechando com Esc.
 4. Confira **Abrir no Navegador** em caso de bloqueio. Para testar Enter no app principal, use ⇧⌘V com um editor de texto em primeiro plano. A colagem direta depende da permissão de Acessibilidade do app.
 
-`zsh Tools/LinkPreview/run.zsh --test` testa a lógica sem visitar sites. `zsh Tools/LinkPreview/run.zsh --probe` tenta carregar os sete endereços públicos em sessões separadas e informa o resultado de cada documento. Esse comando de diagnóstico inicia as visitas sem perguntar. O resultado `ready` não comprova reprodução.
+`zsh Tools/LinkPreview/run.zsh --test` testa a lógica sem visitar sites. `--package` monta e assina o app de exemplos sem abrir a janela.
+
+No Terminal de uma sessão gráfica, `zsh Tools/LinkPreview/run.zsh --probe` abre um HTML de controle, depois verifica se o WebKit encaminha ao filtro uma imagem e um redirecionamento por JavaScript com DNS simulado. Se essa etapa passar, tenta carregar os sete endereços públicos em sessões separadas e informa o resultado de cada documento. Esse comando de diagnóstico inicia as visitas sem perguntar. O resultado `ready` não comprova reprodução.
 
 ## Validação manual de 16/12/2026
 
@@ -37,6 +39,16 @@ Os endereços usados estão em [Sample.all](Prototype.swift). A consulta HTTP co
 
 ## Integração no app
 
-O filtro por exemplos foi substituído por uma política de transporte por sessão. O teste usa um domínio controlado que resolve para loopback, sem visitar sites externos. Também verifica as faixas de IP, a preferência local, a troca de seleção, o cancelamento e os retornos tardios.
+O filtro por exemplos foi substituído por uma política de transporte por sessão. `--test` usa o proxy com resolução controlada e interrompe cada tentativa antes da saída:
 
-**Antes de distribuir:** repetir o roteiro com a integração no macOS 14 e na versão atual. Conferir redirecionamentos e subrecursos no WebKit real, foco após clique, colagem, interrupção da mídia, imagem, PDF, vídeo direto e revogação durante uma carga. A validação manual anterior usou o protótipo, sem esse novo filtro.
+| Resposta simulada do DNS | Tentativas observadas na saída do filtro |
+| --- | --- |
+| Privada | Zero |
+| Pública e privada no mesmo nome | Zero |
+| Pública | Somente para o IP aprovado |
+
+Também foram verificados o prazo real de dez segundos, a espera de 500 ms medida no início da carga, a recusa de downloads e anexos, a ação de abrir o endereço original após redirecionamento simulado e o descarte de título e imagem antigos na edição A → B → A. A barra recebeu eventos de setas, Esc e Espaço com busca preenchida. O teste observa pedidos de suspensão ao WebKit, sem tocar áudio.
+
+No ambiente sem monitor, o diagnóstico da integração parou no controle local (0% de progresso), antes de visitar os exemplos. O teste de transporte com `URLSession` é independente desse diagnóstico.
+
+**Antes de distribuir:** repetir o roteiro com a integração no macOS 14 e na versão atual. Conferir redirecionamentos HTTP e subrecursos no WebKit real, foco após clique, colagem, interrupção da mídia, imagem, PDF, vídeo direto e revogação durante uma carga. A validação manual anterior usou o protótipo, sem esse novo filtro.

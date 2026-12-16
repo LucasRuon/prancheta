@@ -7,13 +7,18 @@ import Network
 final class PreviewNetwork {
     private let listener: NWListener
     private let resolve: @Sendable (String) -> [NWEndpoint.Host]
+    private let connectTo: (NWEndpoint.Host) -> NWConnection?
     private let password = UUID().uuidString
     private var pending: CheckedContinuation<ProxyConfiguration, Error>?
     private var connections: [ObjectIdentifier: NWConnection] = [:]
     private var closed = false
 
-    init(resolve: @escaping @Sendable (String) -> [NWEndpoint.Host] = PreviewNetwork.addresses) throws {
+    init(resolve: @escaping @Sendable (String) -> [NWEndpoint.Host] = PreviewNetwork.addresses,
+         connectTo: @escaping (NWEndpoint.Host) -> NWConnection? = {
+             NWConnection(host: $0, port: .https, using: .tcp)
+         }) throws {
         self.resolve = resolve
+        self.connectTo = connectTo
         let parameters = NWParameters.tcp
         parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: .any)
         listener = try NWListener(using: parameters)
@@ -110,12 +115,12 @@ final class PreviewNetwork {
                 }
                 let resolve = self.resolve
                 let addresses = await Task.detached { resolve(host) }.value
-                guard !self.closed, let ip = addresses.first, addresses.allSatisfy(Self.isPublic) else {
+                // A conexão usa o IP já conferido, sem nova resolução.
+                guard !self.closed, let ip = addresses.first, addresses.allSatisfy(Self.isPublic),
+                      let server = self.connectTo(ip) else {
                     Self.reject(client, status: "403 Forbidden")
                     return
                 }
-                // É o endereço numérico já conferido que será usado, sem nova resolução.
-                let server = NWConnection(host: ip, port: .https, using: .tcp)
                 self.track(server, client: client)
                 server.start(queue: .global(qos: .userInitiated))
             }

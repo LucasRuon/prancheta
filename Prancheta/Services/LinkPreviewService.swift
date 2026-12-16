@@ -9,30 +9,38 @@ final class LinkPreviewService {
     static let shared = LinkPreviewService()
 
     /// Itens com busca em andamento, para não buscar o mesmo link duas vezes.
-    private var inFlight: [UUID: URL] = [:]
+    private var inFlight: [UUID: (url: URL, id: UUID)] = [:]
+    private let fetch: (URL) async -> (String?, Data?)
+
+    init(fetch: @escaping (URL) async -> (String?, Data?) = LinkPreviewService.metadata) {
+        self.fetch = fetch
+    }
+
+    func invalidate(_ item: ClipItem) {
+        inFlight[item.uuid] = nil
+    }
 
     static func canApply(_ url: URL, to item: ClipItem) -> Bool {
         AppSettings.linkPreviews && item.kind == .link && item.sensitiveKind == nil && item.linkURL == url
     }
 
-    func fetchIfNeeded(_ item: ClipItem) {
-        guard !item.linkPreviewLoaded, let url = item.linkURL, Self.canApply(url, to: item),
-              inFlight[item.uuid] != url,
+    @discardableResult
+    func fetchIfNeeded(_ item: ClipItem) -> Task<Void, Never>? {
+        guard item.kind == .link, !item.linkPreviewLoaded, let url = item.linkURL, Self.canApply(url, to: item),
+              inFlight[item.uuid]?.url != url,
               LinkSafety.shouldFetchPreview(url)
-        else { return }
+        else { return nil }
 
         let uuid = item.uuid
-        inFlight[uuid] = url
+        let request = UUID()
+        inFlight[uuid] = (url, request)
 
-        Task {
-            defer { if inFlight[uuid] == url { inFlight[uuid] = nil } }
-
-            let provider = LPMetadataProvider()
-            provider.timeout = 10
-            let metadata = try? await provider.startFetchingMetadata(for: url)
-            // Prefere a imagem de destaque da página; se não houver, o ícone do site.
-            let rawImage = await Self.loadImageData(from: metadata?.imageProvider ?? metadata?.iconProvider)
-            let image = rawImage.flatMap { ImageCompressor.thumbnailHEIC($0, maxPixels: 640) }
+        return Task {
+            defer { if inFlight[uuid]?.id == request { inFlight[uuid] = nil } }
+            guard inFlight[uuid]?.id == request, AppSettings.linkPreviews else { return }
+            let (title, image) = await fetch(url)
+            // Uma edição A → B → A reutiliza tanto a URL quanto o UUID do item.
+            guard inFlight[uuid]?.id == request else { return }
 
             // Procura pelo uuid, e não por `persistentModelID`: o ID de um item ainda
             // não salvo é temporário (caso da importação de backup, que salva em
@@ -42,13 +50,21 @@ final class LinkPreviewService {
             var descriptor = FetchDescriptor<ClipItem>(predicate: #Predicate { $0.uuid == uuid })
             descriptor.fetchLimit = 1
             guard let item = try? context.fetch(descriptor).first, Self.canApply(url, to: item) else { return }
-            item.linkTitle = metadata?.title
+            item.linkTitle = title
             item.linkImageData = image
             item.linkPreviewLoaded = true
             item.recomputeByteSize()
             item.refreshSearchIndex()
             try? context.save()
         }
+    }
+
+    private static func metadata(_ url: URL) async -> (String?, Data?) {
+        let provider = LPMetadataProvider()
+        provider.timeout = 10
+        let metadata = try? await provider.startFetchingMetadata(for: url)
+        let rawImage = await loadImageData(from: metadata?.imageProvider ?? metadata?.iconProvider)
+        return (metadata?.title, rawImage.flatMap { ImageCompressor.thumbnailHEIC($0, maxPixels: 640) })
     }
 
     private static func loadImageData(from provider: NSItemProvider?) async -> Data? {

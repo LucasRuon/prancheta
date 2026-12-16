@@ -33,4 +33,8 @@ func runLinkSafetyTests() {
     expect(preview("https://exemplo.com/l/8f3KqZ29xLmP04vRtY7wAbCd"), false, "token no caminho")
     expect(preview("https://exemplo.com/confirmar/550e8400-e29b-41d4-a716-446655440000"), false, "confirmar com UUID")
     expect(preview("https://exemplo.com/app#access_token=abc&type=bearer"), false, "token no fragmento")
+    expect(preview("https://exemplo.com/?API-Key=abc"), false, "chave de API com hífen")
+    expect(preview("https://exemplo.com/app#code=abc"), false, "código no fragmento")
+    expect(preview("https://exemplo.com/#/pagina?lang=pt&code=abc"), false, "código em rota de aplicativo")
+    expect(preview("https://exemplo.com/doc#page=4"), true, "âncora sem credencial")
 }

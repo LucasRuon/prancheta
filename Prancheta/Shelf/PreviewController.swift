@@ -13,6 +13,12 @@ final class PreviewPanel: NSPanel {
 /// Abre como o "gênio" do Dock: sai do card selecionado, esticando para cima
 /// e alargando por último, e volta para dentro do card ao fechar.
 final class PreviewController {
+    private let links: InteractiveLinkPreview
+
+    init(links: InteractiveLinkPreview = .shared) {
+        self.links = links
+    }
+
     private var panel: PreviewPanel?
     private var hosting: NSHostingView<PreviewView>?
     /// Vira a cada abrir/fechar, para um fechamento atrasado não esconder uma abertura nova.
@@ -27,13 +33,13 @@ final class PreviewController {
         guard let panel, let hosting else { return }
 
         let wasShown = isShown
-        InteractiveLinkPreview.shared.select(item, switching: wasShown)
+        links.select(item, switching: wasShown)
         generation += 1
         isClosing = false
         hosting.layer?.removeAnimation(forKey: Self.animationKey)
         hosting.layer?.removeAnimation(forKey: Self.fadeKey)
 
-        hosting.rootView = PreviewView(item: item)
+        hosting.rootView = PreviewView(item: item, links: links)
         panel.sharingType = AppSettings.showDuringScreenSharing ? .readOnly : .none
 
         let available = screen.visibleFrame.maxY - shelfFrame.maxY - 40
@@ -54,7 +60,7 @@ final class PreviewController {
     }
 
     func hide(cardFrame: NSRect? = nil) {
-        InteractiveLinkPreview.shared.stop()
+        links.stop()
         guard let panel, panel.isVisible, !isClosing else { return }
         generation += 1
         let token = generation
@@ -190,7 +196,7 @@ final class PreviewController {
         // conteúdo, não a raiz da janela.
         let container = NSView()
         container.wantsLayer = true
-        let hosting = NSHostingView(rootView: PreviewView(item: item))
+        let hosting = NSHostingView(rootView: PreviewView(item: item, links: links))
         hosting.sizingOptions = []
         hosting.wantsLayer = true
         hosting.frame = container.bounds
@@ -204,6 +210,7 @@ final class PreviewController {
 
 struct PreviewView: View {
     let item: ClipItem
+    let links: InteractiveLinkPreview
 
     var body: some View {
         VStack(spacing: 0) {
@@ -250,7 +257,7 @@ struct PreviewView: View {
             }
 
         case .link:
-            InteractiveLinkView(item: item).id(item.uuid)
+            InteractiveLinkView(item: item, preview: links).id(item.uuid)
 
         case .image:
             HStack(spacing: 0) {

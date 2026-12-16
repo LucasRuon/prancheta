@@ -342,6 +342,11 @@ struct PrivacySettingsView: View {
     @State private var ignoredApps: [String] = []
     @State private var selectedApp: String?
 
+    var interactivePreviewBinding: Binding<Bool> {
+        Binding(get: { linkPreviews && interactiveLinkPreview == true },
+                set: { if linkPreviews { interactiveLinkPreview = $0 } })
+    }
+
     var body: some View {
         Form {
             Section {
@@ -353,8 +358,7 @@ struct PrivacySettingsView: View {
                              isOn: $linkPreviews)
                 DetailToggle(title: "Prévia interativa de links",
                              detail: "Com Espaço, carrega a página completa. O site e terceiros podem receber uma visita ao abrir ou parar por meio segundo em outro link. Vídeos só tocam com um clique.",
-                             isOn: Binding(get: { linkPreviews && interactiveLinkPreview == true },
-                                           set: { interactiveLinkPreview = $0 }))
+                             isOn: interactivePreviewBinding)
                     .disabled(!linkPreviews)
             }
 

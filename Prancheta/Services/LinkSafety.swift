@@ -59,7 +59,7 @@ nonisolated enum LinkSafety {
 
     /// Parâmetros que costumam levar credenciais ou códigos de uso único.
     private static let credentialParameterParts = [
-        "token", "secret", "signature", "password", "passwd", "apikey", "api_key",
+        "token", "secret", "signature", "password", "passwd", "apikey", "api_key", "api-key",
         "auth", "session", "ticket", "nonce", "otp", "magic", "credential",
     ]
     private static let credentialParameterNames: Set<String> = [
@@ -90,9 +90,14 @@ nonisolated enum LinkSafety {
         }) { return true }
         if segments.contains(where: hasRandomToken) { return true }
 
-        if let fragment = url.fragment(percentEncoded: false),
-           fragment.contains("="), credentialParameterParts.contains(where: { fragment.lowercased().contains($0) }) {
-            return true
+        if let fragment = url.fragment(percentEncoded: false), fragment.contains("=") {
+            let lower = fragment.lowercased()
+            if credentialParameterParts.contains(where: lower.contains) { return true }
+            for pair in lower.split(whereSeparator: { $0 == "&" || $0 == "?" }) {
+                let parts = pair.split(separator: "=", maxSplits: 1)
+                if parts.count == 2, credentialParameterNames.contains(String(parts[0]))
+                    || hasRandomToken(String(parts[1])) { return true }
+            }
         }
         return false
     }

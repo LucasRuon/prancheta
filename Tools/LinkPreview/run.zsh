@@ -15,11 +15,15 @@ done
 xcrun swiftc -swift-version 6 -default-isolation MainActor -parse-as-library -target "$(uname -m)-apple-macosx14.0" \
     -whole-module-optimization -num-threads 4 \
     $sources Tools/LinkPreview/*.swift -o "$out/PranchetaPrevia"
-if [[ $# -gt 0 ]]; then
+if [[ $# -gt 0 && $1 != --package ]]; then
     exec "$out/PranchetaPrevia" "$@"
 fi
 mkdir -p "$app/Contents/MacOS"
 cp Tools/LinkPreview/Info.plist "$app/Contents/Info.plist"
 cp "$out/PranchetaPrevia" "$app/Contents/MacOS/"
 codesign --force --sign - "$app"
+if [[ ${1:-} == --package ]]; then
+    codesign --verify --strict "$app"
+    exit 0
+fi
 exec "$app/Contents/MacOS/PranchetaPrevia"
