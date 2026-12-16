@@ -327,6 +327,7 @@ struct RadioRow: View {
 struct PrivacySettingsView: View {
     @AppStorage(SettingsKey.showDuringScreenSharing) private var showDuringScreenSharing = false
     @AppStorage(SettingsKey.linkPreviews) private var linkPreviews = true
+    @AppStorage(SettingsKey.interactiveLinkPreview) private var interactiveLinkPreview: Bool?
     @AppStorage(SettingsKey.ignoreConfidential) private var ignoreConfidential = true
     @AppStorage(SettingsKey.ignoreTransient) private var ignoreTransient = true
 
@@ -341,6 +342,11 @@ struct PrivacySettingsView: View {
     @State private var ignoredApps: [String] = []
     @State private var selectedApp: String?
 
+    var interactivePreviewBinding: Binding<Bool> {
+        Binding(get: { linkPreviews && interactiveLinkPreview == true },
+                set: { if linkPreviews { interactiveLinkPreview = $0 } })
+    }
+
     var body: some View {
         Form {
             Section {
@@ -348,8 +354,12 @@ struct PrivacySettingsView: View {
                              detail: "Permitir que a Prancheta apareça para outras pessoas quando você compartilhar sua tela.",
                              isOn: $showDuringScreenSharing)
                 DetailToggle(title: "Gerar Visualizações de Links",
-                             detail: "Busca o título e a imagem da página. Links da rede local e links de login, confirmação ou redefinição de senha ficam sem prévia.",
+                             detail: "Busca título e imagem para os cards. Links identificados como locais, sensíveis ou de uso único ficam de fora.",
                              isOn: $linkPreviews)
+                DetailToggle(title: "Prévia interativa de links",
+                             detail: "Com Espaço, carrega a página completa. O site e terceiros podem receber uma visita ao abrir ou parar por meio segundo em outro link. Vídeos só tocam com um clique.",
+                             isOn: interactivePreviewBinding)
+                    .disabled(!linkPreviews)
             }
 
             Section {

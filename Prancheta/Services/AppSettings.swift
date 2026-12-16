@@ -304,6 +304,8 @@ enum SettingsKey {
     static let retention = "retention"
     static let showDuringScreenSharing = "showDuringScreenSharing"
     static let linkPreviews = "linkPreviews"
+    // Ausente até a primeira escolha. Não registrar um valor de fábrica.
+    static let interactiveLinkPreview = "interactiveLinkPreview"
     static let ignoreConfidential = "ignoreConfidential"
     static let ignoreTransient = "ignoreTransient"
     static let ignoredApps = "ignoredApps"

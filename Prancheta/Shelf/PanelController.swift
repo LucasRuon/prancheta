@@ -208,7 +208,7 @@ final class PanelController: NSObject, NSWindowDelegate {
     /// Códigos das teclas 1 a 9 da fileira de números.
     private static let digitKeys: [UInt16: Int] = [18: 1, 19: 2, 20: 3, 21: 4, 23: 5, 22: 6, 26: 7, 28: 8, 25: 9]
 
-    private func handleKey(_ event: NSEvent) -> Bool {
+    func handleKey(_ event: NSEvent) -> Bool {
         let flags = event.modifierFlags.intersection(Shortcut.relevantFlags)
         let command = flags.contains(.command)
 
@@ -460,6 +460,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         let lastIndex = visible.lastIndex(where: doomed.contains) ?? 0
         let next = visible[(lastIndex + 1)...].first { !doomed.contains($0) }
             ?? visible.last { !doomed.contains($0) }
+        if let id = state.currentID, doomed.contains(id) { InteractiveLinkPreview.shared.stop() }
         state.clearMultiSelection()
         state.selectedID = next
         state.selectionAnchor = next
@@ -510,6 +511,8 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     /// Salva o texto editado. A formatação guardada era do texto antigo, então sai.
     func updateText(of item: ClipItem, to text: String) {
+        let refresh = preview.isShown && state.currentID == item.persistentModelID && item.text != text
+        LinkPreviewService.shared.invalidate(item)
         item.text = text
         item.rtfData = nil
         item.htmlData = nil
@@ -524,6 +527,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         item.sensitiveKindRaw = AppSettings.sensitiveDetection
             ? SensitiveDetector.detect(text, categories: AppSettings.sensitiveCategories)?.rawValue : nil
         save()
+        if refresh { refreshPreview() }
         if item.sensitiveKind == nil { LinkPreviewService.shared.fetchIfNeeded(item) }
     }
 
@@ -549,6 +553,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         // A seleção passa para o card ao lado, e não volta para o primeiro.
         let id = item.persistentModelID
         if id == state.currentID, let index = state.visibleIDs.firstIndex(of: id) {
+            InteractiveLinkPreview.shared.stop()
             let neighbors = state.visibleIDs
             state.selectedID = index + 1 < neighbors.count ? neighbors[index + 1]
                 : (index > 0 ? neighbors[index - 1] : nil)
@@ -682,10 +687,10 @@ final class PanelController: NSObject, NSWindowDelegate {
         hide()
     }
 
-    func openLink(_ item: ClipItem) {
+    func openLink(_ item: ClipItem, open: (URL) -> Void = { NSWorkspace.shared.open($0) }) {
         guard let url = item.linkURL, LinkSafety.isWebURL(url) else { return }
-        NSWorkspace.shared.open(url)
         hide()
+        open(url)
     }
 
     /// Conteúdo entregue quando um card é arrastado para outro app.
