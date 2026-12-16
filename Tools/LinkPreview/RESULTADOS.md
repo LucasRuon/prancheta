@@ -39,7 +39,9 @@ Os endereços usados estão em [Sample.all](Prototype.swift). A consulta HTTP co
 
 ## Integração no app
 
-No teste de Lucas com a integração, somente o MP4 direto da MDN falhou entre os sete exemplos. O endereço `flower.mp4` respondeu com `video/mp4` (HTTP 200) e aceitou intervalos de bytes (HTTP 206). A nova versão abre links `.mp4` num player HTML com controles dentro da mesma sessão WebKit. O teste automático verifica a seleção desse player, o endereço, os controles, a ausência de autoplay e a suspensão. Falta repetir play e pausa no Mac com a versão corrigida.
+**Resultado no Mac: 7 de 7 exemplos funcionaram nos testes de Lucas.** Na primeira rodada, somente o MP4 direto da MDN falhou. Após a correção `afa4f5b`, Lucas confirmou a reprodução de `flower.mp4` no painel.
+
+O endereço respondeu com `video/mp4` (HTTP 200) e aceitou intervalos de bytes (HTTP 206). A versão corrigida abre links `.mp4` num player HTML com controles dentro da mesma sessão WebKit. O teste automático verifica a seleção desse player, o endereço, os controles, a ausência de autoplay e a suspensão.
 
 O filtro por exemplos foi substituído por uma política de transporte por sessão. `--test` usa o proxy com resolução controlada e interrompe cada tentativa antes da saída:
 
@@ -53,4 +55,4 @@ Também foram verificados o prazo real de dez segundos, a espera de 500 ms medid
 
 No ambiente sem monitor, o diagnóstico da integração parou no controle local (0% de progresso), antes de visitar os exemplos. O teste de transporte com `URLSession` é independente desse diagnóstico.
 
-**Antes de distribuir:** repetir o roteiro com a integração no macOS 14 e na versão atual. Conferir redirecionamentos HTTP e subrecursos no WebKit real, foco após clique, colagem, interrupção da mídia, imagem, PDF, vídeo direto e revogação durante uma carga. A validação manual anterior usou o protótipo, sem esse novo filtro.
+**Antes de distribuir:** completar o roteiro no macOS 14 e na versão atual. Conferir redirecionamentos HTTP e subrecursos no WebKit real, foco após clique, colagem, pausa, interrupção da mídia e revogação durante uma carga.
