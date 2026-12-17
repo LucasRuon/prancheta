@@ -12,6 +12,7 @@ runAppVersionTests()
 runInstallCheckTests()
 runAccessibilityStateTests()
 runAppLanguageTests()
+runShelfMotionTests()
 
 print(failures == 0 ? "\nAll tests passed" : "\n\(failures) failure(s)")
 exit(failures == 0 ? 0 : 1)
