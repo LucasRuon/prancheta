@@ -110,7 +110,7 @@ To update, run the same command again. If the version in **Applications** is the
 2. Open the `.dmg` and drag **Prancheta** into the **Applications** folder
 3. Open Prancheta. The welcome screen guides the rest
 
-<img src="docs/images/en/welcome-1.png" width="520" alt="Welcome screen: open with the shortcut, allow pasting directly and open at login">
+<img src="docs/images/en/welcome-2.png" width="520" alt="Welcome screen: open with the shortcut, allow pasting directly and open at login">
 
 ### On first open
 
