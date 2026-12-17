@@ -23,6 +23,12 @@ final class PanelController: NSObject, NSWindowDelegate {
     private var keyMonitor: Any?
     private var scrollMonitor: Any?
     private var isHiding = false
+    /// The view whose layer moves and fades; the window itself stays at its final frame (AD-007).
+    private var content: NSView?
+    /// Changes on every show and hide, so the end of an old animation does not act on a newer one.
+    private var generation = 0
+    /// Reduce Motion, read on every show and hide (the probe mode replaces it).
+    var reduceMotion: () -> Bool = { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
     /// Shelf height: the card plus space for tabs, search and margins.
     static let panelHeight: CGFloat = ClipCardView.size.height + 70
     private var panelHeight: CGFloat { Self.panelHeight }
@@ -51,10 +57,21 @@ final class PanelController: NSObject, NSWindowDelegate {
 
         let root = ShelfView(state: state, controller: self)
             .modelContainer(Persistence.container)
+        // Content goes inside a container: the animated layer belongs to the content,
+        // not the window root, so AppKit does not reset its transform.
+        let container = NSView(frame: NSRect(x: 0, y: 0, width: 800, height: panelHeight))
+        container.wantsLayer = true
         let hosting = NSHostingView(rootView: root)
         hosting.sizingOptions = [] // the panel defines the size, not the content
-        panel.contentView = hosting
+        hosting.wantsLayer = true
+        hosting.frame = container.bounds
+        hosting.autoresizingMask = [.width, .height]
+        container.addSubview(hosting)
+        panel.contentView = container
         self.panel = panel
+        self.content = hosting
+        // Hidden content is transparent: a window ordered front draws nothing until the open starts.
+        setContentModel(offset: 0, opacity: 0)
     }
 
     // MARK: - Show and hide
@@ -68,13 +85,18 @@ final class PanelController: NSObject, NSWindowDelegate {
         isShown ? hide() : show()
     }
 
-    func show() {
+    /// - Parameter chosenScreen: the screen to open on; by default, the one under the mouse.
+    func show(on chosenScreen: NSScreen? = nil) {
         guard let panel, !isShown else { return }
+        // Reopening during a close starts from where the content is now.
+        let current = panel.isVisible ? contentPresentation : nil
+        generation += 1
+        let token = generation
         isHiding = false
 
         // Open on the screen containing the mouse, floating at the bottom with edge margins.
         let mouse = NSEvent.mouseLocation
-        let screen = NSScreen.screens.first { NSMouseInRect(mouse, $0.frame, false) }
+        let screen = chosenScreen ?? NSScreen.screens.first { NSMouseInRect(mouse, $0.frame, false) }
             ?? NSScreen.main ?? NSScreen.screens[0]
         let target = NSRect(x: screen.frame.minX + screenMargin,
                             y: screen.frame.minY + screenMargin,
@@ -89,15 +111,19 @@ final class PanelController: NSObject, NSWindowDelegate {
         state.targetAppName = front?.bundleIdentifier == Bundle.main.bundleIdentifier ? nil : front?.localizedName
         state.prepareForShow()
 
-        panel.setFrame(target.offsetBy(dx: 0, dy: -panelHeight * 0.3), display: false)
-        panel.alphaValue = 0
-        panel.makeKeyAndOrderFront(nil)
-        NSAnimationContext.runAnimationGroup { context in
-            context.duration = 0.16
-            context.timingFunction = CAMediaTimingFunction(name: .easeOut)
-            panel.animator().setFrame(target, display: true)
-            panel.animator().alphaValue = 1
+        // The window goes straight to its final frame; only the content layer moves, in
+        // Core Animation, so a busy main thread cannot skip the motion.
+        panel.setFrame(target, display: false)
+        panel.alphaValue = 1 // the fade is the content layer's opacity
+        // The window shadow is a stationary rectangle: hide it while the content moves.
+        panel.hasShadow = false
+        let motion = ShelfMotion.plan(.opening, height: Double(panelHeight), reduceMotion: reduceMotion(), from: current)
+        animateContent(motion) { [weak self] in
+            guard let self, self.generation == token else { return }
+            panel.hasShadow = true
+            panel.invalidateShadow()
         }
+        panel.makeKeyAndOrderFront(nil)
         installKeyMonitor()
         WelcomeWindowController.shared.noteShortcutUsed()
     }
@@ -106,27 +132,79 @@ final class PanelController: NSObject, NSWindowDelegate {
         guard let panel, isShown else { return }
         removeKeyMonitor()
         preview.hide()
+        generation += 1
+        let token = generation
 
         guard animated else {
+            setContentModel(offset: 0, opacity: 0)
             panel.orderOut(nil)
             return
         }
 
         isHiding = true
-        let target = panel.frame.offsetBy(dx: 0, dy: -panelHeight * 0.3)
-        NSAnimationContext.runAnimationGroup({ context in
-            context.duration = 0.12
-            panel.animator().setFrame(target, display: true)
-            panel.animator().alphaValue = 0
-        }, completionHandler: {
-            MainActor.assumeIsolated {
-                // If the panel reopened during the animation, do not hide it.
-                guard self.isHiding else { return }
-                self.isHiding = false
-                panel.orderOut(nil)
-            }
-        })
+        panel.hasShadow = false
+        let motion = ShelfMotion.plan(.closing, height: Double(panelHeight), reduceMotion: reduceMotion(),
+                                      from: contentPresentation)
+        animateContent(motion) { [weak self] in
+            // If the panel reopened during the animation, do not hide it.
+            guard let self, self.generation == token else { return }
+            self.isHiding = false
+            panel.orderOut(nil)
+        }
     }
+
+    // MARK: - Content motion
+
+    private static let moveKey = "shelfMove"
+    private static let fadeKey = "shelfFade"
+
+    /// Where the content is drawn now: distance below rest (points) and opacity.
+    private var contentPresentation: (offset: Double, opacity: Double) {
+        guard let layer = content?.layer else { return (0, 0) }
+        let drawn = layer.presentation() ?? layer
+        return (Double(-drawn.transform.m42), Double(drawn.opacity))
+    }
+
+    /// Put the content at a position and opacity with no animation.
+    private func setContentModel(offset: Double, opacity: Double) {
+        guard let layer = content?.layer else { return }
+        layer.removeAnimation(forKey: Self.moveKey)
+        layer.removeAnimation(forKey: Self.fadeKey)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        layer.transform = CATransform3DMakeTranslation(0, CGFloat(-offset), 0)
+        layer.opacity = Float(opacity)
+        CATransaction.commit()
+    }
+
+    /// Run a motion on the content layer. The layer keeps the end state as its model value,
+    /// so a hidden shelf stays transparent and a new motion can start from the drawn values.
+    /// The animations start when the run-loop turn commits, whatever the main thread did before.
+    private func animateContent(_ motion: ShelfMotion, then completion: @escaping () -> Void) {
+        guard let layer = content?.layer else { completion(); return }
+        let timing = CAMediaTimingFunction(name: motion.timing == .easeOut ? .easeOut : .easeIn)
+        let move = CABasicAnimation(keyPath: "transform.translation.y")
+        move.fromValue = -motion.fromOffset
+        move.toValue = -motion.toOffset
+        let fade = CABasicAnimation(keyPath: "opacity")
+        fade.fromValue = motion.fromOpacity
+        fade.toValue = motion.toOpacity
+
+        setContentModel(offset: motion.toOffset, opacity: motion.toOpacity)
+        CATransaction.begin()
+        CATransaction.setCompletionBlock(completion)
+        for (animation, key) in [(move, Self.moveKey), (fade, Self.fadeKey)] {
+            animation.duration = motion.duration
+            animation.timingFunction = timing
+            layer.add(animation, forKey: key)
+        }
+        CATransaction.commit()
+    }
+
+    #if DEBUG || DEV_TOOLS
+    /// The moving content layer, for `Prancheta --test-shelf-animation`.
+    var contentLayerForProbe: CALayer? { content?.layer }
+    #endif
 
     /// Click outside the panel: close it.
     func windowDidResignKey(_ notification: Notification) {
