@@ -444,6 +444,21 @@ check(
 check("site download links releases/latest", RELEASES_URL in effective("download", "en").hrefs)
 
 
+def terminal_is_highlighted(html: str) -> bool:
+    """Until the app is notarized, the Terminal install is the highlighted button and
+    the .dmg download is the plain one (the curl installer avoids the Gatekeeper warning)."""
+    match = re.search(r'<section id="download".*?</section>', html, re.S)
+    if not match:
+        return False
+    anchors = re.findall(r'<a\b([^>]*)>', match.group(0))
+    primary = [attrs for attrs in anchors if re.search(r'class="[^"]*\bprimary\b', attrs)]
+    return (len(primary) == 1 and 'href="#install"' in primary[0]
+            and all(RELEASES_URL not in attrs for attrs in primary))
+
+
+check("site highlights the Terminal install", terminal_is_highlighted(site_html))
+
+
 def site_images_ok() -> bool:
     """Every <img src> exists under docs/; English blocks use images/en/, Portuguese
     blocks images/pt-br/; both languages show at least one."""
