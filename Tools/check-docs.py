@@ -131,6 +131,21 @@ def prose_is_portuguese(text: str) -> bool:
     return len(PORTUGUESE_ACCENTS.findall(prose)) >= 150 and len(portuguese_markers_in(prose)) >= 60
 
 
+def prose_is_english(text: str) -> bool:
+    """The body is English: plenty of common English words overall, and no paragraph
+    reads as Portuguese (two Portuguese marker words or accented letters in one
+    paragraph). Quoted names such as the Keychain label stay under that bar."""
+    prose = re.sub(r"https?://\S+", " ", without_fences(text))
+    prose = re.sub(r"`[^`]*`", " ", prose)
+    if len([w for w in words(prose) if w in COMMON_ENGLISH]) < 300:
+        return False
+    for paragraph in re.split(r"\n\s*\n", prose):
+        score = len(portuguese_markers_in(paragraph)) + len(PORTUGUESE_ACCENTS.findall(paragraph))
+        if score >= 4:
+            return False
+    return True
+
+
 levels_en = [level for level, _ in heading_list(readme_en)]
 levels_pt = [level for level, _ in heading_list(readme_pt)]
 sections_en = [h for h in levels_en if h in (2, 3)]
@@ -146,6 +161,7 @@ check(
     "README.md headings are English",
     bool(readme_en) and headings_are_english([title for _, title in heading_list(readme_en)]),
 )
+check("README.md body is English", bool(readme_en) and prose_is_english(readme_en))
 check("README.pt-BR.md is Portuguese", bool(readme_pt) and prose_is_portuguese(readme_pt))
 
 # An image is a Markdown ![alt](src), a reference-style ![alt][ref], an HTML <img> or
