@@ -33,19 +33,39 @@ built_dmg() {
     version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' build.noindex/release/Build/Products/Release/Prancheta.app/Contents/Info.plist)
     dmg="dist/Prancheta-$version.dmg"
 }
-PRANCHETA_PLAIN_DMG=1 scripts/build-dmg.sh
+# Run through zsh, the macOS default shell, so a missing shebang shows up here.
+PRANCHETA_PLAIN_DMG=1 zsh -c ./scripts/build-dmg.sh
 built_dmg
 mount_dmg
 assert 'plain dmg: Read Me – Leia-me at root' read_me_at_root
 unmount_dmg
-PRANCHETA_PLAIN_DMG=0 scripts/build-dmg.sh
+PRANCHETA_PLAIN_DMG=0 zsh -c ./scripts/build-dmg.sh
 built_dmg
 mount_dmg
 assert 'dmg: Read Me – Leia-me at root' read_me_at_root
 textutil -convert txt -stdout "$root/volume/Read Me – Leia-me.rtf" > "$root/readme.txt"
-assert 'dmg background has 8 sentences in order' python3 - <<'PYCODE'
+# Draw the background and read it back with OCR: the sentences must be drawn, in order, uncut.
+swift Tools/make-dmg-background.swift "$root/bg" >/dev/null
+cat > "$root/ocr.swift" <<'SWIFT'
+import AppKit
+import Vision
+let url = URL(fileURLWithPath: CommandLine.arguments[1])
+guard let image = NSImage(contentsOf: url), let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { exit(1) }
+let request = VNRecognizeTextRequest()
+request.recognitionLevel = .accurate
+request.recognitionLanguages = ["en-US", "pt-BR"]
+try VNImageRequestHandler(cgImage: cg).perform([request])
+let lines = (request.results ?? []).sorted { $0.boundingBox.minY > $1.boundingBox.minY }
+for line in lines { print(line.topCandidates(1).first?.string ?? "") }
+SWIFT
+swift "$root/ocr.swift" "$root/bg/bg@2x.png" > "$root/bg.txt"
+assert 'dmg background has 8 sentences in order' python3 - "$root/bg.txt" <<'PYCODE'
+import re, sys, unicodedata
 from pathlib import Path
-source = Path('Tools/make-dmg-background.swift').read_text()
+def norm(text):
+    text = unicodedata.normalize('NFC', text).lower()
+    return ' '.join(re.findall(r'[\w]+', text))
+ocr = norm(Path(sys.argv[1]).read_text())
 sentences = [
     'Drag Prancheta to Applications',
     'Arraste a Prancheta para Aplicativos',
@@ -58,7 +78,11 @@ sentences = [
 ]
 position = 0
 for sentence in sentences:
-    position = source.index('"' + sentence + '"', position) + len(sentence) + 2
+    found = ocr.find(norm(sentence), position)
+    if found < 0:
+        print('not drawn in order:', sentence, file=sys.stderr)
+        sys.exit(1)
+    position = found + len(norm(sentence))
 PYCODE
 readme_check() {
     python3 - "$root/readme.txt" "$1" <<'PYCODE'
