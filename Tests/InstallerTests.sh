@@ -1,5 +1,5 @@
 #!/bin/bash
-# Executa a decisão do instalador num diretório temporário, sem rede ou acesso ao app real.
+# Exercise install decisions in a temporary directory without network or real app access.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 root=$(mktemp -d)
@@ -34,7 +34,7 @@ check() {
     set -e
     if [ "$result" != "$expected" ]; then
         cat "$root/log"
-        echo "Falha com instalada=$installed, última=$latest, solicitada=$pin (saída $result, esperada $expected)"
+        echo "Failure: installed=$installed, latest=$latest, requested=$pin (exit $result, expected $expected)"
         exit 1
     fi
 }
@@ -50,4 +50,28 @@ check 1.4.3 1.4.3 "$download" v1.4.2
 check 1.4.3 1.4.3 "$download" 1.4.3
 check 1.4.3 invalid 1
 check invalid 1.4.3 1
-echo "Testes do instalador passaram"
+
+
+check_language() {
+    local label=$1 expected=$2
+    shift 2
+    (
+        unset LC_ALL LC_MESSAGES LANG
+        if [ "$#" -gt 0 ]; then export "$@"; fi
+        rm -rf "$TEST_APP"
+        check absent 1.4.3 "$download"
+        if ! grep -Fq "$expected" "$root/log"; then
+            cat "$root/log"
+            echo "❌ $label"
+            exit 1
+        fi
+    ) || { echo "❌ $label"; exit 1; }
+    echo "✅ $label"
+}
+check_language 'installer lang: LANG=pt_BR.UTF-8 is pt' 'Baixando a Prancheta' LANG=pt_BR.UTF-8
+check_language 'installer lang: LANG=en_US.UTF-8 is en' 'Downloading Prancheta' LANG=en_US.UTF-8
+check_language 'installer lang: nothing set is en' 'Downloading Prancheta'
+check_language 'installer lang: LC_ALL=en_US wins over LANG' 'Downloading Prancheta' LC_ALL=en_US.UTF-8 LANG=pt_BR.UTF-8
+check_language 'installer lang: LC_ALL=pt_PT.UTF-8 is pt' 'Baixando a Prancheta' LC_ALL=pt_PT.UTF-8
+check_language 'installer lang: LC_MESSAGES=pt_BR beats LANG' 'Baixando a Prancheta' LC_MESSAGES=pt_BR.UTF-8 LANG=en_US.UTF-8
+echo "Installer tests passed"
