@@ -96,7 +96,7 @@ final class InteractiveLinkPreview: NSObject, WKNavigationDelegate, WKUIDelegate
                     view.load(URLRequest(url: url, timeoutInterval: 10))
                 }
             } catch {
-                if !Task.isCancelled { fail("Não foi possível preparar a prévia.") }
+                if !Task.isCancelled { fail(String(localized: "Couldn't prepare the preview.")) }
             }
         }
     }
@@ -109,12 +109,13 @@ final class InteractiveLinkPreview: NSObject, WKNavigationDelegate, WKUIDelegate
             .replacingOccurrences(of: "\"", with: "&quot;")
             .replacingOccurrences(of: "<", with: "&lt;")
             .replacingOccurrences(of: ">", with: "&gt;")
+        let label = String(localized: "Video preview").replacingOccurrences(of: "\"", with: "&quot;")
         return """
-        <!doctype html><html lang="pt-BR"><head>
+        <!doctype html><html lang="\(AppLanguage.current.rawValue)"><head>
         <meta name="referrer" content="no-referrer">
         <style>body{margin:0;background:black}video{display:block;width:100%;height:100vh;object-fit:contain}</style>
         </head><body>
-        <video controls playsinline preload="metadata" aria-label="Prévia do vídeo"
+        <video controls playsinline preload="metadata" aria-label="\(label)"
                onerror="window.webkit.messageHandlers.videoError.postMessage('error')" src="\(source)"></video>
         </body></html>
         """
@@ -123,11 +124,11 @@ final class InteractiveLinkPreview: NSObject, WKNavigationDelegate, WKUIDelegate
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         guard directVideo, let page, message.webView === page, message.frameInfo.isMainFrame,
               message.name == "videoError" else { return }
-        fail("Não foi possível reproduzir o vídeo.")
+        fail(String(localized: "Couldn't play the video."))
     }
 
     private func timedOut() {
-        if phase == .loading { fail("Tempo de espera esgotado.") }
+        if phase == .loading { fail(String(localized: "Timed out.")) }
     }
 
     func stop() {
@@ -212,7 +213,7 @@ final class InteractiveLinkPreview: NSObject, WKNavigationDelegate, WKUIDelegate
         }
         guard let url = request.url, type == .other, request.httpMethod == "GET",
               !download, Self.allows(url) else {
-            if main { fail("Este destino não permite prévia.") }
+            if main { fail(String(localized: "This destination doesn't allow a preview.")) }
             return .cancel
         }
         return .allow
@@ -233,7 +234,7 @@ final class InteractiveLinkPreview: NSObject, WKNavigationDelegate, WKUIDelegate
               http.value(forHTTPHeaderField: "Content-Disposition")?.trimmingCharacters(in: .whitespaces)
                 .lowercased().hasPrefix("attachment") != true
         else {
-            if main { fail("O site não permite exibir este conteúdo.") }
+            if main { fail(String(localized: "The site doesn't allow showing this content.")) }
             return .cancel
         }
         if main { displayedHost = url.host() }
@@ -247,15 +248,15 @@ final class InteractiveLinkPreview: NSObject, WKNavigationDelegate, WKUIDelegate
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        if page === webView { fail("Não foi possível carregar a página.") }
+        if page === webView { fail(String(localized: "Couldn't load the page.")) }
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-        if page === webView { fail("Não foi possível carregar a página.") }
+        if page === webView { fail(String(localized: "Couldn't load the page.")) }
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-        if page === webView { fail("O processo da página foi encerrado.") }
+        if page === webView { fail(String(localized: "The page's process ended.")) }
     }
 
     func webView(_ webView: WKWebView, didReceive challenge: URLAuthenticationChallenge) async
@@ -278,8 +279,14 @@ struct InteractiveLinkView: View {
     @AppStorage(SettingsKey.interactiveLinkPreview) private var choice: Bool?
 
     enum Consent: String, CaseIterable {
-        case local = "Só título e imagem"
-        case interactive = "Ativar prévia interativa"
+        case local, interactive
+
+        var title: String {
+            switch self {
+            case .local: String(localized: "Title and Image Only")
+            case .interactive: String(localized: "Turn On Interactive Preview")
+            }
+        }
     }
 
     func choose(_ option: Consent) {
@@ -295,9 +302,9 @@ struct InteractiveLinkView: View {
                 if preview.eligible(item) != nil, preview.phase != .consent, preview.phase != .waiting {
                     let local = choice != true
                     let option: Consent = local ? .interactive : .local
-                    Button(option.rawValue) { choose(option) }
+                    Button(option.title) { choose(option) }
                 }
-                Button("Abrir no Navegador") { PanelController.shared.openLink(item) }
+                Button("Open in Browser") { PanelController.shared.openLink(item) }
                     .help(item.linkURL?.host() ?? "")
             }
             ZStack {
@@ -316,11 +323,11 @@ struct InteractiveLinkView: View {
                         Text(item.text).foregroundStyle(.secondary).lineLimit(2).textSelection(.enabled)
                         switch preview.phase {
                         case .consent:
-                            Text("Ao abrir a prévia ou parar 0,5 s em outro link, o site e terceiros podem receber uma visita.")
+                            Text("When you open the preview or rest 0.5 s on another link, the site and third parties may get a visit.")
                                 .multilineTextAlignment(.center).frame(maxWidth: 420)
                             HStack {
-                                Button(Consent.local.rawValue) { choose(.local) }
-                                Button(Consent.interactive.rawValue) { choose(.interactive) }
+                                Button(Consent.local.title) { choose(.local) }
+                                Button(Consent.interactive.title) { choose(.interactive) }
                                     .buttonStyle(.borderedProminent)
                             }
                         case .failed(let reason): Text(reason)

@@ -25,7 +25,7 @@ enum Persistence {
             ensureIndexes()
             return container
         } catch {
-            fatalError("Não foi possível abrir o banco da Prancheta: \(error)")
+            fatalError("Could not open the Prancheta database: \(error)")
         }
     }()
 

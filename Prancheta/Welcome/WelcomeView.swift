@@ -44,7 +44,7 @@ struct WelcomeView: View {
     private var footer: some View {
         HStack {
             if page > 0 {
-                Button("Voltar") { withAnimation(.easeInOut(duration: 0.25)) { page -= 1 } }
+                Button("Back") { withAnimation(.easeInOut(duration: 0.25)) { page -= 1 } }
                     .controlSize(.large)
             }
             Spacer()
@@ -57,11 +57,11 @@ struct WelcomeView: View {
             }
             Spacer()
             if page < pageCount - 1 {
-                Button("Continuar") { withAnimation(.easeInOut(duration: 0.25)) { page += 1 } }
+                Button("Continue") { withAnimation(.easeInOut(duration: 0.25)) { page += 1 } }
                     .keyboardShortcut(.defaultAction)
                     .controlSize(.large)
             } else {
-                Button("Começar a usar") { controller.finish() }
+                Button("Get Started") { controller.finish() }
                     .keyboardShortcut(.defaultAction)
                     .controlSize(.large)
             }
@@ -85,23 +85,23 @@ private struct IntroPage: View {
                 .padding(.top, 36)
 
             VStack(spacing: 6) {
-                Text("Boas-vindas à Prancheta")
+                Text("Welcome to Prancheta")
                     .font(.system(size: 26, weight: .bold))
-                Text("Tudo o que você copia fica guardado, a um atalho de distância.")
+                Text("Everything you copy is saved, one shortcut away.")
                     .font(.system(size: 14))
                     .foregroundStyle(.secondary)
             }
 
             VStack(alignment: .leading, spacing: 16) {
                 FeatureRow(symbol: "clock.arrow.circlepath", color: .orange,
-                           title: "Histórico de tudo que você copia",
-                           detail: "Textos, links, imagens e arquivos, com busca até dentro dos prints.")
+                           title: "History of everything you copy",
+                           detail: "Text, links, images and files, with search even inside screenshots.")
                 FeatureRow(symbol: "lock.shield.fill", color: .green,
-                           title: "Privado por padrão",
-                           detail: "Fica tudo no seu Mac. Senhas e dados sensíveis aparecem escondidos.")
+                           title: "Private by default",
+                           detail: "Everything stays on your Mac. Passwords and sensitive data appear hidden.")
                 FeatureRow(symbol: "pin.fill", color: .blue,
-                           title: "Organize do seu jeito",
-                           detail: "Favoritos e pinboards para o que você usa sempre.")
+                           title: "Organize your way",
+                           detail: "Favorites and pinboards for what you use all the time.")
             }
             .padding(.top, 10)
             .frame(width: 440)
@@ -114,8 +114,8 @@ private struct IntroPage: View {
 private struct FeatureRow: View {
     let symbol: String
     let color: Color
-    let title: String
-    let detail: String
+    let title: LocalizedStringKey
+    let detail: LocalizedStringKey
 
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
@@ -143,42 +143,42 @@ private struct SetupPage: View {
     @State private var openAtLogin = LoginItem.isEnabled
 
     private var shortcut: String {
-        AppSettings.shortcut(for: .activate)?.display ?? "o atalho"
+        AppSettings.shortcut(for: .activate)?.display ?? String(localized: "the shortcut")
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Configure em 1 minuto")
+            Text("Set up in 1 minute")
                 .font(.system(size: 24, weight: .bold))
                 .frame(maxWidth: .infinity)
                 .padding(.top, 40)
                 .padding(.bottom, 8)
 
             SetupStep(number: 1, isDone: controller.triedShortcut,
-                      title: "Abra a Prancheta com \(shortcut)",
+                      title: String(localized: "Open Prancheta with \(shortcut)"),
                       detail: controller.triedShortcut
-                        ? "Funcionou! A barra abre em qualquer app. Esc fecha."
-                        : "Experimente agora: aperte \(shortcut). Funciona em qualquer app.") {
+                        ? String(localized: "It worked! The panel opens in any app. Esc closes it.")
+                        : String(localized: "Try it now: press \(shortcut). It works in any app.")) {
                 Keycaps(text: shortcut)
             }
 
             SetupStep(number: 2, isDone: hasPermission,
-                      title: "Permita colar direto",
+                      title: String(localized: "Allow direct pasting"),
                       detail: hasPermission
-                        ? "Permissão concedida. Ao escolher um item, ele é colado no app em que você está."
-                        : "Para colar no app em que você está, o macOS pede a permissão de Acessibilidade. Sem ela, o item só é copiado.") {
+                        ? String(localized: "Permission granted. When you pick an item, it is pasted into the app you are in.")
+                        : String(localized: "To paste into the app you are in, macOS asks for the Accessibility permission. Without it, the item is only copied.")) {
                 if !hasPermission {
-                    Button("Permitir…") { PasteService.requestPermission() }
+                    Button("Allow…") { PasteService.requestPermission() }
                 }
             }
 
             SetupStep(number: 3, isDone: openAtLogin,
-                      title: "Abrir ao iniciar o Mac",
-                      detail: "Assim o histórico nunca para de ser guardado.") {
-                Toggle("", isOn: Binding(
+                      title: String(localized: "Open when your Mac starts"),
+                      detail: String(localized: "That way your history keeps being saved.")) {
+                Toggle(isOn: Binding(
                     get: { openAtLogin },
                     set: { LoginItem.setEnabled($0); openAtLogin = LoginItem.isEnabled }
-                ))
+                )) { EmptyView() }
                 .toggleStyle(.switch)
                 .labelsHidden()
             }
@@ -214,7 +214,7 @@ private struct SetupStep<Accessory: View>: View {
                         .font(.system(size: 13, weight: .bold))
                         .foregroundStyle(.white)
                 } else {
-                    Text("\(number)")
+                    Text(verbatim: "\(number)")
                         .font(.system(size: 13, weight: .bold))
                         .foregroundStyle(.secondary)
                 }
@@ -245,21 +245,21 @@ private struct TipsPage: View {
 
     var body: some View {
         VStack(spacing: 18) {
-            Text("Dicas rápidas")
+            Text("Quick tips")
                 .font(.system(size: 24, weight: .bold))
                 .padding(.top, 40)
 
             Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 14) {
-                tip("\(quick)1 … \(quick)9", "Cola direto um dos 9 primeiros itens")
-                tip("Espaço", "Pré-visualiza o item selecionado, em tamanho grande")
-                tip("\(plain)↩", "Cola sem formatação (só o texto)")
-                tip(stack, "Pilha: copie várias coisas e cole uma por vez com ⌘V")
-                tip("app:  tipo:  data:", "Filtros na busca, como app:Slack ou tipo:imagem")
-                tip("Botão direito", "Fixar num pinboard, renomear, editar, compartilhar")
+                tip("\(quick)1 … \(quick)9", "Pastes one of the first 9 items directly")
+                tip(String(localized: "Space"), "Previews the selected item at a large size")
+                tip("\(plain)↩", "Pastes without formatting (text only)")
+                tip(stack, "Stack: copy several things and paste them one at a time with ⌘V")
+                tip(String(localized: "app:  type:  date:"), "Search filters, like app:Slack or type:image")
+                tip(String(localized: "Right-click"), "Pin to a pinboard, rename, edit, share")
             }
             .frame(width: 500)
 
-            Text("Tudo isso pode ser mudado em Configurações (⌘,).")
+            Text("You can change all of this in Settings (⌘,).")
                 .font(.system(size: 12))
                 .foregroundStyle(.secondary)
                 .padding(.top, 6)
@@ -268,7 +268,7 @@ private struct TipsPage: View {
         }
     }
 
-    private func tip(_ keys: String, _ text: String) -> some View {
+    private func tip(_ keys: String, _ text: LocalizedStringKey) -> some View {
         GridRow {
             Keycaps(text: keys)
                 .gridColumnAlignment(.trailing)

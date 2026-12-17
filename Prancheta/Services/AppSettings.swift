@@ -11,15 +11,15 @@ enum PasteDestination: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .activeApp: "Para Aplicativo Ativo"
-        case .clipboard: "Para a Área de Transferência"
+        case .activeApp: String(localized: "To Active App")
+        case .clipboard: String(localized: "To Clipboard")
         }
     }
 
     var detail: String {
         switch self {
-        case .activeApp: "Cole os itens selecionados diretamente no aplicativo que você está usando no momento."
-        case .clipboard: "Copie os itens selecionados para a área de transferência do sistema para que você possa colá-los manualmente mais tarde."
+        case .activeApp: String(localized: "Paste the selected items directly into the app you are using right now.")
+        case .clipboard: String(localized: "Copy the selected items to the system clipboard so you can paste them manually later.")
         }
     }
 }
@@ -29,11 +29,11 @@ enum RetentionPeriod: Int, CaseIterable {
 
     var label: String {
         switch self {
-        case .day: "Dia"
-        case .week: "Semana"
-        case .month: "Mês"
-        case .year: "Ano"
-        case .forever: "Para Sempre"
+        case .day: String(localized: "Day")
+        case .week: String(localized: "Week")
+        case .month: String(localized: "Month")
+        case .year: String(localized: "Year")
+        case .forever: String(localized: "Forever")
         }
     }
 
@@ -58,11 +58,11 @@ enum ImageRetention: Int, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .sameAsHistory: "Igual ao histórico"
-        case .week: "1 semana"
-        case .month: "1 mês"
-        case .threeMonths: "3 meses"
-        case .year: "1 ano"
+        case .sameAsHistory: String(localized: "Same as history")
+        case .week: String(localized: "1 week")
+        case .month: String(localized: "1 month")
+        case .threeMonths: String(localized: "3 months")
+        case .year: String(localized: "1 year")
         }
     }
 
@@ -91,7 +91,7 @@ enum StorageLimit: Int, CaseIterable, Identifiable {
         case .gb1: "1 GB"
         case .gb2: "2 GB"
         case .gb5: "5 GB"
-        case .unlimited: "Sem limite"
+        case .unlimited: String(localized: "No limit")
         }
     }
 
@@ -116,16 +116,16 @@ enum ImageQuality: String, CaseIterable, Identifiable {
     var label: String {
         switch self {
         case .original: "Original (PNG)"
-        case .high: "Alta (HEIC)"
-        case .economy: "Econômica (HEIC até 2000 px)"
+        case .high: String(localized: "High (HEIC)")
+        case .economy: String(localized: "Compact (HEIC up to 2000 px)")
         }
     }
 
     var detail: String {
         switch self {
-        case .original: "Guarda a imagem como veio. Ocupa mais espaço."
-        case .high: "Mesma resolução, uns 80% menor. Diferença imperceptível em prints."
-        case .economy: "Reduz imagens grandes para 2000 px no lado maior. Uns 90% menor."
+        case .original: String(localized: "Keeps the image as it came. Takes more space.")
+        case .high: String(localized: "Same resolution, about \(80)% smaller. No visible difference in screenshots.")
+        case .economy: String(localized: "Shrinks large images to 2000 px on the longer side. About \(90)% smaller.")
         }
     }
 
@@ -142,9 +142,9 @@ enum SensitiveAction: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .mask: "Esconder no card"
-        case .expire: "Esconder e apagar depois"
-        case .skip: "Não salvar"
+        case .mask: String(localized: "Hide on the card")
+        case .expire: String(localized: "Hide and erase later")
+        case .skip: String(localized: "Don't save")
         }
     }
 }
@@ -156,10 +156,10 @@ enum SensitiveExpiry: Int, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .oneMinute: "1 minuto"
-        case .fiveMinutes: "5 minutos"
-        case .fifteenMinutes: "15 minutos"
-        case .oneHour: "1 hora"
+        case .oneMinute: String(localized: "1 minute")
+        case .fiveMinutes: String(localized: "5 minutes")
+        case .fifteenMinutes: String(localized: "15 minutes")
+        case .oneHour: String(localized: "1 hour")
         }
     }
 }
@@ -231,7 +231,8 @@ nonisolated struct Shortcut: Codable, Equatable {
         if modifiers.contains(.option) { text += "⌥" }
         if modifiers.contains(.shift) { text += "⇧" }
         if modifiers.contains(.command) { text += "⌘" }
-        return text + keyLabel
+        // The space key's name was saved in the language of the day; show it in the current one.
+        return text + (Int(keyCode) == kVK_Space ? Self.label(keyCode: keyCode, characters: nil) : keyLabel)
     }
 
     /// Os modificadores no formato da API Carbon (usada no atalho global).
@@ -255,7 +256,7 @@ nonisolated struct Shortcut: Codable, Equatable {
         case kVK_RightArrow: "→"
         case kVK_UpArrow: "↑"
         case kVK_DownArrow: "↓"
-        case kVK_Space: "Espaço"
+        case kVK_Space: String(localized: "Space")
         case kVK_Return: "↩"
         case kVK_Tab: "⇥"
         case kVK_Delete: "⌫"

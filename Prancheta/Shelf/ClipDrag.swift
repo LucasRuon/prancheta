@@ -69,7 +69,7 @@ enum ClipDrag {
 
         // O arquivo, com o formato em que está guardado (HEIC ou PNG).
         let type = imageType(of: data)
-        let name = fileName(for: item, fallback: "Imagem", type: type)
+        let name = fileName(for: item, fallback: String(localized: "Image"), type: type)
         provider.suggestedName = (name as NSString).deletingPathExtension
         provider.registerFileRepresentation(forTypeIdentifier: type.identifier, fileOptions: [],
                                             visibility: .all) { completion in

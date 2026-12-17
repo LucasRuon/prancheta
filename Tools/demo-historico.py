@@ -2,20 +2,31 @@
 """Gera um backup de demonstração da Prancheta, com exemplos neutros, para as
 imagens do README.
 
-Uso: python3 Tools/demo-historico.py <saida.zip> <imagem.heic> <previa-link.heic>
+Uso: python3 Tools/demo-historico.py <saida.zip> <imagem.heic> <previa-link.heic> [--lang en|pt-BR]
+
+--lang en writes the English sample clips (for the English screenshots); the default is pt-BR.
 """
 import json, os, shutil, subprocess, sys, tempfile, uuid
 from datetime import datetime, timedelta, timezone
 
-saida, imagem, previa = sys.argv[1], sys.argv[2], sys.argv[3]
+args = sys.argv[1:]
+lang = "pt-BR"
+if "--lang" in args:
+    index = args.index("--lang")
+    lang = args[index + 1] if index + 1 < len(args) else ""
+    del args[index:index + 2]
+if lang not in ("en", "pt-BR") or len(args) != 3:
+    sys.exit("usage: demo-historico.py <output.zip> <image> <link-preview-image> [--lang en|pt-BR]")
+saida, imagem, previa = args
 agora = datetime.now(timezone.utc)
 tmp = tempfile.mkdtemp()
 raiz = os.path.join(tmp, "Prancheta Backup")
 os.makedirs(os.path.join(raiz, "anexos"))
 
+nomes_quadros = ["Useful Links", "Work"] if lang == "en" else ["Links úteis", "Trabalho"]
 pinboards = [
-    {"id": "p0", "name": "Links úteis", "colorHex": "#FF453A", "createdAt": agora.isoformat()},
-    {"id": "p1", "name": "Trabalho", "colorHex": "#0A84FF", "createdAt": agora.isoformat()},
+    {"id": "p0", "name": nomes_quadros[0], "colorHex": "#FF453A", "createdAt": agora.isoformat()},
+    {"id": "p1", "name": nomes_quadros[1], "colorHex": "#0A84FF", "createdAt": agora.isoformat()},
 ]
 
 def anexo(origem, sufixo, ident):
@@ -42,6 +53,28 @@ exemplos = [
     (63, "company.thebrowser.dia", "Dia", "link", "https://developer.apple.com/swiftui/",
      {"linkTitle": "SwiftUI | Apple Developer", "pin": ["p0"]}),
 ]
+
+# The same clips in English, for the English screenshots.
+examples_en = [
+    (0.3, "com.apple.Notes", "Notes", "text",
+     "Team meeting at 3 PM: review the client proposal and align the delivery schedule for next week.", {"pin": ["p1"]}),
+    (2, "com.apple.Safari", "Safari", "link", "https://www.apple.com/macbook-air/",
+     {"linkTitle": "MacBook Air 13- and 15-inch", "preview": True, "pin": ["p0"]}),
+    (4, "com.apple.Photos", "Photos", "image", "", {"image": True,
+     "ocr": "Summer Festival\nSaturday, 6 PM\nFree entry"}),
+    (7, "com.apple.dt.Xcode", "Xcode", "text",
+     "func paste(_ item: ClipItem) {\n    PasteService.copy(item)\n    hide(animated: false)\n}", {}),
+    (11, "com.apple.Safari", "Safari", "text", "Summer#Safe2026", {"sensitive": "password"}),
+    (15, "com.apple.MobileSMS", "Messages", "text", "On my way, 10 minutes! Go ahead and order the coffee ☕️", {"fav": True}),
+    (22, "com.apple.Terminal", "Terminal", "text", "git commit -m \"Prancheta 1.1\" && git push", {}),
+    (31, "com.apple.mail", "Mail", "text",
+     "Hi! Attached is the revised quote. Let me know if you have any questions.\n\nBest,\nThe Prancheta team", {"pin": ["p1"], "title": "Quote reply"}),
+    (46, "com.apple.iCal", "Calendar", "text", "Version 1.1 launch, Thursday at 10 AM", {}),
+    (63, "company.thebrowser.dia", "Dia", "link", "https://developer.apple.com/swiftui/",
+     {"linkTitle": "SwiftUI | Apple Developer", "pin": ["p0"]}),
+]
+if lang == "en":
+    exemplos = examples_en
 
 itens = []
 for minutos, bundle, nome, tipo, texto, extras in exemplos:

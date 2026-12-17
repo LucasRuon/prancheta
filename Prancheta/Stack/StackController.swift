@@ -151,10 +151,7 @@ final class StackController {
     /// Altura conforme a quantidade de itens, presa no canto superior direito.
     private func layoutPanel() {
         guard let panel else { return }
-        let rows = min(queue.count, Self.maxVisibleRows)
-        let body: CGFloat = rows == 0 ? 64 : CGFloat(rows) * Self.rowHeight + 8
-        let warning: CGFloat = canWatchPaste ? 0 : 58
-        let height = 44 + body + 30 + warning
+        let height = preferredHeight
 
         let screen = NSScreen.screens.first { NSMouseInRect(NSEvent.mouseLocation, $0.frame, false) }
             ?? NSScreen.main ?? NSScreen.screens[0]
@@ -162,6 +159,23 @@ final class StackController {
                            y: screen.visibleFrame.maxY - height - 12,
                            width: Self.width, height: height)
         panel.setFrame(frame, display: true, animate: panel.isVisible)
+    }
+
+    /// A separate controller holding `items`, only to draw the Stack in screenshots
+    /// (`--capturar-telas`): it watches no keys and shows no window.
+    static func preview(of items: [ClipItem]) -> StackController {
+        let controller = StackController()
+        controller.queue = items.map(\.uuid)
+        controller.canWatchPaste = true
+        return controller
+    }
+
+    /// The window height for the current queue (the same sum `layoutPanel` uses).
+    var preferredHeight: CGFloat {
+        let rows = min(queue.count, Self.maxVisibleRows)
+        let body: CGFloat = rows == 0 ? 64 : CGFloat(rows) * Self.rowHeight + 8
+        let warning: CGFloat = canWatchPaste ? 0 : 58
+        return 44 + body + 30 + warning
     }
 
     func recheckPermission() {

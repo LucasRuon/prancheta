@@ -14,7 +14,7 @@ final class ServicesProvider: NSObject {
         guard let text = pasteboard.string(forType: .string),
               PanelController.shared.createTextItem(text) != nil
         else {
-            error.pointee = "Não há texto para salvar." as NSString
+            error.pointee = String(localized: "There is no text to save.") as NSString
             return
         }
         SoundEffects.play()

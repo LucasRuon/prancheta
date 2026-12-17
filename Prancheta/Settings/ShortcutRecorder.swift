@@ -12,7 +12,7 @@ struct ShortcutRecorder: View {
     var body: some View {
         HStack(spacing: 0) {
             Button(action: toggleRecording) {
-                Text(isRecording ? "Digite o atalho…" : (shortcut?.display ?? "Nenhum"))
+                Text(isRecording ? String(localized: "Type the shortcut…") : (shortcut?.display ?? String(localized: "None")))
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(isRecording ? Color.accentColor : .primary)
                     .frame(minWidth: 110)
@@ -29,7 +29,7 @@ struct ShortcutRecorder: View {
                 }
                 .buttonStyle(.borderless)
                 .padding(.leading, 6)
-                .help("Remover atalho")
+                .help("Remove shortcut")
             }
         }
         .onAppear { shortcut = AppSettings.shortcut(for: action) }

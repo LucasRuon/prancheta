@@ -9,7 +9,7 @@
 			<key>NSMenuItem</key>
 			<dict>
 				<key>default</key>
-				<string>Salvar na Prancheta</string>
+				<string>Save to Prancheta</string>
 			</dict>
 			<key>NSMessage</key>
 			<string>saveSelection</string>

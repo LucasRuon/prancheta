@@ -122,7 +122,7 @@ final class ClipboardMonitor {
         // primeiro plano no momento da cópia.
         let source: (bundleID: String?, name: String?)
         if types.contains(Self.remoteClipboardType) {
-            source = (Self.remoteSourceID, "iPhone ou iPad")
+            source = (Self.remoteSourceID, String(localized: "iPhone or iPad"))
         } else {
             let app = NSWorkspace.shared.frontmostApplication
             source = (app?.bundleIdentifier, app?.localizedName)

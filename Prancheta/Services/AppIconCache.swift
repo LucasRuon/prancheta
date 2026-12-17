@@ -20,7 +20,7 @@ enum AppIconCache {
             // Veio do iPhone/iPad: não há app no Mac, então usa o símbolo do aparelho.
             let configuration = NSImage.SymbolConfiguration(pointSize: 40, weight: .regular)
                 .applying(.init(paletteColors: [.white]))
-            let symbol = NSImage(systemSymbolName: "iphone.gen3", accessibilityDescription: "iPhone ou iPad")?
+            let symbol = NSImage(systemSymbolName: "iphone.gen3", accessibilityDescription: String(localized: "iPhone or iPad"))?
                 .withSymbolConfiguration(configuration)
             icons[bundleID] = symbol
             return symbol

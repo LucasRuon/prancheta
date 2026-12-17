@@ -8,9 +8,9 @@ enum SettingsPane: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .general: "Geral"
-        case .privacy: "Privacidade"
-        case .shortcuts: "Atalhos"
+        case .general: String(localized: "General")
+        case .privacy: String(localized: "Privacy")
+        case .shortcuts: String(localized: "Shortcuts")
         }
     }
 
@@ -79,34 +79,34 @@ struct GeneralSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Abrir no Login", isOn: Binding(
+                Toggle("Open at Login", isOn: Binding(
                     get: { openAtLogin },
                     set: { LoginItem.setEnabled($0); openAtLogin = LoginItem.isEnabled }
                 ))
-                Toggle("Efeitos Sonoros", isOn: $soundEffects)
-                DetailToggle(title: "Avisar sobre Versões Novas",
-                             detail: "Uma vez por dia, olha no GitHub se saiu uma versão nova. Só isso vai pela rede; nada do seu histórico.",
+                Toggle("Sound Effects", isOn: $soundEffects)
+                DetailToggle(title: "Notify About New Versions",
+                             detail: "Once a day, checks GitHub for a new version. Only that goes over the network; nothing from your history.",
                              isOn: $checkForUpdates)
                 HStack {
-                    Text("Versão \(UpdateChecker.installedVersion?.description ?? "?")")
+                    Text("Version \(UpdateChecker.installedVersion?.description ?? "?")")
                         .foregroundStyle(.secondary)
                     Spacer()
-                    Button("Verificar Agora") { UpdateChecker.shared.checkAndReport() }
+                    Button("Check Now") { UpdateChecker.shared.checkAndReport() }
                 }
             }
 
-            Section("Colar Itens") {
+            Section("Paste Items") {
                 ForEach(PasteDestination.allCases) { destination in
                     RadioRow(title: destination.title, detail: destination.detail,
                              isSelected: pasteDestination == destination.rawValue) {
                         pasteDestination = destination.rawValue
                     }
                 }
-                Toggle("Sempre Colar como Texto Sem Formatação", isOn: $alwaysPlainText)
+                Toggle("Always Paste as Plain Text", isOn: $alwaysPlainText)
                     .toggleStyle(.checkbox)
             }
 
-            Section("Manter Histórico") {
+            Section("Keep History") {
                 VStack(spacing: 4) {
                     Slider(value: Binding(get: { Double(retention) },
                                           set: { retention = Int($0.rounded()) }),
@@ -124,17 +124,17 @@ struct GeneralSettingsView: View {
                     }
                 }
                 HStack {
-                    Text("Você tem \(stats.count.formatted()) itens (\(format(stats.bytes)))")
+                    Text("You have \(stats.count.formatted()) items (\(format(stats.bytes)))")
                         .foregroundStyle(.secondary)
                     Spacer()
-                    Button("Apagar Histórico…") { confirmingClear = true }
+                    Button("Erase History…") { confirmingClear = true }
                 }
             }
 
             Section {
                 HStack {
-                    Button("Exportar Histórico…", action: exportHistory)
-                    Button("Importar Backup…", action: importBackup)
+                    Button("Export History…", action: exportHistory)
+                    Button("Import Backup…", action: importBackup)
                     Spacer()
                     if backupBusy, importProgress == nil { ProgressView().controlSize(.small) }
                 }
@@ -144,17 +144,17 @@ struct GeneralSettingsView: View {
                         switch importProgress {
                         case .unpacking:
                             ProgressView().progressViewStyle(.linear)
-                            Text("Descompactando o arquivo…")
+                            Text("Unpacking the file…")
                         case .importing(let done, let total):
                             ProgressView(value: Double(done), total: Double(max(total, 1)))
-                            Text("Importando \(done.formatted()) de \(total.formatted()) itens · \(total == 0 ? 100 : done * 100 / total)%")
+                            Text("Importing \(done.formatted()) of \(total.formatted()) items · \(total == 0 ? 100 : done * 100 / total)%")
                                 .monospacedDigit()
                         }
                     }
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
                 }
-                Toggle("Incluir dados sensíveis no backup", isOn: $includeSensitiveInBackup)
+                Toggle("Include sensitive data in the backup", isOn: $includeSensitiveInBackup)
                     .toggleStyle(.checkbox)
                 if let backupMessage {
                     Text(backupMessage)
@@ -164,40 +164,40 @@ struct GeneralSettingsView: View {
             } header: {
                 Text("Backup")
             } footer: {
-                Text("O backup é um arquivo .zip com todo o histórico, favoritos e pinboards. Importar junta com o que já existe, sem duplicar.")
+                Text("The backup is a .zip file with your whole history, favorites and pinboards. Importing merges it with what is already here, without duplicates.")
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
             }
 
             Section("Links") {
-                DetailToggle(title: "Remover Rastreadores ao Copiar",
-                             detail: "Tira utm_*, fbclid, gclid e similares, e desembrulha links do Facebook, Instagram e Google. Deixe desligado se você copia links de campanha de propósito; “Colar Link Limpo” continua no botão direito.",
+                DetailToggle(title: "Remove Trackers When Copying",
+                             detail: "Strips utm_*, fbclid, gclid and the like, and unwraps Facebook, Instagram and Google links. Leave it off if you copy campaign links on purpose; “Paste Clean Link” stays in the right-click menu.",
                              isOn: $cleanLinksOnCopy)
             }
 
-            Section("Busca") {
-                DetailToggle(title: "Reconhecer Texto em Imagens",
-                             detail: "Lê o texto dos prints e imagens para que apareçam na busca. Tudo acontece no seu Mac.",
+            Section("Search") {
+                DetailToggle(title: "Recognize Text in Images",
+                             detail: "Reads the text in screenshots and images so they show up in search. It all happens on your Mac.",
                              isOn: $ocrEnabled)
             }
 
             Section {
-                Picker("Manter imagens", selection: $imageRetention) {
+                Picker("Keep images", selection: $imageRetention) {
                     ForEach(ImageRetention.allCases) { Text($0.label).tag($0.rawValue) }
                 }
-                Picker("Limite de espaço", selection: $storageLimit) {
+                Picker("Storage limit", selection: $storageLimit) {
                     ForEach(StorageLimit.allCases) { Text($0.label).tag($0.rawValue) }
                 }
-                Picker("Qualidade das imagens", selection: $imageQuality) {
+                Picker("Image quality", selection: $imageQuality) {
                     ForEach(ImageQuality.allCases) { Text($0.label).tag($0.rawValue) }
                 }
                 Text((ImageQuality(rawValue: imageQuality) ?? .high).detail)
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
             } header: {
-                Text("Armazenamento")
+                Text("Storage")
             } footer: {
-                Text("Imagens ocupam \(format(Int64(imageBytes))). Ao passar do limite, as imagens mais antigas saem primeiro; textos ocupam pouco e ficam. Favoritos e pinboards nunca são apagados.")
+                Text("Images take up \(format(Int64(imageBytes))). Past the limit, the oldest images go first; text takes little space and stays. Favorites and pinboards are never erased.")
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
             }
@@ -216,13 +216,13 @@ struct GeneralSettingsView: View {
             ClipboardMonitor.shared.compactStoredImages()
             refresh()
         }
-        .confirmationDialog("Apagar o histórico?", isPresented: $confirmingClear) {
-            Button("Apagar Histórico", role: .destructive) {
+        .confirmationDialog("Erase the history?", isPresented: $confirmingClear) {
+            Button("Erase History", role: .destructive) {
                 ClipboardMonitor.shared.clearHistory()
                 refresh()
             }
         } message: {
-            Text("Os favoritos e os itens em pinboards continuam.")
+            Text("Favorites and items in pinboards stay.")
         }
     }
 
@@ -240,17 +240,17 @@ struct GeneralSettingsView: View {
         guard panel.runModal() == .OK, let url = panel.url else { return }
 
         backupBusy = true
-        backupMessage = "Exportando…"
+        backupMessage = String(localized: "Exporting…")
         Task {
             do {
                 let result = try await BackupService.export(to: url, includeSensitive: includeSensitiveInBackup)
-                var message = "Exportados \(result.itemCount) itens (\(format(result.bytes))) para “\(url.lastPathComponent)”."
+                var message = String(localized: "Exported \(result.itemCount) items (\(format(result.bytes))) to “\(url.lastPathComponent)”.")
                 if result.skippedSensitive > 0 {
-                    message += " \(result.skippedSensitive) itens sensíveis ficaram de fora."
+                    message += " " + String(localized: "\(result.skippedSensitive) sensitive items were left out.")
                 }
                 backupMessage = message
             } catch {
-                backupMessage = "Erro ao exportar: \(error.localizedDescription)"
+                backupMessage = String(localized: "Export failed: \(error.localizedDescription)")
             }
             backupBusy = false
         }
@@ -259,7 +259,7 @@ struct GeneralSettingsView: View {
     private func importBackup() {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.zip]
-        panel.prompt = "Importar"
+        panel.prompt = String(localized: "Import")
         guard panel.runModal() == .OK, let url = panel.url else { return }
 
         backupBusy = true
@@ -269,18 +269,20 @@ struct GeneralSettingsView: View {
             defer { importProgress = nil }
             do {
                 let result = try await BackupService.importBackup(from: url) { importProgress = $0 }
-                var message = "Importados \(result.added) itens."
-                if result.alreadyPresent > 0 { message += " \(result.alreadyPresent) já estavam no histórico." }
+                var message = String(localized: "Imported \(result.added) items.")
+                if result.alreadyPresent > 0 {
+                    message += " " + String(localized: "\(result.alreadyPresent) were already in the history.")
+                }
                 if result.outsideRetention > 0 {
-                    message += " \(result.outsideRetention) ficaram de fora por serem mais antigos que o período de “Manter Histórico”."
+                    message += " " + String(localized: "\(result.outsideRetention) were left out for being older than the “Keep History” period.")
                 }
                 if result.skippedSensitive > 0 {
-                    message += " \(result.skippedSensitive) com dados sensíveis não foram guardados (Privacidade → Dados Sensíveis)."
+                    message += " " + String(localized: "\(result.skippedSensitive) with sensitive data were not saved (Privacy → Sensitive Data).")
                 }
                 backupMessage = message
                 refresh()
             } catch {
-                backupMessage = "Erro ao importar: \(error.localizedDescription)"
+                backupMessage = String(localized: "Import failed: \(error.localizedDescription)")
             }
             backupBusy = false
         }
@@ -350,55 +352,55 @@ struct PrivacySettingsView: View {
     var body: some View {
         Form {
             Section {
-                DetailToggle(title: "Mostrar durante o compartilhamento de tela",
-                             detail: "Permitir que a Prancheta apareça para outras pessoas quando você compartilhar sua tela.",
+                DetailToggle(title: "Show During Screen Sharing",
+                             detail: "Let Prancheta appear to other people when you share your screen.",
                              isOn: $showDuringScreenSharing)
-                DetailToggle(title: "Gerar Visualizações de Links",
-                             detail: "Busca título e imagem para os cards. Links identificados como locais, sensíveis ou de uso único ficam de fora.",
+                DetailToggle(title: "Generate Link Previews",
+                             detail: "Fetches a title and image for the cards. Links identified as local, sensitive or single-use are left out.",
                              isOn: $linkPreviews)
-                DetailToggle(title: "Prévia interativa de links",
-                             detail: "Com Espaço, carrega a página completa. O site e terceiros podem receber uma visita ao abrir ou parar por meio segundo em outro link. Vídeos só tocam com um clique.",
+                DetailToggle(title: "Interactive Link Preview",
+                             detail: "With Space, loads the full page. The site and third parties may get a visit when you open it or rest for half a second on another link. Videos play only with a click.",
                              isOn: interactivePreviewBinding)
                     .disabled(!linkPreviews)
             }
 
             Section {
-                DetailToggle(title: "Ignorar Conteúdo Confidencial",
-                             detail: "Não salve senhas e dados confidenciais quando detectados.",
+                DetailToggle(title: "Ignore Confidential Content",
+                             detail: "Don't save passwords and confidential data when detected.",
                              isOn: $ignoreConfidential)
-                DetailToggle(title: "Ignorar Conteúdo Transitório",
-                             detail: "Não salve dados temporários gerados por outros aplicativos.",
+                DetailToggle(title: "Ignore Transient Content",
+                             detail: "Don't save temporary data generated by other apps.",
                              isOn: $ignoreTransient)
             }
 
             Section {
-                DetailToggle(title: "Detectar Dados Sensíveis",
-                             detail: "Reconhece senhas, chaves de API, cartões, CPF e CNPJ no que você copia, mesmo sem marcação do app de origem.",
+                DetailToggle(title: "Detect Sensitive Data",
+                             detail: "Recognizes passwords, API keys, cards, CPF and CNPJ in what you copy, even when the source app doesn't mark them.",
                              isOn: $sensitiveDetection)
                 if sensitiveDetection {
-                    Picker("Ao detectar", selection: $sensitiveAction) {
+                    Picker("When detected", selection: $sensitiveAction) {
                         ForEach(SensitiveAction.allCases) { Text($0.label).tag($0.rawValue) }
                     }
                     if sensitiveAction == SensitiveAction.expire.rawValue {
-                        Picker("Apagar depois de", selection: $sensitiveExpiry) {
+                        Picker("Erase after", selection: $sensitiveExpiry) {
                             ForEach(SensitiveExpiry.allCases) { Text($0.label).tag($0.rawValue) }
                         }
                     }
-                    LabeledContent("Procurar") {
+                    LabeledContent("Look for") {
                         HStack(spacing: 12) {
-                            Toggle("Senhas", isOn: $detectPasswords)
-                            Toggle("Chaves e tokens", isOn: $detectTokens)
-                            Toggle("Cartões", isOn: $detectCards)
-                            Toggle("CPF e CNPJ", isOn: $detectDocuments)
+                            Toggle("Passwords", isOn: $detectPasswords)
+                            Toggle("Keys and tokens", isOn: $detectTokens)
+                            Toggle("Cards", isOn: $detectCards)
+                            Toggle("CPF and CNPJ", isOn: $detectDocuments)
                         }
                         .toggleStyle(.checkbox)
                     }
                 }
             } header: {
-                Text("Dados Sensíveis")
+                Text("Sensitive Data")
             } footer: {
                 if sensitiveDetection {
-                    Text("Itens sensíveis aparecem escondidos (passe o mouse para ver). Favoritar ou fixar num pinboard impede que se apaguem. Ao apagar, a área de transferência também é limpa se o item ainda estiver nela.")
+                    Text("Sensitive items appear hidden (hover to see them). Favoriting or pinning to a pinboard keeps them from being erased. When an item is erased, the clipboard is cleared too if it still holds it.")
                         .font(.system(size: 11))
                         .foregroundStyle(.secondary)
                 }
@@ -427,8 +429,8 @@ struct PrivacySettingsView: View {
                 .buttonStyle(.borderless)
             } header: {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Ignorar Aplicativos")
-                    Text("Não salve conteúdo copiado dos aplicativos abaixo.")
+                    Text("Ignore Apps")
+                    Text("Don't save content copied from the apps below.")
                         .font(.system(size: 11, weight: .regular))
                         .foregroundStyle(.secondary)
                 }
@@ -443,7 +445,7 @@ struct PrivacySettingsView: View {
         panel.allowedContentTypes = [.application]
         panel.directoryURL = URL(fileURLWithPath: "/Applications")
         panel.allowsMultipleSelection = true
-        panel.prompt = "Ignorar"
+        panel.prompt = String(localized: "Ignore")
         guard panel.runModal() == .OK else { return }
         for url in panel.urls {
             if let bundleID = Bundle(url: url)?.bundleIdentifier, !ignoredApps.contains(bundleID) {
@@ -463,8 +465,8 @@ struct PrivacySettingsView: View {
 
 /// Interruptor com título e explicação embaixo.
 struct DetailToggle: View {
-    let title: String
-    let detail: String
+    let title: LocalizedStringKey
+    let detail: LocalizedStringKey
     @Binding var isOn: Bool
 
     var body: some View {
@@ -493,22 +495,22 @@ struct ShortcutSettingsView: View {
     var body: some View {
         Form {
             Section {
-                LabeledContent("Ativar Prancheta") { ShortcutRecorder(action: .activate) }
-                LabeledContent("Ativar Pilha") { ShortcutRecorder(action: .stack) }
+                LabeledContent("Activate Prancheta") { ShortcutRecorder(action: .activate) }
+                LabeledContent("Activate Stack") { ShortcutRecorder(action: .stack) }
             }
 
             Section {
-                LabeledContent("Mostrar Próximo Pinboard") { ShortcutRecorder(action: .nextBoard) }
-                LabeledContent("Mostrar Pinboard Anterior") { ShortcutRecorder(action: .previousBoard) }
+                LabeledContent("Show Next Pinboard") { ShortcutRecorder(action: .nextBoard) }
+                LabeledContent("Show Previous Pinboard") { ShortcutRecorder(action: .previousBoard) }
             }
 
             Section {
-                Picker("Colagem Rápida", selection: $quickPasteModifier) {
+                Picker("Quick Paste", selection: $quickPasteModifier) {
                     ForEach([ModifierChoice.command, .option, .control]) { choice in
-                        Text("\(choice.label) + 1…9").tag(choice.rawValue)
+                        Text(verbatim: "\(choice.label) + 1…9").tag(choice.rawValue)
                     }
                 }
-                Picker("Modo de Texto Simples", selection: $plainTextModifier) {
+                Picker("Plain Text Mode", selection: $plainTextModifier) {
                     ForEach([ModifierChoice.shift, .option, .control]) { choice in
                         Text(choice.label).tag(choice.rawValue)
                     }
@@ -517,19 +519,19 @@ struct ShortcutSettingsView: View {
 
             HStack {
                 Spacer()
-                Button("Redefinir Atalhos para o Padrão…") { confirmingReset = true }
+                Button("Reset Shortcuts to Defaults…") { confirmingReset = true }
             }
             .listRowBackground(Color.clear)
         }
         .formStyle(.grouped)
         .id(resetToken)
-        .confirmationDialog("Redefinir os atalhos?", isPresented: $confirmingReset) {
-            Button("Redefinir") {
+        .confirmationDialog("Reset the shortcuts?", isPresented: $confirmingReset) {
+            Button("Reset") {
                 AppSettings.resetShortcuts()
                 resetToken += 1
             }
         } message: {
-            Text("Todos os atalhos voltam ao padrão (⇧⌘V, ⇧⌘C, ⌘→, ⌘←, ⌘ + 1…9 e ⇧).")
+            Text("All shortcuts go back to their defaults (⇧⌘V, ⇧⌘C, ⌘→, ⌘←, ⌘ + 1…9 and ⇧).")
         }
     }
 }

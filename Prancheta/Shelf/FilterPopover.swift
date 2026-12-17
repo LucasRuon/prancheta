@@ -13,24 +13,24 @@ struct FilterPopover: View {
     private let visibleApps = 8
 
     private let types: [(title: String, symbol: String, token: String)] = [
-        ("Texto", "text.alignleft", "tipo:texto"),
-        ("Link", "link", "tipo:link"),
-        ("Imagem", "photo", "tipo:imagem"),
-        ("Arquivo", "doc", "tipo:arquivo"),
-        ("Sensível", "lock.fill", "tipo:sensível"),
+        (String(localized: "Text"), "text.alignleft", "tipo:texto"),
+        (String(localized: "Link"), "link", "tipo:link"),
+        (String(localized: "Image"), "photo", "tipo:imagem"),
+        (String(localized: "File"), "doc", "tipo:arquivo"),
+        (String(localized: "Sensitive"), "lock.fill", "tipo:sensivel"),
     ]
 
     private let dates: [(title: String, token: String)] = [
-        ("Hoje", "data:hoje"),
-        ("Ontem", "data:ontem"),
-        ("Últimos 7 dias", "data:semana"),
-        ("Últimos 30 dias", "data:mês"),
+        (String(localized: "Today"), "data:hoje"),
+        (String(localized: "Yesterday"), "data:ontem"),
+        (String(localized: "Last 7 Days"), "data:semana"),
+        (String(localized: "Last 30 Days"), "data:mes"),
     ]
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                section("Tipo") {
+                section("Type") {
                     ForEach(types, id: \.token) { type in
                         chip(type.title, token: type.token) {
                             Image(systemName: type.symbol).font(.system(size: 11))
@@ -46,7 +46,7 @@ struct FilterPopover: View {
                         }
                         if !showAllApps, state.knownApps.count > visibleApps {
                             Button { showAllApps = true } label: {
-                                FilterChip(title: "Mais", active: false) {
+                                FilterChip(title: String(localized: "More"), active: false) {
                                     Image(systemName: "chevron.down.circle").font(.system(size: 11))
                                 }
                             }
@@ -56,7 +56,7 @@ struct FilterPopover: View {
                 }
 
                 if !pinboards.isEmpty {
-                    section("Quadro") {
+                    section("Pinboard") {
                         ForEach(pinboards) { pinboard in
                             chip(pinboard.name, token: "quadro:" + quoted(pinboard.name)) {
                                 Circle().fill(Color(hex: pinboard.colorHex)).frame(width: 10, height: 10)
@@ -65,7 +65,7 @@ struct FilterPopover: View {
                     }
                 }
 
-                section("Data") {
+                section("Date") {
                     ForEach(dates, id: \.token) { date in
                         chip(date.title, token: date.token) {
                             Image(systemName: "calendar").font(.system(size: 11))
@@ -85,7 +85,7 @@ struct FilterPopover: View {
         .shadow(color: .black.opacity(0.45), radius: 18, y: 6)
     }
 
-    private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+    private func section<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
                 .font(.system(size: 11, weight: .semibold))

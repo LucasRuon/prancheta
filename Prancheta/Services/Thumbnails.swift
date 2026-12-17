@@ -68,7 +68,7 @@ enum Thumbnails {
     static func temporaryFile(for item: ClipItem) -> URL? {
         guard let data = item.imageData else { return nil }
         let folder = FileManager.default.temporaryDirectory.appending(path: "Prancheta", directoryHint: .isDirectory)
-        let url = folder.appending(path: "Imagem \(item.uuid.uuidString.prefix(8)).png")
+        let url = folder.appending(path: String(localized: "Image \(String(item.uuid.uuidString.prefix(8)))") + ".png")
         if !FileManager.default.fileExists(atPath: url.path) {
             try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             guard (try? data.write(to: url)) != nil else { return nil }

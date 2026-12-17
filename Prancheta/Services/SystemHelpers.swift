@@ -15,7 +15,7 @@ enum LoginItem {
                 try SMAppService.mainApp.unregister()
             }
         } catch {
-            NSLog("Prancheta: não foi possível mudar o item de início: \(error)")
+            NSLog("Prancheta: could not change the login item: \(error)")
         }
         // Se o macOS pedir aprovação, abre o lugar certo nos Ajustes.
         if SMAppService.mainApp.status == .requiresApproval {

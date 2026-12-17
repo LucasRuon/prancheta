@@ -466,7 +466,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         state.selectionAnchor = next
         items.forEach(context.delete)
         save()
-        showToast("\(items.count) itens excluídos")
+        showToast(String(localized: "\(items.count) items deleted"))
     }
 
     func markFavorite(_ items: [ClipItem]) {
@@ -475,7 +475,7 @@ final class PanelController: NSObject, NSWindowDelegate {
             item.expiresAt = nil
         }
         save()
-        showToast("\(items.count) itens nos Favoritos")
+        showToast(String(localized: "\(items.count) items in Favorites"))
     }
 
     func pin(_ items: [ClipItem], to pinboard: Pinboard) {
@@ -484,7 +484,7 @@ final class PanelController: NSObject, NSWindowDelegate {
             item.expiresAt = nil
         }
         save()
-        showToast("\(items.count) itens fixados em “\(pinboard.name)”")
+        showToast(String(localized: "\(items.count) items pinned to “\(pinboard.name)”"))
     }
 
     func addToStack(_ items: [ClipItem]) {
@@ -617,12 +617,12 @@ final class PanelController: NSObject, NSWindowDelegate {
             item.expiresAt = nil
             save()
         }
-        showToast("Fixado em “\(pinboard.name)”")
+        showToast(String(localized: "Pinned to “\(pinboard.name)”"))
     }
 
     func markFavorite(_ item: ClipItem) {
         if !item.isFavorite { toggleFavorite(item) }
-        showToast("Adicionado aos Favoritos")
+        showToast(String(localized: "Added to Favorites"))
     }
 
     func showToast(_ message: String) {
@@ -643,7 +643,7 @@ final class PanelController: NSObject, NSWindowDelegate {
     /// Cria o pinboard já em edição na barra de abas ("Sem Título"), como no Paste.
     func beginNewPinboard(adding item: ClipItem? = nil) {
         let count = (try? context.fetchCount(FetchDescriptor<Pinboard>())) ?? 0
-        let pinboard = createPinboard(name: "Sem Título",
+        let pinboard = createPinboard(name: String(localized: "Untitled"),
                                       colorHex: PinboardPalette.colors[count % PinboardPalette.colors.count])
         if let item { toggle(item, in: pinboard) }
         state.board = .pinboard(pinboard.persistentModelID)

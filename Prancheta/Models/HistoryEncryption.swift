@@ -24,7 +24,7 @@ enum HistoryKey {
     /// novo); isso acontece na abertura, em `AppDelegate`, na thread principal.
     nonisolated static var current: SymmetricKey {
         if let cached { return cached }
-        guard Thread.isMainThread else { preconditionFailure("Chave do histórico lida fora da thread principal antes de carregar") }
+        guard Thread.isMainThread else { preconditionFailure("History key read off the main thread before it was loaded") }
         return MainActor.assumeIsolated {
             let key = loadOrCreate()
             cached = key
@@ -70,7 +70,7 @@ enum HistoryKey {
             case .found(let key):
                 if let saved = savedID, saved != Sealer.keyID(key) {
                     // A chave das Chaves não é a que cifrou este histórico.
-                    askToStartOver(message: "A chave da Prancheta nas Chaves não é a que protegeu este histórico.")
+                    askToStartOver(message: String(localized: "The Prancheta key in Keychain is not the one that protected this history."))
                     saveID(of: key)
                     return key
                 }
@@ -81,7 +81,7 @@ enum HistoryKey {
                 // O .chave-id pode ter sumido (cópia sem arquivos ocultos); o
                 // banco também diz se já tem conteúdo cifrado.
                 if savedID != nil || storeHasSealedContent() {
-                    askToStartOver(message: "A chave que protege o histórico não foi encontrada nas Chaves.")
+                    askToStartOver(message: String(localized: "The key that protects the history was not found in Keychain."))
                 }
                 let key = SymmetricKey(size: .bits256)
                 let status = store(key)
@@ -144,7 +144,7 @@ enum HistoryKey {
             kSecAttrService as String: service,
             kSecAttrAccount as String: account,
             kSecAttrLabel as String: "Prancheta: chave do histórico",
-            kSecAttrDescription as String: "Cifra o histórico da Prancheta. Apagar esta chave torna o histórico ilegível.",
+            kSecAttrDescription as String: String(localized: "Encrypts the Prancheta history. Deleting this key makes the history unreadable."),
             kSecValueData as String: data,
         ]
         return SecItemAdd(attributes as CFDictionary, nil)
@@ -156,14 +156,14 @@ enum HistoryKey {
         let alert = NSAlert()
         alert.alertStyle = .warning
         alert.messageText = creating
-            ? "Não foi possível guardar a chave do histórico nas Chaves"
-            : "A Prancheta precisa acessar a chave do histórico"
-        let detail = SecCopyErrorMessageString(status, nil) as String? ?? "erro \(status)"
+            ? String(localized: "Couldn't save the history key in Keychain")
+            : String(localized: "Prancheta needs to access the history key")
+        let detail = SecCopyErrorMessageString(status, nil) as String? ?? String(localized: "error \(status)")
         alert.informativeText = creating
-            ? "Sem a chave, o histórico não pode ser protegido. (\(detail))"
-            : "O histórico é cifrado com uma chave guardada nas Chaves do macOS. Quando o macOS perguntar, digite a senha do Mac e escolha “Permitir Sempre”. (\(detail))"
-        alert.addButton(withTitle: "Tentar de Novo")
-        alert.addButton(withTitle: "Sair")
+            ? String(localized: "Without the key, the history can't be protected. (\(detail))")
+            : String(localized: "The history is encrypted with a key kept in the macOS Keychain. When macOS asks, type your Mac password and choose “Always Allow”. (\(detail))")
+        alert.addButton(withTitle: String(localized: "Try Again"))
+        alert.addButton(withTitle: String(localized: "Quit"))
         NSApp.activate()
         if alert.runModal() != .alertFirstButtonReturn { exit(0) }
     }
@@ -174,9 +174,9 @@ enum HistoryKey {
         let alert = NSAlert()
         alert.alertStyle = .critical
         alert.messageText = message
-        alert.informativeText = "Sem ela, o histórico atual não pode ser lido. Você pode sair e restaurar a chave (por exemplo, de um backup das Chaves) ou começar um histórico novo; o atual vai para o Lixo."
-        alert.addButton(withTitle: "Sair")
-        alert.addButton(withTitle: "Começar Histórico Novo")
+        alert.informativeText = String(localized: "Without it, the current history can't be read. You can quit and restore the key (for example, from a Keychain backup) or start a new history; the current one goes to the Trash.")
+        alert.addButton(withTitle: String(localized: "Quit"))
+        alert.addButton(withTitle: String(localized: "Start New History"))
         NSApp.activate()
         guard alert.runModal() == .alertSecondButtonReturn else { exit(0) }
         let manager = FileManager.default
@@ -192,9 +192,9 @@ enum HistoryKey {
                 // se fosse a dele, e os itens antigos ficariam vazios sem aviso.
                 let failure = NSAlert()
                 failure.alertStyle = .critical
-                failure.messageText = "Não foi possível mover o histórico antigo para o Lixo"
-                failure.informativeText = "Mova a pasta \(Persistence.folder.path) para outro lugar e abra a Prancheta de novo. (\(error.localizedDescription))"
-                failure.addButton(withTitle: "Sair")
+                failure.messageText = String(localized: "Couldn't move the old history to the Trash")
+                failure.informativeText = String(localized: "Move the folder \(Persistence.folder.path) somewhere else and open Prancheta again. (\(error.localizedDescription))")
+                failure.addButton(withTitle: String(localized: "Quit"))
                 failure.runModal()
                 exit(1)
             }
@@ -246,7 +246,7 @@ enum HistoryEncryption {
             guard let batch = try? context.fetch(descriptor), !batch.isEmpty else { break }
             for item in batch { item.sealLegacyContent() }
             do { try context.save() } catch {
-                NSLog("Prancheta: falha ao cifrar um lote do histórico: \(error)")
+                NSLog("Prancheta: failed to encrypt a batch of the history: \(error)")
                 return // o que faltou fica para a próxima abertura
             }
             done += batch.count
@@ -280,7 +280,7 @@ enum HistoryEncryption {
 private final class MigrationProgressWindow {
     private let panel: NSPanel
     private let bar = NSProgressIndicator()
-    private let label = NSTextField(labelWithString: "Protegendo o histórico com criptografia…")
+    private let label = NSTextField(labelWithString: String(localized: "Protecting the history with encryption…"))
     private let total: Int
 
     init(total: Int) {
@@ -309,7 +309,7 @@ private final class MigrationProgressWindow {
     }
 
     func showCompacting() {
-        label.stringValue = "Compactando o banco…"
+        label.stringValue = String(localized: "Compacting the database…")
         bar.isIndeterminate = true
         bar.startAnimation(nil)
         panel.displayIfNeeded()
