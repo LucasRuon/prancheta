@@ -1,6 +1,7 @@
 #!/bin/bash
 # Build a Release DMG, preserving a stable signing identity when available.
-# Usage: scripts/build-dmg.sh; PRANCHETA_PLAIN_DMG=1 bypasses Finder styling.
+# Usage: scripts/build-dmg.sh; PRANCHETA_PLAIN_DMG=1 bypasses Finder styling,
+# PRANCHETA_REQUIRE_STYLED_DMG=1 fails instead of falling back to a plain DMG.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -101,6 +102,10 @@ APPLESCRIPT
 if [ "${PRANCHETA_PLAIN_DMG:-}" != 1 ] && pretty_dmg; then
     echo "  (window with background and instructions)"
 else
+    if [ "${PRANCHETA_REQUIRE_STYLED_DMG:-}" = 1 ]; then
+        echo "✘ The styled DMG window could not be built; refusing a plain DMG for release." >&2
+        exit 1
+    fi
     echo "  (background window unavailable or bypassed; creating a plain DMG)"
     rm -rf "$STAGE/.background" "$DMG"
     hdiutil create -volname "Prancheta" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG" >/dev/null

@@ -3,6 +3,7 @@
 set -e
 cd "$(dirname "$0")/.."
 /bin/bash Tests/InstallerTests.sh
+/bin/bash Tests/ReleaseTests.sh
 OUT=$(mktemp -d)
 APP_FILES=(
   Prancheta/Services/SensitiveDetector.swift
