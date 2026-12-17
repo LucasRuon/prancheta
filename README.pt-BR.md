@@ -194,6 +194,8 @@ open Prancheta.xcodeproj        # e ⌘R no Xcode
 
 **Guarde uma cópia do certificado.** A chave privada do "Prancheta Code Signing" (criada por `scripts/create-certificate.sh`) existe só no chaveiro deste Mac, e é ela que faz cada versão nova ser reconhecida como o mesmo app. Para guardar: abra o **Acesso às Chaves**, vá em **Início de Sessão → Meus Certificados**, clique com o botão direito em **Prancheta Code Signing → Exportar…**, escolha o formato `.p12`, defina uma senha e guarde o arquivo fora do Mac (num gerenciador de senhas, por exemplo). Para assinar em outro Mac, abra o `.p12` lá e importe no chaveiro de início de sessão. Nunca coloque esse arquivo no repositório. Se a chave se perder, um certificado novo vira "outro app" para o macOS: quem atualizar refaz uma vez a permissão de Acessibilidade e o acesso às Chaves.
 
+**As releases saem no merge.** O `.github/workflows/release.yml` roda os testes e gera o `.dmg` em todo pull request, e falha quando o pull request muda o que vai no `.dmg` mantendo uma versão que já tem release (suba `MARKETING_VERSION` e `CURRENT_PROJECT_VERSION`, ou ponha o label `no-release` quando o conteúdo do `.dmg` não muda). Quando um merge na `main` traz uma versão sem release, o workflow gera o `.dmg` assinado com o "Prancheta Code Signing" e publica a release, com as notas tiradas da seção `## Release notes` de cada pull request mesclado (veja o [CONTRIBUTING.md](CONTRIBUTING.md#releases)). O certificado chega ao workflow pelos segredos do repositório `PRANCHETA_SIGNING_P12` (o `.p12` exportado, em base64) e `PRANCHETA_SIGNING_P12_PASSWORD`.
+
 O app também tem alguns modos de linha de comando, úteis para manutenção:
 
 ```bash

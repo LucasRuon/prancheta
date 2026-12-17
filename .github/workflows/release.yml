@@ -1,0 +1,157 @@
+name: Release
+
+# Pull requests: run the tests, build an unsigned DMG and fail when the DMG changes
+# without a new version. Pushes to main: when the version has no release yet, build
+# the DMG signed with "Prancheta Code Signing" and publish the release.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  SIGNING_IDENTITY: Prancheta Code Signing
+  # Root certificate in the designated requirement of every signed release. A different
+  # certificate would make macOS treat the update as another app (permissions, Keychain).
+  SIGNING_CERT_HASH: 935d05b9da29e1785bc74163d53764ff2433260c
+
+jobs:
+  build:
+    # Same Xcode as the maintainer's Mac: the macos-26 image (Swift 6.3) crashes on this project.
+    runs-on: xcode-27
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      tag: ${{ steps.plan.outputs.tag }}
+      publish: ${{ steps.plan.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Plan the release
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          RELEASE_PLAN_NO_RELEASE: ${{ contains(github.event.pull_request.labels.*.name, 'no-release') && '1' || '' }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            scripts/release-plan.sh HEAD "origin/$BASE_REF"
+          else
+            scripts/release-plan.sh HEAD
+          fi
+
+      - name: Select the newest Xcode
+        run: |
+          xcode=$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -n 1)
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
+
+      - name: Run the tests
+        run: zsh Tests/run.sh
+
+      - name: Import the signing certificate
+        if: steps.plan.outputs.publish == 'true'
+        env:
+          P12_BASE64: ${{ secrets.PRANCHETA_SIGNING_P12 }}
+          P12_PASSWORD: ${{ secrets.PRANCHETA_SIGNING_P12_PASSWORD }}
+        run: |
+          if [ -z "$P12_BASE64" ] || [ -z "$P12_PASSWORD" ]; then
+            echo "::error::Secrets PRANCHETA_SIGNING_P12 and PRANCHETA_SIGNING_P12_PASSWORD are required to publish."
+            exit 1
+          fi
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          password=$(openssl rand -hex 16)
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 3600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          printf '%s' "$P12_BASE64" | base64 --decode > "$RUNNER_TEMP/signing.p12"
+          security import "$RUNNER_TEMP/signing.p12" -k "$keychain" -P "$P12_PASSWORD" -T /usr/bin/codesign
+          rm -f "$RUNNER_TEMP/signing.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" >/dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          security find-identity -p codesigning "$keychain" | grep -F "\"$SIGNING_IDENTITY\""
+
+      - name: Build the DMG
+        env:
+          PRANCHETA_REQUIRE_STYLED_DMG: ${{ steps.plan.outputs.publish == 'true' && '1' || '' }}
+        run: scripts/build-dmg.sh
+
+      - name: Check the release build
+        if: steps.plan.outputs.publish == 'true'
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          app=build.noindex/release/Build/Products/Release/Prancheta.app
+          built=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$app/Contents/Info.plist")
+          [ "$built" = "$VERSION" ] || { echo "::error::Built version $built differs from $VERSION."; exit 1; }
+          codesign -d -r- "$app" 2>&1 | grep -F "certificate root = H\"$SIGNING_CERT_HASH\"" \
+            || { echo "::error::The app is not signed with the release certificate."; exit 1; }
+          test -s "dist/Prancheta-$VERSION.dmg" && test -s "dist/Prancheta-$VERSION.dmg.sha256"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dmg
+          path: |
+            dist/Prancheta-${{ steps.plan.outputs.version }}.dmg
+            dist/Prancheta-${{ steps.plan.outputs.version }}.dmg.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Remove the signing keychain
+        if: always()
+        run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2>/dev/null || true
+
+  publish:
+    needs: build
+    if: needs.build.outputs.publish == 'true' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.build.outputs.version }}
+      TAG: ${{ needs.build.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: dmg
+          path: dist
+
+      - name: Publish the release
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::Release $TAG already exists; not touching it."
+            exit 1
+          fi
+          dmg="dist/Prancheta-$VERSION.dmg"
+          sha=$(awk '{print $1; exit}' "$dmg.sha256")
+          [ "$sha" = "$(sha256sum "$dmg" | awk '{print $1}')" ] || { echo "::error::DMG hash mismatch."; exit 1; }
+          python3 scripts/release-notes.py --repo "$GITHUB_REPOSITORY" --tag "$TAG" --sha256 "$sha" > notes.md
+          cat notes.md
+          gh release create "$TAG" "$dmg" "$dmg.sha256" --target "$GITHUB_SHA" \
+            --title "Prancheta $VERSION" --notes-file notes.md --latest
+
+      - name: Check the published release
+        run: |
+          [ "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" = "$TAG" ]
+          mkdir check
+          gh release download "$TAG" --dir check
+          (cd check && sha256sum -c <(awk -v f="Prancheta-$VERSION.dmg" '{print $1 "  " f}' "Prancheta-$VERSION.dmg.sha256"))

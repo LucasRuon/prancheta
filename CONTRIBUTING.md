@@ -56,6 +56,29 @@ including the bilingual Read Me and release filename. The release builder is
 `scripts/build-dmg.sh`; it removes the previous Release app before building and
 rejects unexpected localization folders.
 
+## Releases
+
+`.github/workflows/release.yml` publishes a release when a merge into `main` brings a
+version that has no `v<version>` tag yet. On pull requests it runs `Tests/run.sh`, builds
+an unsigned `.dmg` and runs `scripts/release-plan.sh`, which fails when the change touches
+what ships in the `.dmg` (`Prancheta/`, the Xcode project, `scripts/build-dmg.sh`,
+`scripts/dmg/`, `Tools/make-dmg-background.swift`) while the version already has a release.
+Raise `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in that pull request, or add the
+`no-release` label when the `.dmg` content does not change.
+
+Describe user-facing changes in a `## Release notes` section of the pull request:
+English bullets, then an optional `### Portuguese` subsection with the same bullets.
+`scripts/release-notes.py` joins these sections from every pull request merged since the
+last tag; pull requests without the section stay out of the notes.
+
+```markdown
+## Release notes
+- The shelf slides in and out every time.
+
+### Portuguese
+- A prateleira desliza ao abrir e fechar, sempre.
+```
+
 ## Pull requests
 
 Keep each pull request focused on one change. Describe the problem, resulting
