@@ -173,7 +173,7 @@ struct ShelfView: View {
         }
 
         // Busca com filtros: app:, tipo:, data: e palavras ou "frases".
-        let query = SearchQuery.parse(state.search)
+        let query = SearchQuery.parse(state.search, language: .current)
         guard !query.isEmpty else { return base }
         return base.filter { query.matches($0) }
     }
@@ -309,7 +309,7 @@ struct ShelfView: View {
 
     /// Botão que abre o popover de filtros.
     private var filterButton: some View {
-        let active = !SearchQuery.parse(state.search).filters.isEmpty
+        let active = !SearchQuery.parse(state.search, language: .current).filters.isEmpty
         return Button { state.isFilterOpen.toggle() } label: {
             Image(systemName: active ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
                 .font(.system(size: 15))
@@ -347,7 +347,7 @@ struct ShelfView: View {
     /// Etiquetas dos filtros reconhecidos; clicar tira o filtro.
     @ViewBuilder
     private var filterChips: some View {
-        let filters = SearchQuery.parse(state.search).filters
+        let filters = SearchQuery.parse(state.search, language: .current).filters
         ForEach(Array(filters.enumerated()), id: \.offset) { _, filter in
             Button { state.remove(filter: filter) } label: {
                 HStack(spacing: 4) {
@@ -376,7 +376,7 @@ struct ShelfView: View {
                             Text(option.trimmingCharacters(in: .whitespaces))
                             Spacer()
                             if isHighlighted {
-                                Text(verbatim: "↩").font(.system(size: 10)).foregroundStyle(.tertiary)
+                                Text(verbatim: suggestions.completesKey ? "⇥" : "↩").font(.system(size: 10)).foregroundStyle(.tertiary)
                             }
                         }
                         .font(.system(size: 12))

@@ -260,7 +260,11 @@ final class PanelController: NSObject, NSWindowDelegate {
             switch event.keyCode {
             case 125: state.moveSuggestion(by: 1); return true   // ↓
             case 126: state.moveSuggestion(by: -1); return true  // ↑
-            case 36, 76, 48: state.acceptSuggestion(); return true
+            case 48: state.acceptSuggestion(); return true // Tab
+            // ↩ takes a value suggestion; a key suggestion ("type:") leaves ↩ to paste.
+            case 36 where state.suggestions?.completesKey == false,
+                 76 where state.suggestions?.completesKey == false:
+                state.acceptSuggestion(); return true
             case 53: state.dismissSuggestions(); return true
             default: break
             }

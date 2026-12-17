@@ -24,10 +24,9 @@ nonisolated enum AppLanguage: String, CaseIterable, Sendable {
         return .en
     }
 
-    /// The language macOS picked for this launch from the app's localizations.
-    static var current: AppLanguage {
-        resolve(Bundle.main.preferredLocalizations)
-    }
+    /// The language macOS picked for this launch from the app's localizations
+    /// (it only changes on the next launch).
+    static let current = resolve(Bundle.main.preferredLocalizations)
 
     /// The locale used to format dates in this language.
     var locale: Locale {
