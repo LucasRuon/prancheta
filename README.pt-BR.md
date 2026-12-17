@@ -122,6 +122,8 @@ Para atualizar, repita o mesmo comando. Se a versão em **Aplicativos** for igua
 
 > Prefere o Terminal? `xattr -dr com.apple.quarantine /Applications/Prancheta.app` faz o mesmo.
 
+Os mesmos passos estão no site: <https://lucasruon.github.io/prancheta/>.
+
 **Permissão de Acessibilidade.** Para colar direto no app em que você está, a Prancheta simula o <kbd>⌘</kbd><kbd>V</kbd>, e o macOS pede permissão para isso. Sem ela, o app funciona normalmente, mas só copia o item (você cola com <kbd>⌘</kbd><kbd>V</kbd>).
 
 > **A permissão já está ligada e o app pede de novo?** O macOS amarra a permissão ao arquivo do app. Em versões assinadas sem certificado (ad-hoc), cada versão nova é "outro app": a chave em Ajustes continua ligada, mas vale para a versão antiga. A Prancheta reconhece isso, explica e, em **Corrigir e Permitir**, apaga a entrada antiga e pede a permissão de novo. As próximas releases são assinadas sempre com o mesmo certificado, e a permissão passa a se manter entre versões (a primeira atualização para essa assinatura ainda pede uma vez).

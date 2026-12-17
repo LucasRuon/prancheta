@@ -122,6 +122,8 @@ To update, run the same command again. If the version in **Applications** is the
 
 > Prefer the Terminal? `xattr -dr com.apple.quarantine /Applications/Prancheta.app` does the same.
 
+The same steps are on the site: <https://lucasruon.github.io/prancheta/>.
+
 **Accessibility permission.** To paste directly into the app you are in, Prancheta simulates <kbd>⌘</kbd><kbd>V</kbd>, and macOS asks for permission to do that. Without it, the app works normally but only copies the item (you paste with <kbd>⌘</kbd><kbd>V</kbd>).
 
 > **The permission is already on and the app asks again?** macOS ties the permission to the app file. In builds signed without a certificate (ad-hoc), every new version is "another app": the switch in System Settings stays on, but it applies to the old version. Prancheta recognizes this, explains it and, under **Fix and Allow**, deletes the old entry and asks for the permission again. Future releases are always signed with the same certificate, so the permission is kept across versions (the first update to that signature still asks once).
