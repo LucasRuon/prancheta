@@ -10,3 +10,4 @@ dist/
 .specs/
 .tasks/
 .design/
+__pycache__/
