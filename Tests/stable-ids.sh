@@ -39,6 +39,48 @@ done
 same "OCR languages pt-BR and en-US" Prancheta/Services/OCRService.swift \
     'request.recognitionLanguages = ["pt-BR", "en-US"]'
 
+# only <label> <path> <extended regex> <exact line…>: in the path (a file, or a
+# folder of Swift code), the lines matching the regex are exactly the given lines
+# (trimmed), so a second definition or a later override fails even when the
+# original line is still there.
+only() {
+    local label=$1 path=$2 pattern=$3
+    shift 3
+    local found expected
+    found=$(grep -rhE --include='*.swift' -- "$pattern" "$path" | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')
+    expected=$(printf '%s\n' "$@")
+    if [ "$found" == "$expected" ]; then
+        echo "✅ $label"
+    else
+        echo "❌ $label"; echo "   expected: $expected"; echo "   found: ${found:-nothing}"
+        failures=$((failures + 1))
+    fi
+}
+
+only "Keychain service defined once" $KEY '\b(var|let)[[:space:]]+service\b|kSecAttrService' \
+    'private static let service = "com.lucasruon.Prancheta.historico"' \
+    'kSecAttrService as String: service,' \
+    'kSecAttrService as String: service,'
+only "Keychain account defined once" $KEY '\b(var|let)[[:space:]]+account\b|kSecAttrAccount|"chave(-teste-)?"' \
+    'private static var account: String {' \
+    'return "chave"' \
+    'return "chave-teste-" + digest.prefix(8).map { String(format: "%02x", $0) }.joined()' \
+    'kSecAttrAccount as String: account,' \
+    'kSecAttrAccount as String: account,'
+only "Keychain queries use service, account" Prancheta 'kSecAttr(Service|Account)' \
+    'kSecAttrService as String: service,' \
+    'kSecAttrAccount as String: account,' \
+    'kSecAttrService as String: service,' \
+    'kSecAttrAccount as String: account,'
+only "Keychain label defined once" Prancheta 'kSecAttrLabel' \
+    'kSecAttrLabel as String: "Prancheta: chave do histórico",'
+only "OCR languages set once" Prancheta 'recognitionLanguages' \
+    'request.recognitionLanguages = ["pt-BR", "en-US"]'
+for intent in RecentClipsIntent SearchClipsIntent CopyClipIntent SaveTextIntent OpenShelfIntent; do
+    only "intent type $intent is unique" Prancheta "\\b(struct|class|enum|actor|typealias)[[:space:]]+$intent\\b" \
+        "struct $intent: AppIntent {"
+done
+
 echo
 if [ "$failures" -eq 0 ]; then echo "Stable identifiers unchanged"; else echo "$failures stable identifier(s) changed"; fi
 exit $(( failures > 0 ))
