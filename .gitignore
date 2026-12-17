@@ -5,3 +5,8 @@ DerivedData/
 xcuserdata/
 *.xcuserstate
 dist/
+
+# Planejamento local (specs, tarefas e design)
+.specs/
+.tasks/
+.design/
