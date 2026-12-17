@@ -1,0 +1,23 @@
+{\rtf1\ansi\ansicpg1252\uc1\deff0{\fonttbl{\f0 Helvetica;}}\f0\fs24
+English \u8212? First opening\par
+Prancheta is not notarized by Apple, which requires the paid Apple Developer Program. macOS may warn that it cannot verify the app on first opening.\par
+1. Open Prancheta once and close the warning.\par
+2. Go to System Settings \u8594? Privacy & Security.\par
+3. Scroll to the Prancheta warning and click Open Anyway.\par
+Alternatively, run in Terminal:\par
+xattr -dr com.apple.quarantine /Applications/Prancheta.app\par
+The Terminal installer does not hit this warning:\par
+curl -fsSL https://raw.githubusercontent.com/LucasRuon/prancheta/main/install.sh | bash\par
+Website: https://lucasruon.github.io/prancheta/\par
+\par
+Portugu\u234?s \u8212? Na primeira abertura\par
+A Prancheta ainda n\u227?o passa pela notariza\u231?\u227?o da Apple (que exige a conta paga de desenvolvedor), ent\u227?o na primeira vez o macOS avisa que n\u227?o pode verificar o app. Quem instala pelo Terminal n\u227?o v\u234? esse aviso. Para liberar:\par
+1. Tente abrir a Prancheta uma vez e feche o aviso.\par
+2. V\u225? em Ajustes do Sistema \u8594? Privacidade e Seguran\u231?a.\par
+3. Role at\u233? o aviso sobre a Prancheta e clique em Abrir Mesmo Assim.\par
+Prefere o Terminal? O comando faz o mesmo:\par
+xattr -dr com.apple.quarantine /Applications/Prancheta.app\par
+O instalador pelo Terminal n\u227?o passa por esse aviso:\par
+curl -fsSL https://raw.githubusercontent.com/LucasRuon/prancheta/main/install.sh | bash\par
+Site: https://lucasruon.github.io/prancheta/\par
+}

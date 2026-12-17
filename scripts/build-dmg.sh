@@ -1,13 +1,13 @@
 #!/bin/bash
-# Compila a Prancheta em modo Release e empacota num .dmg com atalho para Aplicativos.
-# Uso: scripts/gerar-dmg.sh   →   dist/Prancheta-<versão>.dmg
+# Build a Release DMG, preserving a stable signing identity when available.
+# Usage: scripts/build-dmg.sh; PRANCHETA_PLAIN_DMG=1 bypasses Finder styling.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 DERIVED=build.noindex/release
 APP="$DERIVED/Build/Products/Release/Prancheta.app"
 
-echo "▶ Compilando (Release)…"
+echo "▶ Building (Release)…"
 xcodebuild -project Prancheta.xcodeproj -scheme Prancheta -configuration Release \
     -derivedDataPath "$DERIVED" -destination 'generic/platform=macOS' \
     CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO build -quiet
@@ -17,52 +17,41 @@ DMG="dist/Prancheta-$VERSION.dmg"
 STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
 
-# Assinatura estável: com um certificado fixo, o macOS reconhece a Prancheta como o
-# mesmo app em toda versão e mantém a permissão de Acessibilidade depois de
-# atualizar. Sem ele, a assinatura é ad-hoc (identifica o app pelo hash do binário,
-# que muda a cada build, e a permissão precisa ser refeita a cada versão).
-# Crie o certificado uma vez com scripts/criar-certificado.sh.
 IDENTITY="Prancheta Code Signing"
 if security find-identity -p codesigning | grep -q "\"$IDENTITY\""; then
-    echo "▶ Assinando com \"$IDENTITY\"…"
+    echo "▶ Signing with \"$IDENTITY\"…"
     codesign --force --deep --options runtime -s "$IDENTITY" "$APP"
 else
-    echo "⚠ Certificado \"$IDENTITY\" não encontrado: assinatura ad-hoc (quem atualizar" >&2
-    echo "  terá de refazer a permissão de Acessibilidade). Veja scripts/criar-certificado.sh." >&2
+    echo "⚠ Certificate \"$IDENTITY\" not found: ad-hoc signing (updating users" >&2
+    echo "  must grant Accessibility permission again). See scripts/create-certificate.sh." >&2
 fi
 
-echo "▶ Conferindo assinatura…"
+echo "▶ Verifying signature…"
 codesign --verify --deep --strict "$APP"
-codesign -d -r- "$APP" 2>&1 | sed -n 's/^designated => /  requisito: /p'
-# get-task-allow é só para depurar: com ela, outro processo pode se anexar ao
-# app e usar a permissão de Acessibilidade dele.
+codesign -d -r- "$APP" 2>&1 | sed -n 's/^designated => /  requirement: /p'
 if codesign -d --entitlements - --xml "$APP" 2>/dev/null | grep -q "get-task-allow"; then
-    echo "✘ O app saiu com a permissão get-task-allow; não publique este build." >&2
+    echo "✘ The app has get-task-allow enabled; do not publish this build." >&2
     exit 1
 fi
 
-echo "▶ Montando o .dmg…"
+echo "▶ Building the .dmg…"
 mkdir -p dist
 cp -R "$APP" "$STAGE/"
+cp "scripts/dmg/Read Me – Leia-me.rtf" "$STAGE/"
 ln -s /Applications "$STAGE/Applications"
 rm -f "$DMG"
 
-# Janela com fundo (seta + "escolha Substituir") e ícones no lugar. Usa o Finder
-# para gravar a aparência; se não der (sem sessão gráfica, sem permissão de
-# automação), cai no .dmg simples, que funciona igual.
 pretty_dmg() {
     local work rw device
     work=$(mktemp -d); rw="$work/Prancheta.rw.dmg"
     swift Tools/make-dmg-background.swift "$work" >/dev/null 2>&1 || return 1
     tiffutil -cathidpicheck "$work/bg.png" "$work/bg@2x.png" -out "$work/bg.tiff" >/dev/null 2>&1 || return 1
     mkdir "$STAGE/.background" && cp "$work/bg.tiff" "$STAGE/.background/bg.tiff"
-    [ -e /Volumes/Prancheta ] && { echo "  (já existe um volume 'Prancheta' montado; ejete e rode de novo para o .dmg com fundo)"; return 1; }
+    [ -e /Volumes/Prancheta ] && { echo "  (a 'Prancheta' volume is already mounted; eject it and retry for the styled DMG)"; return 1; }
     hdiutil create -volname Prancheta -srcfolder "$STAGE" -fs HFS+ -format UDRW -ov "$rw" >/dev/null 2>&1 || return 1
     device=$(hdiutil attach -readwrite -noverify -noautoopen "$rw" 2>/dev/null | awk '/^\/dev\//{d=$1} END{print d}')
     [ -n "$device" ] || return 1
     local ok=0 pass
-    # Duas passadas: na primeira, o Finder cria a janela e sobrescreve o tamanho;
-    # na segunda, o tamanho e a aparência ficam gravados.
     for pass in 1 2; do
     if osascript >/dev/null 2>&1 <<'APPLESCRIPT'
 tell application "Finder"
@@ -71,13 +60,14 @@ tell application "Finder"
         set current view of container window to icon view
         set toolbar visible of container window to false
         set statusbar visible of container window to false
-        set the bounds of container window to {200, 120, 860, 592}
+        set the bounds of container window to {200, 100, 1040, 732}
         set viewOptions to the icon view options of container window
         set arrangement of viewOptions to not arranged
         set icon size of viewOptions to 112
         set background picture of viewOptions to file ".background:bg.tiff"
-        set position of item "Prancheta.app" of container window to {170, 190}
+        set position of item "Prancheta.app" of container window to {160, 190}
         set position of item "Applications" of container window to {490, 190}
+        set position of item "Read Me – Leia-me.rtf" of container window to {700, 190}
         update without registering applications
         delay 2
         close
@@ -97,14 +87,14 @@ APPLESCRIPT
     rm -rf "$work"
 }
 
-if pretty_dmg; then
-    echo "  (janela com fundo e instruções)"
+if [ "${PRANCHETA_PLAIN_DMG:-}" != 1 ] && pretty_dmg; then
+    echo "  (window with background and instructions)"
 else
-    echo "  (não deu para montar a janela com fundo; gerando o .dmg simples)"
+    echo "  (background window unavailable or bypassed; creating a plain DMG)"
     rm -rf "$STAGE/.background" "$DMG"
     hdiutil create -volname "Prancheta" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG" >/dev/null
 fi
 
 shasum -a 256 "$DMG" | awk '{print $1}' > "$DMG.sha256"
 echo "✔ $DMG ($(du -h "$DMG" | cut -f1))"
-echo "  SHA-256: $(cat "$DMG.sha256")  (publique junto com o .dmg na release)"
+echo "  SHA-256: $(cat "$DMG.sha256")  (publish alongside the .dmg in the release)"
