@@ -6,9 +6,9 @@ nonisolated enum SensitiveKind: String, CaseIterable, Sendable {
 
     var label: String {
         switch self {
-        case .password: "Senha"
-        case .apiKey: "Chave ou token"
-        case .card: "Cartão"
+        case .password: String(localized: "Password")
+        case .apiKey: String(localized: "Key or token")
+        case .card: String(localized: "Card")
         case .cpf: "CPF"
         case .cnpj: "CNPJ"
         }
@@ -57,7 +57,7 @@ nonisolated enum SensitiveDetector {
             return String(repeating: "•", count: min(max(trimmed.count, 8), 16))
         case .apiKey:
             if trimmed.count > 64 || trimmed.contains(where: \.isWhitespace) {
-                return "Texto com chave ou token"
+                return String(localized: "Text with a key or token")
             }
             return String(trimmed.prefix(4)) + String(repeating: "•", count: 12)
         case .card:

@@ -18,7 +18,7 @@ nonisolated enum Sealer {
     static func seal(_ text: String, key: SymmetricKey) -> String {
         guard !text.isEmpty else { return "" }
         guard let box = try? AES.GCM.seal(Data(text.utf8), using: key), let combined = box.combined else {
-            preconditionFailure("AES-GCM não conseguiu cifrar")
+            preconditionFailure("AES-GCM could not encrypt")
         }
         return textPrefix + combined.base64EncodedString()
     }
@@ -39,7 +39,7 @@ nonisolated enum Sealer {
 
     static func seal(_ data: Data, key: SymmetricKey) -> Data {
         guard let box = try? AES.GCM.seal(data, using: key), let combined = box.combined else {
-            preconditionFailure("AES-GCM não conseguiu cifrar")
+            preconditionFailure("AES-GCM could not encrypt")
         }
         return dataMagic + combined
     }

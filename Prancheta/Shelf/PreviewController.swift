@@ -288,7 +288,7 @@ extension PreviewView {
     /// Coluna com o texto lido na imagem, selecionável.
     func recognizedText(_ text: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label("Texto na imagem", systemImage: "text.viewfinder")
+            Label("Text in Image", systemImage: "text.viewfinder")
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(.secondary)
             ScrollView {

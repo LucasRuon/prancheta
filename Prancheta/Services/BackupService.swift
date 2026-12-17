@@ -63,8 +63,8 @@ enum BackupError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .zipFailed(let detail): "Não foi possível compactar ou descompactar o arquivo (\(detail))."
-        case .invalidFile: "Este arquivo não é um backup da Prancheta."
+        case .zipFailed(let detail): String(localized: "Couldn't compress or extract the file (\(detail)).")
+        case .invalidFile: String(localized: "This file is not a Prancheta backup.")
         }
     }
 }

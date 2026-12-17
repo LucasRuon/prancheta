@@ -21,8 +21,11 @@ nonisolated enum PinboardPalette {
         "#FF453A", "#FF9F0A", "#FFD60A", "#32D74B",
         "#64D2FF", "#0A84FF", "#BF5AF2", "#FF375F", "#8E8E93",
     ]
-    static let names = [
-        "Vermelho", "Laranja", "Amarelo", "Verde",
-        "Azul-claro", "Azul", "Roxo", "Rosa", "Cinza",
-    ]
+    static var names: [String] {
+        [
+            String(localized: "Red"), String(localized: "Orange"), String(localized: "Yellow"),
+            String(localized: "Green"), String(localized: "Light Blue"), String(localized: "Blue"),
+            String(localized: "Purple"), String(localized: "Pink"), String(localized: "Gray"),
+        ]
+    }
 }

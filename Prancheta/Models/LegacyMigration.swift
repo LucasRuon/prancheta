@@ -44,7 +44,7 @@ enum LegacyMigration {
                 try? manager.removeItem(at: oldFolder)
             }
         } catch {
-            NSLog("Prancheta: não foi possível migrar o histórico do MeuPaste: \(error)")
+            NSLog("Prancheta: could not migrate the MeuPaste history: \(error)")
         }
     }
 

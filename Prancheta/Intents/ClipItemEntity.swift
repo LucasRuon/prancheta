@@ -7,28 +7,28 @@ import UniformTypeIdentifiers
 /// Um item do histórico, como o app Atalhos enxerga: dá para escolher um item
 /// numa ação, usar o texto dele nas ações seguintes ou arrastar a imagem.
 struct ClipItemEntity: AppEntity, Transferable {
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Item da Prancheta"
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Prancheta Item"
     static let defaultQuery = ClipItemQuery()
 
     /// `ClipItem.uuid` em texto.
     let id: String
 
-    @Property(title: "Texto")
+    @Property(title: "Text")
     var text: String
 
-    @Property(title: "Tipo")
+    @Property(title: "Type")
     var kind: String
 
-    @Property(title: "Nome")
+    @Property(title: "Name")
     var title: String?
 
-    @Property(title: "App de Origem")
+    @Property(title: "Source App")
     var sourceApp: String?
 
-    @Property(title: "Copiado em")
+    @Property(title: "Copied On")
     var createdAt: Date
 
-    @Property(title: "Favorito")
+    @Property(title: "In Favorites")
     var isFavorite: Bool
 
     var displayRepresentation: DisplayRepresentation {
@@ -71,9 +71,9 @@ enum ClipIntentError: Error, CustomLocalizedStringResourceConvertible {
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
-        case .notAnImage: "Este item não é uma imagem."
-        case .notFound: "Esse item não está mais na Prancheta."
-        case .emptyText: "O texto está vazio."
+        case .notAnImage: "This item is not an image."
+        case .notFound: "That item is no longer in Prancheta."
+        case .emptyText: "The text is empty."
         }
     }
 }

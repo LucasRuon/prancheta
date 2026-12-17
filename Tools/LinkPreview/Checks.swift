@@ -155,7 +155,7 @@ func checkPrototype() async {
     print("OK: elegibilidade de links públicos")
     defaults.removeObject(forKey: SettingsKey.interactiveLinkPreview)
     let content = InteractiveLinkView(item: first, preview: lab)
-    precondition(InteractiveLinkView.Consent.allCases.map(\.rawValue) == ["Só título e imagem", "Ativar prévia interativa"])
+    precondition(InteractiveLinkView.Consent.allCases.map(\.rawValue) == ["local", "interactive"])
     lab.select(first, switching: false)
     try? await Task.sleep(for: .milliseconds(50))
     precondition(lab.phase == .consent)

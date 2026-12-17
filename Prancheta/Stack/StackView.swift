@@ -12,7 +12,7 @@ struct StackView: View {
             Divider()
 
             if items.isEmpty {
-                Text("Copie itens para empilhar.\nCada ⌘V cola o próximo.")
+                Text("Copy items to stack them.\nEach ⌘V pastes the next one.")
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -35,8 +35,8 @@ struct StackView: View {
             }
 
             Divider()
-            Text(AppSettings.shortcut(for: .stack).map { "⌘V cola o próximo · \($0.display) fecha a pilha" }
-                 ?? "⌘V cola o próximo")
+            Text(AppSettings.shortcut(for: .stack).map { String(localized: "⌘V pastes the next one · \($0.display) closes the stack") }
+                 ?? String(localized: "⌘V pastes the next one"))
                 .font(.system(size: 10))
                 .foregroundStyle(.tertiary)
                 .frame(height: 29)
@@ -53,10 +53,10 @@ struct StackView: View {
         HStack(spacing: 8) {
             Image(systemName: "square.stack.3d.up.fill")
                 .foregroundStyle(Color.accentColor)
-            Text("Pilha")
+            Text("Stack")
                 .font(.system(size: 13, weight: .semibold))
             if count > 0 {
-                Text("\(count)")
+                Text(verbatim: "\(count)")
                     .font(.system(size: 11, weight: .semibold))
                     .padding(.horizontal, 6)
                     .padding(.vertical, 1)
@@ -64,7 +64,7 @@ struct StackView: View {
             }
             Spacer()
             if count > 0 {
-                Button("Limpar") { controller.clear() }
+                Button("Clear") { controller.clear() }
                     .buttonStyle(.plain)
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
@@ -75,7 +75,7 @@ struct StackView: View {
             }
             .buttonStyle(.plain)
             .foregroundStyle(.secondary)
-            .help("Fechar a pilha")
+            .help("Close the stack")
         }
         .padding(.horizontal, 12)
         .frame(height: 43)
@@ -83,15 +83,15 @@ struct StackView: View {
 
     private var permissionWarning: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Label("Sem permissão de Acessibilidade", systemImage: "exclamationmark.triangle.fill")
+            Label("No Accessibility Permission", systemImage: "exclamationmark.triangle.fill")
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(.orange)
             HStack {
-                Text("A pilha não percebe o ⌘V para avançar.")
+                Text("The stack can't see ⌘V to move on.")
                     .font(.system(size: 10))
                     .foregroundStyle(.secondary)
                 Spacer()
-                Button("Verificar") { controller.recheckPermission() }
+                Button("Check") { controller.recheckPermission() }
                     .font(.system(size: 10))
             }
         }
@@ -111,7 +111,7 @@ struct StackRow: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Text("\(position)")
+            Text(verbatim: "\(position)")
                 .font(.system(size: 11, weight: .bold, design: .rounded))
                 .frame(width: 20, height: 20)
                 .background(isNext ? Color.accentColor : Color.white.opacity(0.1), in: Circle())
@@ -134,9 +134,9 @@ struct StackRow: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.secondary)
-                .help("Tirar da pilha")
+                .help("Remove from the stack")
             } else if isNext {
-                Text("próximo")
+                Text("next")
                     .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(Color.accentColor)
             }
@@ -159,7 +159,7 @@ struct StackRow: View {
         case .link:
             return item.title ?? item.linkTitle ?? item.text
         case .image:
-            return item.title ?? "Imagem " + (Thumbnails.pixelSize(for: item) ?? "")
+            return item.title ?? String(localized: "Image \(Thumbnails.pixelSize(for: item) ?? "")")
         case .file:
             return item.title ?? item.fileURLs.map(\.lastPathComponent).joined(separator: ", ")
         }

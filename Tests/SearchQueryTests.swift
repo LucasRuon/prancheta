@@ -81,4 +81,78 @@ func runSearchQueryTests() {
     expect(SearchQuery.suggestions(for: "data:", apps: apps)?.options.count ?? 0, 4, "data: lista as 4 opções")
     expect(SearchQuery.suggestions(for: "app:slack ", apps: apps) == nil, true, "depois do espaço não sugere")
     expect(SearchQuery.suggestions(for: "erro", apps: apps) == nil, true, "palavra comum não sugere")
+
+    runBilingualSearchTests(now: now, calendar: calendar)
+}
+
+/// Filters in English and Portuguese whatever the interface language (AD-004).
+func runBilingualSearchTests(now: Date, calendar: Calendar) {
+    section("Search filters in English and Portuguese")
+    func parse(_ text: String, _ language: AppLanguage = .en) -> SearchQuery {
+        SearchQuery.parse(text, now: now, calendar: calendar, language: language)
+    }
+
+    // C20: every key becomes one filter of its own kind, with the interface in either language.
+    let today = calendar.startOfDay(for: now)
+    let startOfTomorrow = calendar.date(byAdding: .day, value: 1, to: today)!
+    let todayRange = SearchQuery.Filter.Kind.date(start: today, end: startOfTomorrow)
+    let keys: [(String, SearchQuery.Filter.Kind)] = [
+        ("app:Slack", .app("Slack")), ("type:image", .type("image")), ("tipo:imagem", .type("image")),
+        ("date:today", todayRange), ("data:hoje", todayRange), ("quando:hoje", todayRange),
+        ("board:Work", .board("Work")), ("quadro:Work", .board("Work")), ("pinboard:Work", .board("Work")),
+    ]
+    let wrongKinds = AppLanguage.allCases.flatMap { language in
+        keys.filter { text, kind in
+            let query = parse(text, language)
+            return query.filters.map(\.kind) != [kind] || !query.terms.isEmpty
+        }.map { "\($0.0) (\(language))" }
+    }
+    expect(wrongKinds, [], "search keys: 9 keys parse in en and pt-BR")
+
+    // C21: English date values give the same ranges as the Portuguese ones.
+    func range(_ text: String) -> [SearchQuery.DateRange] { parse(text).dateRanges }
+    expect(!range("date:today").isEmpty && range("date:today") == range("data:hoje"), true,
+           "date:today equals data:hoje")
+    expect(!range("date:yesterday").isEmpty && range("date:yesterday") == range("data:ontem"), true,
+           "date:yesterday equals data:ontem")
+    expect(!range("date:week").isEmpty && range("date:week") == range("data:semana"), true,
+           "date:week equals data:semana")
+    expect(!range("date:month").isEmpty && range("date:month") == range("data:mes")
+               && range("date:month") == range("data:mês"), true,
+           "date:month equals data:mes and data:mês")
+    expect(parse("type:image date:yesterday").filters.count, 2, "type:image date:yesterday gives 2 filters")
+    let tomorrow = parse("date:tomorrow")
+    expect(tomorrow.filters.isEmpty && tomorrow.terms == ["date:tomorrow"], true,
+           "date:tomorrow stays a search term")
+
+    // C22: suggestions follow the interface language.
+    func options(_ text: String, _ language: AppLanguage) -> [String] {
+        SearchQuery.suggestions(for: text, apps: [], language: language)?.options ?? []
+    }
+    expect(["ap", "ty", "da"].flatMap { options($0, .en) }, ["app:", "type:", "date:"],
+           "suggest en: keys app: type: date:")
+    expect(options("type:", .en), ["type:text ", "type:link ", "type:image ", "type:file ", "type:sensitive "],
+           "suggest en: 5 type values")
+    expect(options("date:", .en), ["date:today ", "date:yesterday ", "date:week ", "date:month "],
+           "suggest en: 4 date values")
+    expect(["ap", "ti", "da"].flatMap { options($0, .ptBR) }, ["app:", "tipo:", "data:"],
+           "suggest pt-BR: keys app: tipo: data:")
+    expect(options("tipo:", .ptBR), ["tipo:texto ", "tipo:link ", "tipo:imagem ", "tipo:arquivo ", "tipo:sensível "],
+           "suggest pt-BR: 5 type values")
+    expect(options("data:", .ptBR), ["data:hoje ", "data:ontem ", "data:semana ", "data:mês "],
+           "suggest pt-BR: 4 date values")
+    expect(SearchQuery.suggestions(for: "ty", apps: [], language: .en)?.completesKey, true,
+           "key suggestion is marked as a key")
+
+    // C23: a recognized filter's label follows the interface language.
+    expect(parse("tipo:imagem", .en).filters.map(\.label), ["Type: image"], "label en: tipo:imagem is Type: image")
+    expect(parse("type:image", .ptBR).filters.map(\.label), ["Tipo: imagem"], "label pt-BR: type:image is Tipo: imagem")
+    expect(parse("data:hoje quadro:Work", .en).filters.map(\.label), ["Date: today", "Pinboard: Work"],
+           "label en: data:hoje quadro:Work")
+
+    // Filter tokens written by the popover, and matching across languages.
+    expect(SearchQuery.token(.type, "image", language: .en), "type:image", "token en: type:image")
+    expect(SearchQuery.token(.date, "month", language: .ptBR), "data:mês", "token pt-BR: data:mês")
+    expect(SearchQuery.sameFilter("tipo:imagem", "type:image"), true, "tipo:imagem is the same as type:image")
+    expect(SearchQuery.sameFilter("data:hoje", "date:yesterday"), false, "data:hoje differs from date:yesterday")
 }

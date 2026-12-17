@@ -34,7 +34,7 @@ struct ClipCardView: View {
         }
         .overlay(alignment: .bottomTrailing) {
             if let selectionNumber {
-                Text("\(selectionNumber)")
+                Text(verbatim: "\(selectionNumber)")
                     .font(.system(size: 12, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
                     .frame(minWidth: 22, minHeight: 22)
@@ -114,7 +114,7 @@ struct ClipCardView: View {
                 .font(.system(size: 14, weight: .medium, design: .monospaced))
                 .foregroundStyle(.white.opacity(0.9))
                 .lineLimit(2)
-            Label("Passe o mouse para ver", systemImage: "eye")
+            Label("Hover to see", systemImage: "eye")
                 .font(.system(size: 11))
                 .foregroundStyle(.secondary)
         }
@@ -160,10 +160,10 @@ struct ClipCardView: View {
                         let trackers = LinkCleaner.trackerCount(item.text)
                         if trackers > 0 {
                             Spacer(minLength: 2)
-                            Label("\(trackers)", systemImage: "eye.trianglebadge.exclamationmark")
+                            Label(String(trackers), systemImage: "eye.trianglebadge.exclamationmark")
                                 .font(.system(size: 10, weight: .medium))
                                 .foregroundStyle(.orange)
-                                .help(trackers == 1 ? "1 rastreador no link" : "\(trackers) rastreadores no link")
+                                .help(trackers == 1 ? String(localized: "1 tracker in the link") : String(localized: "\(trackers) trackers in the link"))
                         }
                     }
                 }
@@ -221,7 +221,7 @@ struct ClipCardView: View {
                 .multilineTextAlignment(.center)
                 .lineLimit(3)
             if missing {
-                Text("O arquivo não está mais disponível")
+                Text("The file is no longer available")
                     .font(.system(size: 10))
                     .foregroundStyle(.secondary)
             }
@@ -258,7 +258,7 @@ struct ClipCardView: View {
                     Image(systemName: "text.viewfinder")
                         .font(.system(size: 10))
                         .foregroundStyle(.tertiary)
-                        .help("Texto reconhecido: aparece na busca")
+                        .help("Recognized text: shows up in search")
                 }
                 Spacer()
                 if let shortcutLabel {
@@ -283,21 +283,22 @@ struct ClipCardView: View {
     /// "apaga em 4:32"
     static func countdown(until date: Date, now: Date) -> String {
         let seconds = max(Int(date.timeIntervalSince(now)), 0)
-        return "apaga em \(seconds / 60):" + String(format: "%02d", seconds % 60)
+        let time = "\(seconds / 60):" + String(format: "%02d", seconds % 60)
+        return String(localized: "erases in \(time)")
     }
 
     private var footerText: String {
         switch item.kind {
         case .text:
             let count = item.text.count
-            return count == 1 ? "1 caractere" : "\(count.formatted()) caracteres"
+            return count == 1 ? String(localized: "1 character") : String(localized: "\(count.formatted()) characters")
         case .link:
-            return item.sourceAppName ?? "Link"
+            return item.sourceAppName ?? String(localized: "Link")
         case .image:
-            return Thumbnails.pixelSize(for: item) ?? "Imagem"
+            return Thumbnails.pixelSize(for: item) ?? String(localized: "Image")
         case .file:
             let urls = item.fileURLs
-            return urls.count == 1 ? urls[0].lastPathComponent : "\(urls.count) arquivos"
+            return urls.count == 1 ? urls[0].lastPathComponent : String(localized: "\(urls.count) files")
         }
     }
 }

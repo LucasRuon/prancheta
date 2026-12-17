@@ -48,11 +48,11 @@ enum AccessibilityPermission {
 
     private static func explainAndRepair() {
         let alert = NSAlert()
-        alert.messageText = "Falta liberar a Acessibilidade para esta versão"
-        alert.informativeText = "Para colar direto, a Prancheta precisa da permissão de Acessibilidade. Se ela já aparece ligada em Ajustes, a permissão é de uma versão anterior do app e o macOS não a aplica a esta.\n\n“Corrigir e Permitir” limpa a entrada antiga e pede a permissão de novo."
-        alert.addButton(withTitle: "Corrigir e Permitir")
-        alert.addButton(withTitle: "Abrir Ajustes")
-        alert.addButton(withTitle: "Agora Não")
+        alert.messageText = String(localized: "Accessibility still needs to be allowed for this version")
+        alert.informativeText = String(localized: "To paste directly, Prancheta needs the Accessibility permission. If it already shows as on in System Settings, the permission belongs to an earlier version of the app and macOS doesn't apply it to this one.\n\n“Fix and Allow” clears the old entry and asks for the permission again.")
+        alert.addButton(withTitle: String(localized: "Fix and Allow"))
+        alert.addButton(withTitle: String(localized: "Open System Settings"))
+        alert.addButton(withTitle: String(localized: "Not Now"))
         NSApp.activate()
         switch alert.runModal() {
         case .alertFirstButtonReturn:

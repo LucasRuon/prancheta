@@ -14,6 +14,7 @@ APP_FILES=(
   Prancheta/Services/AppVersion.swift
   Prancheta/Services/InstallCheck.swift
   Prancheta/Services/AccessibilityState.swift
+  Prancheta/Services/AppLanguage.swift
 )
 xcrun swiftc -O $APP_FILES Tests/TestSupport.swift Tests/*Tests.swift Tests/main.swift -o "$OUT/testes"
 "$OUT/testes"

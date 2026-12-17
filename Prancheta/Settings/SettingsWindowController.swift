@@ -19,7 +19,7 @@ final class SettingsWindowController {
                 styleMask: [.titled, .closable, .miniaturizable, .fullSizeContentView],
                 backing: .buffered, defer: false
             )
-            window.title = "Configurações da Prancheta"
+            window.title = String(localized: "Prancheta Settings")
             window.titlebarAppearsTransparent = true
             window.titleVisibility = .hidden
             window.isReleasedWhenClosed = false

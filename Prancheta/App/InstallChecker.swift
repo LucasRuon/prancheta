@@ -16,10 +16,10 @@ enum InstallChecker {
 
         if InstallCheck.isRunningFromDiskImage(appURL) {
             let alert = NSAlert()
-            alert.messageText = "A Prancheta está rodando de dentro do .dmg"
-            alert.informativeText = "Feche, arraste a Prancheta para a pasta Aplicativos (escolha Substituir se já houver uma) e abra de lá. Assim o app continua funcionando quando você ejetar o disco."
-            alert.addButton(withTitle: "Mostrar Aplicativos")
-            alert.addButton(withTitle: "Continuar Assim")
+            alert.messageText = String(localized: "Prancheta is running from inside the .dmg")
+            alert.informativeText = String(localized: "Quit, drag Prancheta to the Applications folder (choose Replace if one is already there) and open it from there. That way the app keeps working after you eject the disk.")
+            alert.addButton(withTitle: String(localized: "Show Applications"))
+            alert.addButton(withTitle: String(localized: "Keep Running"))
             NSApp.activate()
             if alert.runModal() == .alertFirstButtonReturn {
                 NSWorkspace.shared.open(URL(fileURLWithPath: "/Applications"))
@@ -35,16 +35,16 @@ enum InstallChecker {
         let copies = InstallCheck.otherCopies(bundleID: bundleID, current: appURL, in: folders)
         guard !copies.isEmpty else { return }
 
-        let list = copies.map { "• \($0.url.lastPathComponent) (versão \($0.version)), em \($0.url.deletingLastPathComponent().path)" }
+        let list = copies.map { String(localized: "• \($0.url.lastPathComponent) (version \($0.version)), in \($0.url.deletingLastPathComponent().path)") }
             .joined(separator: "\n")
         let alert = NSAlert()
-        alert.messageText = copies.count == 1 ? "Há outra cópia da Prancheta neste Mac"
-                                              : "Há \(copies.count) outras cópias da Prancheta neste Mac"
-        alert.informativeText = "\(list)\n\nDuas cópias abertas ao mesmo tempo disputam a área de transferência e o atalho. Feche e apague a que você não quer usar; o histórico e as configurações são os mesmos nas duas."
-        alert.addButton(withTitle: "Mostrar no Finder")
-        alert.addButton(withTitle: "Agora Não")
+        alert.messageText = copies.count == 1 ? String(localized: "There is another copy of Prancheta on this Mac")
+                                              : String(localized: "There are \(copies.count) other copies of Prancheta on this Mac")
+        alert.informativeText = list + "\n\n" + String(localized: "Two copies open at the same time compete for the clipboard and the shortcut. Quit and delete the one you don't want to use; the history and settings are the same in both.")
+        alert.addButton(withTitle: String(localized: "Show in Finder"))
+        alert.addButton(withTitle: String(localized: "Not Now"))
         alert.showsSuppressionButton = true
-        alert.suppressionButton?.title = "Não avisar de novo"
+        alert.suppressionButton?.title = String(localized: "Don't warn me again")
         NSApp.activate()
         let response = alert.runModal()
         if alert.suppressionButton?.state == .on { UserDefaults.standard.set(true, forKey: suppressKey) }

@@ -52,10 +52,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 do {
                     let result = try await BackupService.export(to: destination,
                                                                 includeSensitive: arguments.contains("--com-sensiveis"))
-                    print("Exportados \(result.itemCount) itens (\(result.bytes) bytes); \(result.skippedSensitive) sensíveis de fora.")
+                    print("Exported \(result.itemCount) items (\(result.bytes) bytes); \(result.skippedSensitive) sensitive left out.")
                     exit(0)
                 } catch {
-                    print("Erro: \(error.localizedDescription)")
+                    print("Error: \(error.localizedDescription)")
                     exit(1)
                 }
             }
@@ -77,7 +77,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Task { @MainActor in
                 let start = Date()
                 await HistoryEncryption.migrateIfNeeded()
-                print("Histórico cifrado em \(String(format: "%.1f", Date().timeIntervalSince(start))) s")
+                print("History encrypted in \(String(format: "%.1f", Date().timeIntervalSince(start))) s")
                 exit(0)
             }
             return true
@@ -93,10 +93,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Task {
                 do {
                     let result = try await BackupService.importBackup(from: source)
-                    print("Importados \(result.added); já existiam \(result.alreadyPresent); fora do período \(result.outsideRetention); sensíveis de fora \(result.skippedSensitive).")
+                    print("Imported \(result.added); already present \(result.alreadyPresent); outside the period \(result.outsideRetention); sensitive left out \(result.skippedSensitive).")
                     exit(0)
                 } catch {
-                    print("Erro: \(error.localizedDescription)")
+                    print("Error: \(error.localizedDescription)")
                     exit(1)
                 }
             }

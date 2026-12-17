@@ -86,10 +86,11 @@
 				};
 			};
 			buildConfigurationList = A1000000000000000000000A /* Build configuration list for PBXProject "Prancheta" */;
-			developmentRegion = "pt-BR";
+			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
-				"pt-BR",
+				en,
+				pt,
 				Base,
 			);
 			mainGroup = A10000000000000000000004;

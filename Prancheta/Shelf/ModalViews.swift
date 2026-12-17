@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Moldura comum das janelinhas de edição.
 private struct ModalCard<Content: View>: View {
-    let title: String
+    let title: LocalizedStringKey
     var width: CGFloat = 360
     @ViewBuilder let content: Content
 
@@ -24,7 +24,7 @@ private struct ModalCard<Content: View>: View {
 }
 
 struct EditTextView: View {
-    let title: String
+    let title: LocalizedStringKey
     let initialText: String
     let onSave: (String) -> Void
     let onCancel: () -> Void
@@ -42,12 +42,12 @@ struct EditTextView: View {
                 .background(Color.black.opacity(0.3), in: RoundedRectangle(cornerRadius: 6))
                 .frame(height: 130)
             HStack {
-                Text("⌘↩ salva")
+                Text("⌘↩ saves")
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
                 Spacer()
-                Button("Cancelar", action: onCancel)
-                Button("Salvar", action: save)
+                Button("Cancel", action: onCancel)
+                Button("Save", action: save)
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.return, modifiers: .command)
                     .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -70,15 +70,15 @@ struct ConfirmDeleteSelectionView: View {
     let onCancel: () -> Void
 
     var body: some View {
-        ModalCard(title: "Excluir \(count) itens?") {
-            Text("Não dá para desfazer. Se algum estiver em favoritos ou pinboards, ele também sai de lá.")
+        ModalCard(title: "Delete \(count) items?") {
+            Text("This can't be undone. Items in favorites or pinboards are removed from there too.")
                 .font(.system(size: 12))
                 .foregroundStyle(.secondary)
             HStack {
                 Spacer()
-                Button("Cancelar", action: onCancel)
+                Button("Cancel", action: onCancel)
                     .keyboardShortcut(.cancelAction)
-                Button("Excluir", role: .destructive, action: onConfirm)
+                Button("Delete", role: .destructive, action: onConfirm)
                     .buttonStyle(.borderedProminent)
                     .tint(.red)
                     .keyboardShortcut(.defaultAction)
@@ -92,14 +92,14 @@ struct ConfirmClearView: View {
     let onCancel: () -> Void
 
     var body: some View {
-        ModalCard(title: "Limpar o histórico?") {
-            Text("Os itens favoritos e os que estão em pinboards continuam.")
+        ModalCard(title: "Clear the history?") {
+            Text("Favorite items and those in pinboards stay.")
                 .font(.system(size: 12))
                 .foregroundStyle(.secondary)
             HStack {
                 Spacer()
-                Button("Cancelar", action: onCancel)
-                Button("Limpar", role: .destructive, action: onConfirm)
+                Button("Cancel", action: onCancel)
+                Button("Clear", role: .destructive, action: onConfirm)
                     .buttonStyle(.borderedProminent)
                     .tint(.red)
             }

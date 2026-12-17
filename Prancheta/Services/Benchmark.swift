@@ -22,12 +22,12 @@ enum Benchmark {
         }
 
         func memory(_ label: String) {
-            report.append(String(format: "   memória %@: %.0f MB", label, ProcessInfo.processInfo.physicalMemoryFootprintMB))
+            report.append(String(format: "   memory %@: %.0f MB", label, ProcessInfo.processInfo.physicalMemoryFootprintMB))
         }
-        memory("no início")
-        let context = measure("Abrir o banco") { Persistence.container.mainContext }
+        memory("at start")
+        let context = measure("Open the database") { Persistence.container.mainContext }
         let count = (try? context.fetchCount(FetchDescriptor<ClipItem>())) ?? 0
-        report.append("Itens no banco: \(count)")
+        report.append("Items in the database: \(count)")
 
         // Interface de verdade: a barra numa janela invisível.
         let controller = PanelController.shared
@@ -50,64 +50,64 @@ enum Benchmark {
                 let clip = strip.contentView
                 let maxX = (strip.documentView?.frame.width ?? 0) - clip.bounds.width
                 func x() -> Int { Int(clip.bounds.origin.x.rounded()) }
-                report.append("Rolagem: fileira achada; largura rolável \(Int(maxX)) pt, posição inicial \(x())")
+                report.append("Scroll: row found; scrollable width \(Int(maxX)) pt, start position \(x())")
                 PanelController.scroll(strip, byVerticalDelta: -300)
-                report.append("Rolagem: roda para baixo (-300) → posição \(x())  (esperado 300)")
+                report.append("Scroll: wheel down (-300) → position \(x())  (expected 300)")
                 PanelController.scroll(strip, byVerticalDelta: 120)
-                report.append("Rolagem: roda para cima (+120) → posição \(x())  (esperado 180)")
+                report.append("Scroll: wheel up (+120) → position \(x())  (expected 180)")
                 PanelController.scroll(strip, byVerticalDelta: 9999)
-                report.append("Rolagem: passou do início → posição \(x())  (esperado 0)")
+                report.append("Scroll: past the start → position \(x())  (expected 0)")
                 PanelController.scroll(strip, byVerticalDelta: -99_999_999)
-                report.append("Rolagem: passou do fim → posição \(x())  (esperado \(Int(maxX)))")
+                report.append("Scroll: past the end → position \(x())  (expected \(Int(maxX)))")
                 PanelController.scroll(strip, byVerticalDelta: 99_999_999)
             } else {
-                report.append("Rolagem: FALHOU, fileira não encontrada")
+                report.append("Scroll: FAILED, row not found")
             }
             let hit = PanelController.horizontalScrollView(in: view, atWindowPoint: NSPoint(x: 400, y: 270))
-            report.append("Rolagem: ponto na barra de cima (y=270) → \(hit == nil ? "ignorado (certo)" : "capturado (errado)")")
-            memory("antes de desenhar")
-            measure("Desenhar a barra (primeira vez)") { render() }
-            memory("depois de desenhar")
-            measure("Desenhar de novo (sem mudança)", repeat: 5) { render() }
+            report.append("Scroll: point on the top bar (y=270) → \(hit == nil ? "ignored (right)" : "captured (wrong)")")
+            memory("before drawing")
+            measure("Draw the bar (first time)") { render() }
+            memory("after drawing")
+            measure("Draw again (no change)", repeat: 5) { render() }
 
             // No app, o índice de busca é montado em segundo plano depois de abrir
             // (ClipboardMonitor.warmSearchIndexes); aqui, de uma vez, para medir.
-            measure("Montar o índice de busca (em segundo plano no app)") {
+            measure("Build the search index (in the background in the app)") {
                 let all = (try? context.fetch(FetchDescriptor<ClipItem>())) ?? []
                 for item in all { _ = item.searchIndex }
             }
-            memory("depois de montar o índice")
+            memory("after building the index")
 
             var typed = ""
             for character in "pedido" {
                 typed.append(character)
                 let text = typed
-                measure("Digitar na busca: \"\(text)\"") {
+                measure("Type in search: \"\(text)\"") {
                     controller.state.search = text
                     render()
                 }
                 report[report.count - 1] += "   [\(controller.state.visibleIDs.count) cards]"
             }
-            measure("Apagar a busca (voltar à lista inteira)") {
+            measure("Clear the search (back to the full list)") {
                 controller.state.search = ""
                 render()
             }
             report[report.count - 1] += "   [\(controller.state.visibleIDs.count) cards]"
-            memory("logo depois de apagar a busca")
+            memory("right after clearing the search")
 
             // Caminhos novos da lista em janela: Favoritos (predicado) e rolagem além da janela.
             controller.state.board = .favorites
-            measure("Aba Favoritos") { render() }
+            measure("Favorites tab") { render() }
             report[report.count - 1] += "   [\(controller.state.visibleIDs.count) cards]"
             controller.state.board = .history
             render()
             for limit in [1200, 2000, 5000] {
                 controller.state.displayLimit = limit
-                measure("Rolar até \(limit) cards") { render() }
+                measure("Scroll to \(limit) cards") { render() }
                 report[report.count - 1] += "   [\(controller.state.visibleIDs.count) cards]"
             }
             controller.state.displayLimit = ShelfState.pageSize
-            measure("Voltar ao início da lista") { render() }
+            measure("Back to the start of the list") { render() }
             report[report.count - 1] += "   [\(controller.state.visibleIDs.count) cards]"
             for word in ["servidor", "zzz"] {
                 var typed2 = ""
@@ -115,16 +115,16 @@ enum Benchmark {
                     typed2.append(character)
                     let text = typed2
                     let before = controller.state.currentID
-                    measure("Digitar \"\(text)\"") {
+                    measure("Type \"\(text)\"") {
                         controller.state.search = text
                         render()
                     }
-                    report[report.count - 1] += controller.state.currentID != before ? "   ← seleção mudou" : ""
+                    report[report.count - 1] += controller.state.currentID != before ? "   ← selection changed" : ""
                 }
                 controller.state.search = ""
                 render()
             }
-            memory("depois das primeiras buscas")
+            memory("after the first searches")
             // Uso prolongado: 20 rodadas de busca, para ver se a memória estabiliza.
             for round in 1...20 {
                 for text in ["c", "cl", "cli", "clie", "client", "cliente", ""] {
@@ -133,46 +133,46 @@ enum Benchmark {
                         render()
                     }
                 }
-                if round % 10 == 0 { memory("depois de \(round) rodadas extras") }
+                if round % 10 == 0 { memory("after \(round) extra rounds") }
             }
-            measure("Seta → (mover seleção)", repeat: 5) {
+            measure("Arrow → (move selection)", repeat: 5) {
                 controller.state.moveSelection(by: 1)
                 render()
             }
             panel.orderOut(nil)
         }
 
-        memory("SÓ COM A BARRA (como o app real)")
+        memory("BAR ONLY (like the real app)")
         // Custo de cada cópia nova: o monitor poda o histórico a cada item guardado.
-        memory("antes da poda")
-        _ = measure("Poda do histórico (roda a cada cópia)", repeat: 3) { ClipboardMonitor.shared.pruneHistory() }
-        memory("depois da poda")
-        report.append("--- daqui em diante, uma segunda cópia só para medir os filtros ---")
+        memory("before pruning")
+        _ = measure("Prune the history (runs on every copy)", repeat: 3) { ClipboardMonitor.shared.pruneHistory() }
+        memory("after pruning")
+        report.append("--- from here on, a second copy only to measure the filters ---")
 
-        let all = measure("Carregar todos os itens (como o @Query)") {
+        let all = measure("Load all items (like the @Query)") {
             (try? context.fetch(FetchDescriptor<ClipItem>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)]))) ?? []
         }
-        memory("depois de carregar")
-        _ = measure("Ler texto de todos (primeiro acesso)") { all.reduce(0) { $0 + $1.text.count } }
-        memory("depois de ler o texto")
+        memory("after loading")
+        _ = measure("Read the text of all (first access)") { all.reduce(0) { $0 + $1.text.count } }
+        memory("after reading the text")
 
         for search in ["a", "pedido", "pedido cliente", "app:Slack", "tipo:imagem", "data:semana erro",
                        "\"servidor deploy\"", "xyzinexistente"] {
-            let matches = measure("Filtrar: \(search)", repeat: 5) { () -> Int in
+            let matches = measure("Filter: \(search)", repeat: 5) { () -> Int in
                 let query = SearchQuery.parse(search)
                 return all.filter { query.matches($0) }.count
             }
-            report[report.count - 1] += "   (\(matches) resultados)"
+            report[report.count - 1] += "   (\(matches) results)"
         }
 
-        memory("depois das buscas")
-        _ = measure("Lista de apps (sugestões do app:)") {
+        memory("after the searches")
+        _ = measure("App list (app: suggestions)") {
             Dictionary(all.compactMap(\.sourceAppName).map { ($0, 1) }, uniquingKeysWith: +).count
         }
-        _ = measure("Ids da lista (comparação a cada mudança)", repeat: 5) { all.map(\.persistentModelID).count }
+        _ = measure("List ids (compared on every change)", repeat: 5) { all.map(\.persistentModelID).count }
 
         let memory = ProcessInfo.processInfo.physicalMemoryFootprintMB
-        report.append(String(format: "Memória usada: %.0f MB", memory))
+        report.append(String(format: "Memory used: %.0f MB", memory))
         print(report.joined(separator: "\n"))
     }
 }

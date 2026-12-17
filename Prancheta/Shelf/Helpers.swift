@@ -16,16 +16,9 @@ struct VisualEffectBackground: NSViewRepresentable {
 
 /// "há 3 minutos", "agora"...
 enum RelativeTime {
-    private static let formatter: RelativeDateTimeFormatter = {
-        let formatter = RelativeDateTimeFormatter()
-        formatter.locale = Locale(identifier: "pt_BR")
-        formatter.unitsStyle = .full
-        return formatter
-    }()
-
     static func string(for date: Date) -> String {
-        if Date.now.timeIntervalSince(date) < 10 { return "agora" }
-        return formatter.localizedString(for: date, relativeTo: .now)
+        if Date.now.timeIntervalSince(date) < 10 { return String(localized: "now", comment: "Card date: copied a few seconds ago") }
+        return AppLanguage.relativeDate(date, language: .current)
     }
 }
 

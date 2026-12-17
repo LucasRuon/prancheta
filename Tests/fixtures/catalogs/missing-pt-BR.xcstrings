@@ -1,0 +1,19 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Fine" : {
+      "localizations" : {
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certo"
+          }
+        }
+      }
+    },
+    "Untranslated key" : {
+
+    }
+  },
+  "version" : "1.0"
+}

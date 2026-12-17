@@ -78,7 +78,7 @@ final class ShelfState {
     /// Sugestões para a última palavra da busca (`app:`, `tipo:`, `data:`).
     var suggestions: SearchQuery.Suggestions? {
         guard suggestionsDismissedFor != search else { return nil }
-        return SearchQuery.suggestions(for: search, apps: knownApps)
+        return SearchQuery.suggestions(for: search, apps: knownApps, language: .current)
     }
 
     func moveSuggestion(by offset: Int) {
@@ -106,15 +106,13 @@ final class ShelfState {
 
     /// O filtro `raw` (ex.: `tipo:imagem`) está na busca?
     func hasFilter(_ raw: String) -> Bool {
-        let wanted = SearchQuery.fold(raw)
-        return SearchQuery.tokenize(search).contains { SearchQuery.fold($0) == wanted }
+        SearchQuery.tokenize(search).contains { SearchQuery.sameFilter($0, raw) }
     }
 
     /// Liga ou desliga um filtro escrevendo (ou tirando) o trecho na busca.
     func toggleFilter(_ raw: String) {
-        let wanted = SearchQuery.fold(raw)
         var tokens = SearchQuery.tokenize(search)
-        if let index = tokens.firstIndex(where: { SearchQuery.fold($0) == wanted }) {
+        if let index = tokens.firstIndex(where: { SearchQuery.sameFilter($0, raw) }) {
             tokens.remove(at: index)
         } else {
             tokens.append(raw)

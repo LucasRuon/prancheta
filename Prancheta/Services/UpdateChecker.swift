@@ -86,20 +86,20 @@ final class UpdateChecker {
             let alert = NSAlert()
             switch result {
             case .success(let release?):
-                alert.messageText = "A versão \(release.version) está disponível"
-                alert.informativeText = "Você está na \(Self.installedVersion?.description ?? "?"). Baixe o novo .dmg na página da versão e arraste a Prancheta para Aplicativos, escolhendo Substituir. Seu histórico continua."
-                alert.addButton(withTitle: "Abrir Página da Versão")
-                alert.addButton(withTitle: "Agora Não")
+                alert.messageText = String(localized: "Version \(release.version.description) is available")
+                alert.informativeText = String(localized: "You have version \(Self.installedVersion?.description ?? "?"). Download the new .dmg from the release page and drag Prancheta to Applications, choosing Replace. Your history stays.")
+                alert.addButton(withTitle: String(localized: "Open Release Page"))
+                alert.addButton(withTitle: String(localized: "Not Now"))
                 NSApp.activate()
                 if alert.runModal() == .alertFirstButtonReturn { NSWorkspace.shared.open(release.page) }
             case .success(nil):
-                alert.messageText = "A Prancheta está atualizada"
-                alert.informativeText = "Você está na versão \(Self.installedVersion?.description ?? "?"), a mais recente."
+                alert.messageText = String(localized: "Prancheta is up to date")
+                alert.informativeText = String(localized: "You have version \(Self.installedVersion?.description ?? "?"), the latest.")
                 NSApp.activate()
                 alert.runModal()
             case .failure:
-                alert.messageText = "Não foi possível verificar"
-                alert.informativeText = "Confira a conexão com a internet e tente de novo."
+                alert.messageText = String(localized: "Couldn't check for updates")
+                alert.informativeText = String(localized: "Check your internet connection and try again.")
                 NSApp.activate()
                 alert.runModal()
             }

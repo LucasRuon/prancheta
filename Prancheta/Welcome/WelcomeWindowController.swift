@@ -30,7 +30,7 @@ final class WelcomeWindowController: NSObject, NSWindowDelegate {
                 styleMask: [.titled, .closable, .fullSizeContentView],
                 backing: .buffered, defer: false
             )
-            window.title = "Boas-vindas à Prancheta"
+            window.title = String(localized: "Welcome to Prancheta")
             window.titlebarAppearsTransparent = true
             window.titleVisibility = .hidden
             window.isMovableByWindowBackground = true

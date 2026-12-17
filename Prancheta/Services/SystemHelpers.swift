@@ -15,7 +15,7 @@ enum LoginItem {
                 try SMAppService.mainApp.unregister()
             }
         } catch {
-            NSLog("Prancheta: não foi possível mudar o item de início: \(error)")
+            NSLog("Prancheta: could not change the login item: \(error)")
         }
         // Se o macOS pedir aprovação, abre o lugar certo nos Ajustes.
         if SMAppService.mainApp.status == .requiresApproval {
@@ -40,5 +40,26 @@ enum AppInfo {
         guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { return bundleID }
         return FileManager.default.displayName(atPath: url.path)
             .replacingOccurrences(of: ".app", with: "")
+    }
+}
+
+/// Quits and opens this same copy of the app again, for a new language to take effect.
+enum AppRelauncher {
+    static func relaunch() {
+        // A short shell waits for this process to exit before reopening, so the two
+        // copies never run together (clipboard monitor, global shortcut).
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/bin/sh")
+        process.arguments = [
+            "-c", "while /bin/kill -0 \"$1\" 2>/dev/null; do /bin/sleep 0.2; done; /usr/bin/open \"$2\"",
+            "relaunch", String(ProcessInfo.processInfo.processIdentifier), Bundle.main.bundleURL.path,
+        ]
+        do {
+            try process.run()
+        } catch {
+            NSLog("Prancheta: could not schedule the relaunch: \(error)")
+            return
+        }
+        NSApp.terminate(nil)
     }
 }

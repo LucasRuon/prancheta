@@ -8,10 +8,10 @@ enum ClipKind: String {
 
     var label: String {
         switch self {
-        case .text: "Texto"
-        case .link: "Link"
-        case .image: "Imagem"
-        case .file: "Arquivo"
+        case .text: String(localized: "Text")
+        case .link: String(localized: "Link")
+        case .image: String(localized: "Image")
+        case .file: String(localized: "File")
         }
     }
 }

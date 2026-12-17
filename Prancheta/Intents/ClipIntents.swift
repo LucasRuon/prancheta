@@ -3,18 +3,18 @@ import AppKit
 
 /// Itens mais recentes do histórico.
 struct RecentClipsIntent: AppIntent {
-    static let title: LocalizedStringResource = "Obter Itens Recentes da Prancheta"
-    static let description = IntentDescription("Devolve os últimos itens copiados, do mais novo para o mais antigo.",
-                                               categoryName: "Histórico")
+    static let title: LocalizedStringResource = "Get Recent Prancheta Items"
+    static let description = IntentDescription("Returns the latest copied items, newest first.",
+                                               categoryName: "History")
 
-    @Parameter(title: "Quantidade", default: 5, inclusiveRange: (1, 50))
+    @Parameter(title: "Count", default: 5, inclusiveRange: (1, 50))
     var count: Int
 
-    @Parameter(title: "Só do tipo")
+    @Parameter(title: "Only of Type")
     var kind: ClipKindOption?
 
     static var parameterSummary: some ParameterSummary {
-        Summary("Obter \(\.$count) itens recentes da Prancheta") {
+        Summary("Get \(\.$count) recent Prancheta items") {
             \.$kind
         }
     }
@@ -27,19 +27,19 @@ struct RecentClipsIntent: AppIntent {
 
 /// Busca no histórico, com os mesmos filtros da barra.
 struct SearchClipsIntent: AppIntent {
-    static let title: LocalizedStringResource = "Buscar na Prancheta"
+    static let title: LocalizedStringResource = "Search Prancheta"
     static let description = IntentDescription(
-        "Procura no histórico. Aceita os filtros da barra: app:slack, tipo:imagem, data:hoje, \"frase exata\".",
-        categoryName: "Histórico")
+        "Searches the history. Accepts the bar's filters: app:slack, type:image, date:today, \"exact phrase\".",
+        categoryName: "History")
 
-    @Parameter(title: "Busca")
+    @Parameter(title: "Search")
     var query: String
 
-    @Parameter(title: "Limite", default: 10, inclusiveRange: (1, 100))
+    @Parameter(title: "Limit", default: 10, inclusiveRange: (1, 100))
     var limit: Int
 
     static var parameterSummary: some ParameterSummary {
-        Summary("Buscar \(\.$query) na Prancheta") {
+        Summary("Search Prancheta for \(\.$query)") {
             \.$limit
         }
     }
@@ -52,18 +52,18 @@ struct SearchClipsIntent: AppIntent {
 
 /// Põe um item do histórico na área de transferência (sem colar).
 struct CopyClipIntent: AppIntent {
-    static let title: LocalizedStringResource = "Copiar Item da Prancheta"
-    static let description = IntentDescription("Copia um item do histórico para a área de transferência.",
-                                               categoryName: "Histórico")
+    static let title: LocalizedStringResource = "Copy Prancheta Item"
+    static let description = IntentDescription("Copies a history item to the clipboard.",
+                                               categoryName: "History")
 
     @Parameter(title: "Item")
     var item: ClipItemEntity
 
-    @Parameter(title: "Sem formatação", default: false)
+    @Parameter(title: "Plain Text", default: false)
     var plainText: Bool
 
     static var parameterSummary: some ParameterSummary {
-        Summary("Copiar \(\.$item) da Prancheta") {
+        Summary("Copy \(\.$item) from Prancheta") {
             \.$plainText
         }
     }
@@ -80,16 +80,16 @@ struct CopyClipIntent: AppIntent {
 
 /// Guarda um texto no histórico sem passar pela área de transferência.
 struct SaveTextIntent: AppIntent {
-    static let title: LocalizedStringResource = "Salvar Texto na Prancheta"
+    static let title: LocalizedStringResource = "Save Text to Prancheta"
     static let description = IntentDescription(
-        "Adiciona um texto ao histórico sem mexer no que está na área de transferência.",
-        categoryName: "Histórico")
+        "Adds a text to the history without touching what is on the clipboard.",
+        categoryName: "History")
 
-    @Parameter(title: "Texto")
+    @Parameter(title: "Text")
     var text: String
 
     static var parameterSummary: some ParameterSummary {
-        Summary("Salvar \(\.$text) na Prancheta")
+        Summary("Save \(\.$text) to Prancheta")
     }
 
     @MainActor
@@ -101,9 +101,9 @@ struct SaveTextIntent: AppIntent {
 
 /// Abre a barra do histórico.
 struct OpenShelfIntent: AppIntent {
-    static let title: LocalizedStringResource = "Abrir o Histórico da Prancheta"
-    static let description = IntentDescription("Abre a barra com o histórico, como o atalho do teclado.",
-                                               categoryName: "Histórico")
+    static let title: LocalizedStringResource = "Open Prancheta History"
+    static let description = IntentDescription("Opens the history bar, like the keyboard shortcut.",
+                                               categoryName: "History")
 
     @MainActor
     func perform() async throws -> some IntentResult {
@@ -116,9 +116,9 @@ struct OpenShelfIntent: AppIntent {
 enum ClipKindOption: String, AppEnum {
     case text, link, image, file
 
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Tipo de Item"
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Item Type"
     static let caseDisplayRepresentations: [ClipKindOption: DisplayRepresentation] = [
-        .text: "Texto", .link: "Link", .image: "Imagem", .file: "Arquivo",
+        .text: "Text", .link: "Link", .image: "Image", .file: "File",
     ]
 
     var clipKind: ClipKind {
@@ -135,13 +135,13 @@ enum ClipKindOption: String, AppEnum {
 struct PranchetaShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: OpenShelfIntent(),
-                    phrases: ["Abrir o histórico da \(.applicationName)", "Abrir a \(.applicationName)"],
-                    shortTitle: "Abrir Histórico", systemImageName: "clipboard")
+                    phrases: ["Open the \(.applicationName) history", "Open \(.applicationName)"],
+                    shortTitle: "Open History", systemImageName: "clipboard")
         AppShortcut(intent: RecentClipsIntent(),
-                    phrases: ["Itens recentes da \(.applicationName)"],
-                    shortTitle: "Itens Recentes", systemImageName: "clock")
+                    phrases: ["Recent \(.applicationName) items"],
+                    shortTitle: "Recent Items", systemImageName: "clock")
         AppShortcut(intent: SaveTextIntent(),
-                    phrases: ["Salvar texto na \(.applicationName)"],
-                    shortTitle: "Salvar Texto", systemImageName: "square.and.arrow.down")
+                    phrases: ["Save text to \(.applicationName)"],
+                    shortTitle: "Save Text", systemImageName: "square.and.arrow.down")
     }
 }

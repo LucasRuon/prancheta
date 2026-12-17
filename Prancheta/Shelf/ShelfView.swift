@@ -131,9 +131,9 @@ struct ShelfView: View {
     private var selectionBar: some View {
         if state.isMultiSelecting, state.toast == nil {
             HStack(spacing: 10) {
-                Text("\(state.multiSelection.count) selecionados")
+                Text("\(state.multiSelection.count) selected")
                     .font(.system(size: 12, weight: .semibold))
-                Text("↩ cola   ⌘C copia   ⌫ exclui   esc cancela")
+                Text("↩ paste   ⌘C copy   ⌫ delete   esc cancel")
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
             }
@@ -173,7 +173,7 @@ struct ShelfView: View {
         }
 
         // Busca com filtros: app:, tipo:, data: e palavras ou "frases".
-        let query = SearchQuery.parse(state.search)
+        let query = SearchQuery.parse(state.search, language: .current)
         guard !query.isEmpty else { return base }
         return base.filter { query.matches($0) }
     }
@@ -188,9 +188,9 @@ struct ShelfView: View {
             filterButton
             filterChips
 
-            BoardTab(title: "Área de transferência", systemImage: "clock",
+            BoardTab(title: String(localized: "Clipboard"), systemImage: "clock",
                      isSelected: state.board == .history) { state.board = .history }
-            BoardTab(title: "Favoritos", systemImage: "star.fill",
+            BoardTab(title: String(localized: "Favorites"), systemImage: "star.fill",
                      isSelected: state.board == .favorites,
                      onDropItem: { dropDraggedItem { controller.markFavorite($0) } }) { state.board = .favorites }
 
@@ -202,8 +202,8 @@ struct ShelfView: View {
                          onRename: { controller.finishRename(pinboard, to: $0) },
                          onDropItem: { dropDraggedItem { controller.pin($0, to: pinboard) } }) { state.board = .pinboard(id) }
                     .contextMenu {
-                        Button("Renomear") { state.renamingPinboardID = id }
-                        Menu("Cor") {
+                        Button("Rename") { state.renamingPinboardID = id }
+                        Menu("Color") {
                             ForEach(Array(PinboardPalette.colors.enumerated()), id: \.offset) { index, hex in
                                 Toggle(isOn: Binding(
                                     get: { pinboard.colorHex == hex },
@@ -214,7 +214,7 @@ struct ShelfView: View {
                             }
                         }
                         Divider()
-                        Button("Excluir pinboard", role: .destructive) { controller.deletePinboard(pinboard) }
+                        Button("Delete Pinboard", role: .destructive) { controller.deletePinboard(pinboard) }
                     }
             }
 
@@ -226,18 +226,18 @@ struct ShelfView: View {
             }
             .buttonStyle(.plain)
             .foregroundStyle(.secondary)
-            .help("Novo pinboard")
+            .help("New Pinboard")
 
             Spacer()
 
             if !state.canPasteDirectly {
                 Button { PasteService.requestPermission() } label: {
-                    Label("Permitir colar direto", systemImage: "exclamationmark.triangle.fill")
+                    Label("Allow Direct Paste", systemImage: "exclamationmark.triangle.fill")
                         .font(.system(size: 11, weight: .medium))
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.orange)
-                .help("Sem a permissão de Acessibilidade, o item é só copiado (você cola com ⌘V).")
+                .help("Without the Accessibility permission, the item is only copied (you paste with ⌘V).")
             }
 
             // Botão comum + NSMenu: o `Menu` do SwiftUI só respondia ao clique em
@@ -249,7 +249,7 @@ struct ShelfView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help("Menu da Prancheta")
+            .help("Prancheta Menu")
         }
         .padding(.horizontal, 20)
     }
@@ -259,24 +259,24 @@ struct ShelfView: View {
         let menu = NSMenu()
         menu.autoenablesItems = false
 
-        menu.addItem(NSMenuItem.action("Sobre a Prancheta") {
+        menu.addItem(NSMenuItem.action(String(localized: "About Prancheta")) {
             controller.hide(animated: false)
             NSApp.activate()
             NSApp.orderFrontStandardAboutPanel(nil)
         })
-        menu.addItem(NSMenuItem.action("Boas-vindas e Dicas") { WelcomeWindowController.shared.show() })
+        menu.addItem(NSMenuItem.action(String(localized: "Welcome and Tips")) { WelcomeWindowController.shared.show() })
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem.action("Novo Item de Texto", key: "n") { state.modal = .newText })
-        menu.addItem(NSMenuItem.action("Configurações…", key: ",") { SettingsWindowController.shared.show() })
+        menu.addItem(NSMenuItem.action(String(localized: "New Text Item"), key: "n") { state.modal = .newText })
+        menu.addItem(NSMenuItem.action(String(localized: "Settings…"), key: ",") { SettingsWindowController.shared.show() })
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem.action(StackController.shared.isActive ? "Fechar Pilha" : "Abrir Pilha") {
+        menu.addItem(NSMenuItem.action(StackController.shared.isActive ? String(localized: "Close Stack") : String(localized: "Open Stack")) {
             controller.hide(animated: false)
             StackController.shared.toggle()
         })
         menu.addItem(PauseMenu.makeMenuItem())
-        menu.addItem(NSMenuItem.action("Limpar Histórico…") { state.modal = .confirmClear })
+        menu.addItem(NSMenuItem.action(String(localized: "Clear History…")) { state.modal = .confirmClear })
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem.action("Sair da Prancheta", key: "q") { NSApp.terminate(nil) })
+        menu.addItem(NSMenuItem.action(String(localized: "Quit Prancheta"), key: "q") { NSApp.terminate(nil) })
 
         // Fora de uma view (`in: nil`), o ponto é em coordenadas da tela.
         menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
@@ -286,11 +286,11 @@ struct ShelfView: View {
         HStack(spacing: 6) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(.secondary)
-            TextField("Buscar  (app:  tipo:  data:)", text: $state.search)
+            TextField("Search  (app:  type:  date:)", text: $state.search)
                 .textFieldStyle(.plain)
                 .focused($searchFocused)
                 .frame(width: 200)
-                .help("Filtros: app:slack · tipo:imagem, link, texto, arquivo, sensível · data:hoje, ontem, semana, mês ou 12/12 · \"frase exata\". ↑ ↓ escolhem a sugestão, ↩ ou Tab usam.")
+                .help("Filters: app:slack · type:image, link, text, file, sensitive · date:today, yesterday, week, month or 12/12 · \"exact phrase\". ↑ ↓ pick a suggestion, Tab completes a key, ↩ uses a value.")
             if !state.search.isEmpty {
                 Button { state.search = "" } label: {
                     Image(systemName: "xmark.circle.fill")
@@ -309,7 +309,7 @@ struct ShelfView: View {
 
     /// Botão que abre o popover de filtros.
     private var filterButton: some View {
-        let active = !SearchQuery.parse(state.search).filters.isEmpty
+        let active = !SearchQuery.parse(state.search, language: .current).filters.isEmpty
         return Button { state.isFilterOpen.toggle() } label: {
             Image(systemName: active ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
                 .font(.system(size: 15))
@@ -318,7 +318,7 @@ struct ShelfView: View {
         }
         .buttonStyle(.plain)
         .foregroundStyle(active ? Color.accentColor : .secondary)
-        .help("Filtrar por tipo, app, quadro e data")
+        .help("Filter by type, app, pinboard and date")
         .anchorPreference(key: FilterButtonAnchor.self, value: .bounds) { $0 }
     }
 
@@ -347,7 +347,7 @@ struct ShelfView: View {
     /// Etiquetas dos filtros reconhecidos; clicar tira o filtro.
     @ViewBuilder
     private var filterChips: some View {
-        let filters = SearchQuery.parse(state.search).filters
+        let filters = SearchQuery.parse(state.search, language: .current).filters
         ForEach(Array(filters.enumerated()), id: \.offset) { _, filter in
             Button { state.remove(filter: filter) } label: {
                 HStack(spacing: 4) {
@@ -360,7 +360,7 @@ struct ShelfView: View {
                 .background(Color.accentColor.opacity(0.3), in: Capsule())
             }
             .buttonStyle(.plain)
-            .help("Tirar este filtro")
+            .help("Remove this filter")
         }
     }
 
@@ -376,7 +376,7 @@ struct ShelfView: View {
                             Text(option.trimmingCharacters(in: .whitespaces))
                             Spacer()
                             if isHighlighted {
-                                Text("↩").font(.system(size: 10)).foregroundStyle(.tertiary)
+                                Text(verbatim: suggestions.completesKey ? "⇥" : "↩").font(.system(size: 10)).foregroundStyle(.tertiary)
                             }
                         }
                         .font(.system(size: 12))
@@ -477,12 +477,12 @@ struct ShelfView: View {
     @ViewBuilder
     private var emptyState: some View {
         let message: String = if !state.search.isEmpty {
-            "Nada encontrado para “\(state.search)”"
+            String(localized: "Nothing found for “\(state.search)”")
         } else {
             switch state.board {
-            case .history: "Copie alguma coisa e ela aparece aqui"
-            case .favorites: "Clique com o botão direito num card e escolha Favoritar"
-            case .pinboard: "Clique com o botão direito num card e escolha Adicionar ao pinboard"
+            case .history: String(localized: "Copy something and it shows up here")
+            case .favorites: String(localized: "Right-click a card and choose Favorite")
+            case .pinboard: String(localized: "Right-click a card and choose Pin")
             }
         }
         Text(message)
@@ -495,27 +495,27 @@ struct ShelfView: View {
     private var selectionMenu: some View {
         let count = state.multiSelection.count
         if pasteDestination == PasteDestination.clipboard.rawValue {
-            Button("Copiar \(count) Itens para a Área de Transferência") { controller.pasteSelection() }
+            Button("Copy \(count) Items to Clipboard") { controller.pasteSelection() }
         } else {
-            Button("Colar \(count) Itens em \(state.targetAppName ?? "app da frente")") { controller.pasteSelection() }
+            Button("Paste \(count) Items to \(state.targetAppName ?? String(localized: "the front app"))") { controller.pasteSelection() }
         }
-        Button("Copiar \(count) Itens") { controller.copySelection() }
+        Button("Copy \(count) Items") { controller.copySelection() }
 
         Divider()
 
-        Menu("Fixar") {
+        Menu("Pin") {
             ForEach(pinboards) { pinboard in
                 Button(pinboard.name) { controller.pin(controller.selectedItems, to: pinboard) }
             }
         }
         .disabled(pinboards.isEmpty)
-        Button("Adicionar à Pilha") { controller.addToStack(controller.selectedItems) }
-        Button("Favoritar") { controller.markFavorite(controller.selectedItems) }
+        Button("Add to Stack") { controller.addToStack(controller.selectedItems) }
+        Button("Favorite") { controller.markFavorite(controller.selectedItems) }
 
         Divider()
 
-        Button("Excluir \(count) Itens", role: .destructive) { state.modal = .confirmDeleteSelection }
-        Button("Limpar Seleção") { state.clearMultiSelection() }
+        Button("Delete \(count) Items", role: .destructive) { state.modal = .confirmDeleteSelection }
+        Button("Clear Selection") { state.clearMultiSelection() }
     }
 
     /// Menu do botão direito, na mesma ordem do Paste. Os atalhos mostrados
@@ -526,38 +526,40 @@ struct ShelfView: View {
         let isTextual = item.kind == .text || item.kind == .link
 
         if pasteDestination == PasteDestination.clipboard.rawValue {
-            Button("Copiar para a Área de Transferência") { controller.paste(item) }
+            Button("Copy to Clipboard") { controller.paste(item) }
                 .keyboardShortcut(.return, modifiers: [])
         } else {
-            Button("Colar em \(state.targetAppName ?? "app da frente")") { controller.paste(item) }
+            Button("Paste to \(state.targetAppName ?? String(localized: "the front app"))") { controller.paste(item) }
                 .keyboardShortcut(.return, modifiers: [])
         }
         if isTextual {
-            Button("Colar como Texto Sem Formatação") { controller.paste(item, plainText: true) }
+            Button("Paste as Plain Text") { controller.paste(item, plainText: true) }
                 .keyboardShortcut(.return, modifiers: plainModifier.eventModifiers)
         }
         if item.kind == .link, LinkCleaner.trackerCount(item.text) > 0 {
-            Button(pasteDestination == PasteDestination.clipboard.rawValue ? "Copiar Link Limpo" : "Colar Link Limpo") {
-                controller.pasteCleanLink(item)
+            if pasteDestination == PasteDestination.clipboard.rawValue {
+                Button("Copy Clean Link") { controller.pasteCleanLink(item) }
+            } else {
+                Button("Paste Clean Link") { controller.pasteCleanLink(item) }
             }
         }
-        Button("Copiar") { controller.copy(item) }
+        Button("Copy") { controller.copy(item) }
             .keyboardShortcut("c")
 
         Divider()
 
         if isTextual {
-            Button("Editar") { state.modal = .edit(id) }
+            Button("Edit") { state.modal = .edit(id) }
                 .keyboardShortcut("e")
         }
-        Button("Renomear") { state.renamingItemID = id }
+        Button("Rename") { state.renamingItemID = id }
             .keyboardShortcut("r")
-        Button("Excluir", role: .destructive) { controller.delete(item) }
+        Button("Delete", role: .destructive) { controller.delete(item) }
             .keyboardShortcut(.delete, modifiers: [])
 
         Divider()
 
-        Menu("Fixar") {
+        Menu("Pin") {
             ForEach(pinboards) { pinboard in
                 Toggle(pinboard.name, isOn: Binding(
                     get: { item.pinboards.contains(pinboard) },
@@ -565,47 +567,49 @@ struct ShelfView: View {
                 ))
             }
             if !pinboards.isEmpty { Divider() }
-            Button("Novo pinboard…") { controller.beginNewPinboard(adding: item) }
+            Button("New Pinboard…") { controller.beginNewPinboard(adding: item) }
         }
-        Button("Adicionar à Pilha") { StackController.shared.add(item) }
-        Button(item.isFavorite ? "Remover dos Favoritos" : "Favoritar") {
-            controller.toggleFavorite(item)
+        Button("Add to Stack") { StackController.shared.add(item) }
+        if item.isFavorite {
+            Button("Remove from Favorites") { controller.toggleFavorite(item) }
+        } else {
+            Button("Favorite") { controller.toggleFavorite(item) }
         }
         if case .pinboard(let boardID) = state.board, let pinboard = controller.pinboard(for: boardID) {
-            Button("Remover de “\(pinboard.name)”") { controller.toggle(item, in: pinboard) }
+            Button("Remove from “\(pinboard.name)”") { controller.toggle(item, in: pinboard) }
         }
 
         Divider()
 
-        Button("Pré-visualização") {
+        Button("Preview") {
             state.selectedID = id
             controller.togglePreview()
         }
         .keyboardShortcut(.space, modifiers: [])
         shareMenu(for: item)
         if let ocrText = item.ocrText {
-            Button("Copiar Texto da Imagem") { controller.copyText(ocrText) }
+            Button("Copy Text from Image") { controller.copyText(ocrText) }
         }
         if item.kind == .link {
-            Button("Abrir no Navegador") { controller.openLink(item) }
+            Button("Open in Browser") { controller.openLink(item) }
         }
         if item.kind == .file {
-            Button("Mostrar no Finder") { controller.revealInFinder(item) }
+            Button("Show in Finder") { controller.revealInFinder(item) }
         }
     }
 
-    /// "Compartilhar" com o submenu do sistema (AirDrop, Mensagens, Mail...).
+    /// "Share" com o submenu do sistema (AirDrop, Mensagens, Mail...).
     @ViewBuilder
     private func shareMenu(for item: ClipItem) -> some View {
         switch item.kind {
         case .text:
-            ShareLink("Compartilhar", item: item.text)
+            ShareLink("Share", item: item.text)
         case .link:
-            if let url = item.linkURL { ShareLink("Compartilhar", item: url) }
+            if let url = item.linkURL { ShareLink("Share", item: url) }
         case .image:
-            if let url = Thumbnails.temporaryFile(for: item) { ShareLink("Compartilhar", item: url) }
+            if let url = Thumbnails.temporaryFile(for: item) { ShareLink("Share", item: url) }
         case .file:
-            ShareLink("Compartilhar", items: item.fileURLs)
+            ShareLink("Share", items: item.fileURLs)
         }
     }
 
@@ -623,7 +627,7 @@ struct ShelfView: View {
                 switch modal {
                 case .edit(let id):
                     if let item = controller.item(for: id) {
-                        EditTextView(title: "Editar texto", initialText: item.text,
+                        EditTextView(title: "Edit text", initialText: item.text,
                                      onSave: { text in
                                          controller.updateText(of: item, to: text)
                                          closeModal()
@@ -631,7 +635,7 @@ struct ShelfView: View {
                                      onCancel: closeModal)
                     }
                 case .newText:
-                    EditTextView(title: "Novo item de texto", initialText: "",
+                    EditTextView(title: "New text item", initialText: "",
                                  onSave: { text in
                                      controller.createTextItem(text)
                                      closeModal()
@@ -687,7 +691,7 @@ struct BoardTab: View {
     private var editingTab: some View {
         HStack(spacing: 6) {
             if let dotColor { Circle().fill(dotColor).frame(width: 9, height: 9) }
-            InlineNameField(initialText: title, placeholder: "Nome do pinboard",
+            InlineNameField(initialText: title, placeholder: String(localized: "Pinboard name"),
                             font: .system(size: 12, weight: .medium), onFinish: onRename)
                 .frame(minWidth: 70, maxWidth: 160)
                 .fixedSize(horizontal: true, vertical: false)
@@ -744,20 +748,20 @@ struct PauseMenu: View {
         let monitor = ClipboardMonitor.shared
         Menu(Self.title(for: monitor)) {
             if monitor.isPaused {
-                Button("Retomar Agora") { monitor.resume() }
+                Button("Resume Now") { monitor.resume() }
                 Divider()
             }
-            Button("Por 5 minutos") { monitor.pause(for: 5 * 60) }
-            Button("Por 15 minutos") { monitor.pause(for: 15 * 60) }
-            Button("Por 1 hora") { monitor.pause(for: 60 * 60) }
-            Button("Até eu retomar") { monitor.pause(for: nil) }
+            Button("For 5 Minutes") { monitor.pause(for: 5 * 60) }
+            Button("For 15 Minutes") { monitor.pause(for: 15 * 60) }
+            Button("For 1 Hour") { monitor.pause(for: 60 * 60) }
+            Button("Until I Resume") { monitor.pause(for: nil) }
         }
     }
 
     static func title(for monitor: ClipboardMonitor) -> String {
-        guard let until = monitor.pausedUntil else { return "Pausar a Prancheta" }
-        if until == .distantFuture { return "Pausado" }
-        return "Pausado até \(until.formatted(date: .omitted, time: .shortened))"
+        guard let until = monitor.pausedUntil else { return String(localized: "Pause Prancheta") }
+        if until == .distantFuture { return String(localized: "Paused") }
+        return String(localized: "Paused until \(until.formatted(date: .omitted, time: .shortened))")
     }
 
     /// O mesmo submenu, em AppKit, para o menu do botão ⋯.
@@ -766,13 +770,13 @@ struct PauseMenu: View {
         let submenu = NSMenu()
         submenu.autoenablesItems = false
         if monitor.isPaused {
-            submenu.addItem(NSMenuItem.action("Retomar Agora") { monitor.resume() })
+            submenu.addItem(NSMenuItem.action(String(localized: "Resume Now")) { monitor.resume() })
             submenu.addItem(.separator())
         }
-        submenu.addItem(NSMenuItem.action("Por 5 minutos") { monitor.pause(for: 5 * 60) })
-        submenu.addItem(NSMenuItem.action("Por 15 minutos") { monitor.pause(for: 15 * 60) })
-        submenu.addItem(NSMenuItem.action("Por 1 hora") { monitor.pause(for: 60 * 60) })
-        submenu.addItem(NSMenuItem.action("Até eu retomar") { monitor.pause(for: nil) })
+        submenu.addItem(NSMenuItem.action(String(localized: "For 5 Minutes")) { monitor.pause(for: 5 * 60) })
+        submenu.addItem(NSMenuItem.action(String(localized: "For 15 Minutes")) { monitor.pause(for: 15 * 60) })
+        submenu.addItem(NSMenuItem.action(String(localized: "For 1 Hour")) { monitor.pause(for: 60 * 60) })
+        submenu.addItem(NSMenuItem.action(String(localized: "Until I Resume")) { monitor.pause(for: nil) })
 
         let item = NSMenuItem(title: title(for: monitor), action: nil, keyEquivalent: "")
         item.submenu = submenu

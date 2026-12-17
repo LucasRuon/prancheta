@@ -12,25 +12,26 @@ struct FilterPopover: View {
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 3)
     private let visibleApps = 8
 
+    /// Tokens are written in the interface language (`type:image` / `tipo:imagem`).
     private let types: [(title: String, symbol: String, token: String)] = [
-        ("Texto", "text.alignleft", "tipo:texto"),
-        ("Link", "link", "tipo:link"),
-        ("Imagem", "photo", "tipo:imagem"),
-        ("Arquivo", "doc", "tipo:arquivo"),
-        ("Sensível", "lock.fill", "tipo:sensível"),
+        (String(localized: "Text"), "text.alignleft", SearchQuery.token(.type, "text", language: .current)),
+        (String(localized: "Link"), "link", SearchQuery.token(.type, "link", language: .current)),
+        (String(localized: "Image"), "photo", SearchQuery.token(.type, "image", language: .current)),
+        (String(localized: "File"), "doc", SearchQuery.token(.type, "file", language: .current)),
+        (String(localized: "Sensitive"), "lock.fill", SearchQuery.token(.type, "sensitive", language: .current)),
     ]
 
     private let dates: [(title: String, token: String)] = [
-        ("Hoje", "data:hoje"),
-        ("Ontem", "data:ontem"),
-        ("Últimos 7 dias", "data:semana"),
-        ("Últimos 30 dias", "data:mês"),
+        (String(localized: "Today"), SearchQuery.token(.date, "today", language: .current)),
+        (String(localized: "Yesterday"), SearchQuery.token(.date, "yesterday", language: .current)),
+        (String(localized: "Last 7 Days"), SearchQuery.token(.date, "week", language: .current)),
+        (String(localized: "Last 30 Days"), SearchQuery.token(.date, "month", language: .current)),
     ]
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                section("Tipo") {
+                section("Type") {
                     ForEach(types, id: \.token) { type in
                         chip(type.title, token: type.token) {
                             Image(systemName: type.symbol).font(.system(size: 11))
@@ -42,11 +43,11 @@ struct FilterPopover: View {
                     section("App") {
                         let apps = showAllApps ? state.knownApps : Array(state.knownApps.prefix(visibleApps))
                         ForEach(apps, id: \.self) { name in
-                            chip(name, token: "app:" + quoted(name)) { appIcon(name) }
+                            chip(name, token: SearchQuery.token(.app, name, language: .current)) { appIcon(name) }
                         }
                         if !showAllApps, state.knownApps.count > visibleApps {
                             Button { showAllApps = true } label: {
-                                FilterChip(title: "Mais", active: false) {
+                                FilterChip(title: String(localized: "More"), active: false) {
                                     Image(systemName: "chevron.down.circle").font(.system(size: 11))
                                 }
                             }
@@ -56,16 +57,16 @@ struct FilterPopover: View {
                 }
 
                 if !pinboards.isEmpty {
-                    section("Quadro") {
+                    section("Pinboard") {
                         ForEach(pinboards) { pinboard in
-                            chip(pinboard.name, token: "quadro:" + quoted(pinboard.name)) {
+                            chip(pinboard.name, token: SearchQuery.token(.board, pinboard.name, language: .current)) {
                                 Circle().fill(Color(hex: pinboard.colorHex)).frame(width: 10, height: 10)
                             }
                         }
                     }
                 }
 
-                section("Data") {
+                section("Date") {
                     ForEach(dates, id: \.token) { date in
                         chip(date.title, token: date.token) {
                             Image(systemName: "calendar").font(.system(size: 11))
@@ -85,7 +86,7 @@ struct FilterPopover: View {
         .shadow(color: .black.opacity(0.45), radius: 18, y: 6)
     }
 
-    private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+    private func section<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
                 .font(.system(size: 11, weight: .semibold))
@@ -108,11 +109,6 @@ struct FilterPopover: View {
         } else {
             Image(systemName: "app").font(.system(size: 11))
         }
-    }
-
-    /// Nomes com espaço vão entre aspas, como a busca espera.
-    private func quoted(_ value: String) -> String {
-        value.contains(" ") ? "\"\(value)\"" : value
     }
 }
 
