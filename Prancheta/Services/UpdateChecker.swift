@@ -87,7 +87,7 @@ final class UpdateChecker {
             switch result {
             case .success(let release?):
                 alert.messageText = String(localized: "Version \(release.version.description) is available")
-                alert.informativeText = String(localized: "You have \(Self.installedVersion?.description ?? "?"). Download the new .dmg from the release page and drag Prancheta to Applications, choosing Replace. Your history stays.")
+                alert.informativeText = String(localized: "You have version \(Self.installedVersion?.description ?? "?"). Download the new .dmg from the release page and drag Prancheta to Applications, choosing Replace. Your history stays.")
                 alert.addButton(withTitle: String(localized: "Open Release Page"))
                 alert.addButton(withTitle: String(localized: "Not Now"))
                 NSApp.activate()

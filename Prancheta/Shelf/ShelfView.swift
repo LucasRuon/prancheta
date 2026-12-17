@@ -290,7 +290,7 @@ struct ShelfView: View {
                 .textFieldStyle(.plain)
                 .focused($searchFocused)
                 .frame(width: 200)
-                .help("Filters: app:slack · type:image, link, text, file, sensitive · date:today, yesterday, week, month or 12/12 · \"exact phrase\". ↑ ↓ pick a suggestion, ↩ or Tab use it.")
+                .help("Filters: app:slack · type:image, link, text, file, sensitive · date:today, yesterday, week, month or 12/12 · \"exact phrase\". ↑ ↓ pick a suggestion, Tab completes a key, ↩ uses a value.")
             if !state.search.isEmpty {
                 Button { state.search = "" } label: {
                     Image(systemName: "xmark.circle.fill")

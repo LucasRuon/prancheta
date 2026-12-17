@@ -48,6 +48,19 @@ rm -rf $WORK
 mkdir -p $WORK
 xcrun swiftc -O Tools/ocr-text.swift -o $WORK/ocr-text || { print "❌ OCR tool did not build"; exit 1 }
 
+# format-count <app> <localization> <key> <argument…>: formats a key from the app's
+# compiled strings (plural rules included); a numeric argument is passed as an integer.
+cat > $WORK/format-count.swift <<'SWIFT'
+import Foundation
+let arguments = Array(CommandLine.arguments.dropFirst())
+guard arguments.count >= 3, let bundle = Bundle(path: arguments[0]) else { exit(2) }
+let format = bundle.localizedString(forKey: arguments[2], value: nil, table: "Localizable",
+                                    localizations: [Locale.Language(identifier: arguments[1])])
+let values: [CVarArg] = arguments.dropFirst(3).map { Int($0).map { $0 as CVarArg } ?? $0 as CVarArg }
+print(String(format: format, locale: Locale(identifier: arguments[1]), arguments: values))
+SWIFT
+xcrun swiftc -O $WORK/format-count.swift -o $WORK/format-count || { print "❌ format tool did not build"; exit 1 }
+
 for language in en pt-BR; do
     store=$WORK/store-$language
     forget_key $store
@@ -202,6 +215,71 @@ for language, expected in [("en", "Notes"), ("pt-BR", "Notas")]:
     report(got == expected, f"{language}: example target app is {expected}",
            f"key {target.group(1) if target else None!r} → {got!r}")
 
+def formatted(language, key, *values):
+    """A key formatted from the compiled strings of a language, as the app does."""
+    output = subprocess.run([os.path.join(work, "format-count"), app, LPROJ[language], key,
+                             *map(str, values)], capture_output=True, text=True)
+    return output.stdout.rstrip("\n")
+
+def all_read(cases, language):
+    wrong = [f"{got!r} (expected {want!r})" for got, want in
+             ((formatted(language, key, *values), want) for key, values, want in cases) if got != want]
+    return not wrong, "; ".join(wrong)
+
+# Counted messages read right with 1 (plural variations), and with 0 in Portuguese.
+ok, detail = all_read([
+    ("Imported %lld items.", [1], "Imported 1 item."),
+    ("%lld were already in the history.", [1], "1 was already in the history."),
+    ("%lld were left out for being older than the “Keep History” period.", [1],
+     "1 was left out for being older than the “Keep History” period."),
+    ("%lld with sensitive data were not saved (Privacy → Sensitive Data).", [1],
+     "1 with sensitive data was not saved (Privacy → Sensitive Data)."),
+    ("%lld sensitive items were left out.", [1], "1 sensitive item was left out."),
+    ("Exported %lld items (%@) to “%@”.", [1, "2 KB", "b.zip"], "Exported 1 item (2 KB) to “b.zip”."),
+    ("You have %lld items (%@)", [1, "2 KB"], "You have 1 item (2 KB)"),
+    ("%lld items deleted", [1], "1 item deleted"),
+    ("%lld items in Favorites", [1], "1 item in Favorites"),
+    ("%lld items pinned to “%@”", [1, "Work"], "1 item pinned to “Work”"),
+    ("Imported %lld items.", [3], "Imported 3 items."),
+    ("You have %lld items (%@)", [1500, "2 KB"], "You have 1,500 items (2 KB)"),
+], "en")
+report(ok, "en: counts of 1 read singular", detail)
+ok, detail = all_read([
+    ("Imported %lld items.", [1], "Importado 1 item."),
+    ("%lld were already in the history.", [1], "1 já estava no histórico."),
+    ("%lld were left out for being older than the “Keep History” period.", [1],
+     "1 ficou de fora por ser mais antigo que o período de “Manter Histórico”."),
+    ("%lld with sensitive data were not saved (Privacy → Sensitive Data).", [1],
+     "1 com dados sensíveis não foi guardado (Privacidade → Dados Sensíveis)."),
+    ("%lld sensitive items were left out.", [1], "1 item sensível ficou de fora."),
+    ("Exported %lld items (%@) to “%@”.", [1, "2 KB", "b.zip"], "Exportado 1 item (2 KB) para “b.zip”."),
+    ("You have %lld items (%@)", [1, "2 KB"], "Você tem 1 item (2 KB)"),
+    ("%lld items deleted", [1], "1 item excluído"),
+    ("%lld items in Favorites", [1], "1 item nos Favoritos"),
+    ("%lld items pinned to “%@”", [1, "Work"], "1 item fixado em “Work”"),
+    ("Imported %lld items.", [3], "Importados 3 itens."),
+], "pt-BR")
+report(ok, "pt-BR: counts of 1 read singular", detail)
+ok, detail = all_read([
+    ("Imported %lld items.", [0], "Importados 0 itens."),
+    ("Exported %lld items (%@) to “%@”.", [0, "2 KB", "b.zip"], "Exportados 0 itens (2 KB) para “b.zip”."),
+    ("You have %lld items (%@)", [0, "2 KB"], "Você tem 0 itens (2 KB)"),
+], "pt-BR")
+report(ok, "pt-BR: counts of 0 read plural", detail)
+
+# The update alert names the installed version ("You have version 1.5.").
+update = "You have version %@. Download the new .dmg from the release page and drag Prancheta to Applications, choosing Replace. Your history stays."
+got = {language: formatted(language, update, "1.5") for language in LPROJ}
+report(update in english_strings and got["en"] == update.replace("%@", "1.5")
+       and got["pt-BR"].startswith("Você tem a versão 1.5. Baixe o novo .dmg"),
+       "update alert says You have version 1.5", repr(got))
+
+# The search field's help: Tab completes a key, Return uses a value.
+helps = [value for key, value in english_strings.items() if key.startswith("Filters: app:slack")]
+portuguese_helps = [portuguese_strings.get(key, "") for key in english_strings if key.startswith("Filters: app:slack")]
+report(len(helps) == 1 and "Tab completes a key, ↩ uses a value." in helps[0]
+       and "Tab completa a chave, ↩ usa o valor." in portuguese_helps[0],
+       "search help: Tab completes, ↩ uses a value", repr(helps + portuguese_helps))
 
 sys.exit(1 if failures else 0)
 PYTHON

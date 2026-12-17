@@ -132,7 +132,7 @@ struct GeneralSettingsView: View {
                     }
                 }
                 HStack {
-                    Text("You have \(stats.count.formatted()) items (\(format(stats.bytes)))")
+                    Text("You have \(stats.count) items (\(format(stats.bytes)))")
                         .foregroundStyle(.secondary)
                     Spacer()
                     Button("Erase History…") { confirmingClear = true }
