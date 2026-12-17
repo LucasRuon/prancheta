@@ -60,7 +60,12 @@ check_language() {
         if [ "$#" -gt 0 ]; then export "$@"; fi
         rm -rf "$TEST_APP"
         check absent 1.4.3 "$download"
-        if ! grep -Fq "$expected" "$root/log"; then
+        # The other language must not appear: an installer that printed both would pass otherwise.
+        case "$expected" in
+            Downloading*) unexpected='Baixando a Prancheta' ;;
+            *) unexpected='Downloading Prancheta' ;;
+        esac
+        if ! grep -Fq "$expected" "$root/log" || grep -Fq "$unexpected" "$root/log"; then
             cat "$root/log"
             echo "❌ $label"
             exit 1

@@ -1,3 +1,4 @@
+#!/bin/bash
 # Build a Release DMG, preserving a stable signing identity when available.
 # Usage: scripts/build-dmg.sh; PRANCHETA_PLAIN_DMG=1 bypasses Finder styling.
 set -euo pipefail
