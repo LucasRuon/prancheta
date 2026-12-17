@@ -2564,6 +2564,22 @@
         }
       }
     },
+    "Language" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma"
+          }
+        }
+      }
+    },
     "Last 30 Days" : {
       "localizations" : {
         "en" : {
@@ -2592,6 +2608,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Últimos 7 dias"
+          }
+        }
+      }
+    },
+    "Later" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Later"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois"
           }
         }
       }
@@ -3912,6 +3944,38 @@
         }
       }
     },
+    "Relaunch Now" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relaunch Now"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reabrir Agora"
+          }
+        }
+      }
+    },
+    "Relaunch Prancheta to change the language?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relaunch Prancheta to change the language?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reabrir a Prancheta para trocar o idioma?"
+          }
+        }
+      }
+    },
     "Remove from Favorites" : {
       "localizations" : {
         "en" : {
@@ -4885,6 +4949,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A chave que protege o histórico não foi encontrada nas Chaves."
+          }
+        }
+      }
+    },
+    "The new language is used the next time Prancheta opens." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The new language is used the next time Prancheta opens."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O novo idioma passa a valer quando a Prancheta abrir de novo."
           }
         }
       }

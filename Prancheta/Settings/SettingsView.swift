@@ -75,10 +75,18 @@ struct GeneralSettingsView: View {
     @State private var stats: (count: Int, bytes: Int64) = (0, 0)
     @State private var imageBytes = 0
     @State private var confirmingClear = false
+    /// The language choice as stored in the app's own defaults domain.
+    @State private var language = LanguageStore.app.read()
+    @State private var offeringRelaunch = false
 
     var body: some View {
         Form {
             Section {
+                Picker("Language", selection: Binding(get: { language }, set: chooseLanguage)) {
+                    ForEach(LanguageChoice.allCases) { choice in
+                        Text(verbatim: choice.displayName).tag(choice)
+                    }
+                }
                 Toggle("Open at Login", isOn: Binding(
                     get: { openAtLogin },
                     set: { LoginItem.setEnabled($0); openAtLogin = LoginItem.isEnabled }
@@ -224,6 +232,20 @@ struct GeneralSettingsView: View {
         } message: {
             Text("Favorites and items in pinboards stay.")
         }
+        .alert("Relaunch Prancheta to change the language?", isPresented: $offeringRelaunch) {
+            Button("Relaunch Now") { AppRelauncher.relaunch() }
+            Button("Later", role: .cancel) {}
+        } message: {
+            Text("The new language is used the next time Prancheta opens.")
+        }
+    }
+
+    /// Saves the choice as `AppleLanguages` in the app's domain; macOS applies it at the next launch.
+    private func chooseLanguage(_ choice: LanguageChoice) {
+        guard choice != language else { return }
+        LanguageStore.app.write(choice)
+        language = choice
+        offeringRelaunch = true
     }
 
     private func refresh() {
