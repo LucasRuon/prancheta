@@ -92,14 +92,22 @@ func runBilingualSearchTests(now: Date, calendar: Calendar) {
         SearchQuery.parse(text, now: now, calendar: calendar, language: language)
     }
 
-    // C20: every key becomes one filter, with the interface in either language.
-    let keys = ["app:Slack", "type:image", "tipo:imagem", "date:today", "data:hoje", "quando:hoje",
-                "board:Work", "quadro:Work", "pinboard:Work"]
-    let parsed = AppLanguage.allCases.flatMap { language in
-        keys.map { parse($0, language) }
+    // C20: every key becomes one filter of its own kind, with the interface in either language.
+    let today = calendar.startOfDay(for: now)
+    let startOfTomorrow = calendar.date(byAdding: .day, value: 1, to: today)!
+    let todayRange = SearchQuery.Filter.Kind.date(start: today, end: startOfTomorrow)
+    let keys: [(String, SearchQuery.Filter.Kind)] = [
+        ("app:Slack", .app("Slack")), ("type:image", .type("image")), ("tipo:imagem", .type("image")),
+        ("date:today", todayRange), ("data:hoje", todayRange), ("quando:hoje", todayRange),
+        ("board:Work", .board("Work")), ("quadro:Work", .board("Work")), ("pinboard:Work", .board("Work")),
+    ]
+    let wrongKinds = AppLanguage.allCases.flatMap { language in
+        keys.filter { text, kind in
+            let query = parse(text, language)
+            return query.filters.map(\.kind) != [kind] || !query.terms.isEmpty
+        }.map { "\($0.0) (\(language))" }
     }
-    expect(parsed.allSatisfy { $0.filters.count == 1 && $0.terms.isEmpty }, true,
-           "search keys: 9 keys parse in en and pt-BR")
+    expect(wrongKinds, [], "search keys: 9 keys parse in en and pt-BR")
 
     // C21: English date values give the same ranges as the Portuguese ones.
     func range(_ text: String) -> [SearchQuery.DateRange] { parse(text).dateRanges }
