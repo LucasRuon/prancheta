@@ -59,7 +59,6 @@
     background: var(--bg);
     color: var(--text);
     font: 17px/1.6 var(--font);
-    overflow-x: hidden;
   }
   a { color: var(--link); text-underline-offset: 3px; }
   a:hover { text-decoration-thickness: 2px; }
@@ -194,7 +193,8 @@
 <!-- 1. Name, icon and tagline -->
 <section id="hero" class="hero">
   <div class="wrap">
-    <img class="icon" src="images/en/icon.png" width="112" height="112" alt="Prancheta icon">
+    <img class="icon" data-lang="en" src="images/en/icon.png" width="112" height="112" alt="Prancheta icon">
+    <img class="icon" data-lang="pt-BR" src="images/pt-br/icone.png" width="112" height="112" alt="Ícone da Prancheta">
     <h1>Prancheta</h1>
     <p class="tagline" data-lang="en">Everything you copy stays saved, one shortcut away.</p>
     <p class="tagline" data-lang="pt-BR">Tudo o que você copia fica guardado, a um atalho de distância.</p>
@@ -393,7 +393,8 @@
     </div>
     <div class="links">
       <a href="https://github.com/LucasRuon/prancheta" rel="noopener"><span data-lang="en">Source code on GitHub</span><span data-lang="pt-BR">Código-fonte no GitHub</span></a>
-      <a href="https://github.com/LucasRuon/prancheta/blob/main/README.md" rel="noopener">README</a>
+      <a data-lang="en" href="https://github.com/LucasRuon/prancheta/blob/main/README.md" rel="noopener">README</a>
+      <a data-lang="pt-BR" href="https://github.com/LucasRuon/prancheta/blob/main/README.pt-BR.md" rel="noopener">README</a>
       <a href="https://github.com/LucasRuon/prancheta/releases" rel="noopener"><span data-lang="en">Releases</span><span data-lang="pt-BR">Versões</span></a>
     </div>
   </div>
