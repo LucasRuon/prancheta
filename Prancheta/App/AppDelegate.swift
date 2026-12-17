@@ -67,6 +67,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             exit(0)
         }
 
+        // Open and close the real shelf and check each animation frame; "first-open" does
+        // only the first open of this process. Exits 0 when every check passes.
+        if arguments.contains("--test-shelf-animation") {
+            ShelfAnimationProbe.start(firstOpenOnly: arguments.contains("first-open"))
+            return true
+        }
+
         if arguments.contains("--medir-desempenho") {
             Benchmark.run()
             exit(0)

@@ -46,6 +46,10 @@ macOS session with access to the login keychain and a working Xcode installation
 It builds a Debug app if needed, renders isolated demo histories in both languages,
 and checks the screenshots with OCR and the compiled localization strings.
 
+For the shelf animation, run `zsh Tests/shelf-animation.sh` in the same kind of session.
+It opens and closes the real shelf many times (including 20 fresh launches), samples
+every frame of each animation and checks the motion, the shadow and the focus.
+
 For release packaging, run `bash Tests/DmgTests.sh` on a Mac with Xcode and Finder
 automation access. It builds and inspects both styled and plain disk images,
 including the bilingual Read Me and release filename. The release builder is
