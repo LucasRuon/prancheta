@@ -1,0 +1,16 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%lld items pinned to “%@”" : {
+      "localizations" : {
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em “%@” ficaram %lld itens"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

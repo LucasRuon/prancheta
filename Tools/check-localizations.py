@@ -5,7 +5,9 @@ English is the source language (the keys); the Brazilian Portuguese text is the
 translation, shipped as the `pt` localization (AD-006). A key fails when its
 `pt` value is missing, empty or not `translated`, when it is marked `stale`, or
 when the `pt` value does not carry the same placeholders (`%@`, `%lld`,
-`${name}`) as the key. Keys marked "Don't translate" are skipped.
+`${name}`) as the key, in the same order unless they are numbered (`%2$@`).
+A plural `zero`, `one` or `two` form may leave out a number ("Um item").
+Keys marked "Don't translate" are skipped.
 
 Usage: python3 Tools/check-localizations.py [catalog.xcstrings ...]
        (default: every .xcstrings under Prancheta/: Localizable, ServicesMenu,
@@ -20,29 +22,54 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TRANSLATION = "pt"  # Brazilian Portuguese text, shipped as `pt` (AD-006)
-FORMAT = re.compile(r"%(?:\d+\$)?[-+ #0']*\d*(?:\.\d+)?(?:hh|h|ll|l|q|z|t|j)?([@dDiuUxXoOfFeEgGcCsSpaA])")
+FORMAT = re.compile(r"%(?:(\d+)\$)?[-+ #0']*\d*(?:\.\d+)?(?:hh|h|ll|l|q|z|t|j)?([@dDiuUxXoOfFeEgGcCsSpaA])")
 NAMED = re.compile(r"\$\{[A-Za-z_][A-Za-z0-9_]*\}")
 
 
+# Plural forms that may name the count in words instead of printing it.
+WORDED_PLURALS = {"zero", "one", "two"}
+
+
 def placeholders(text):
-    """The placeholder kinds in a string, ignoring order and `%%`."""
+    """The format arguments of a string as sorted (position, kind) pairs, and
+    its `${name}` placeholders. An unnumbered placeholder takes the next
+    position, so a swapped order differs; `%n$` sets the position. `%%` is
+    not a placeholder."""
     text = text.replace("%%", "")
-    kinds = sorted(match.group(1).lower().replace("i", "d") for match in FORMAT.finditer(text))
-    return kinds, sorted(NAMED.findall(text))
+    arguments, following = [], 1
+    for match in FORMAT.finditer(text):
+        if match.group(1):
+            position = int(match.group(1))
+        else:
+            position, following = following, following + 1
+        arguments.append((position, match.group(2).lower().replace("i", "d")))
+    return sorted(arguments), sorted(NAMED.findall(text))
 
 
-def units(localization):
-    """Every stringUnit / stringSet under a localization, including variations."""
+def same_placeholders(value, key, plural_form):
+    """The value formats the key's arguments; a worded plural form may leave
+    out integer arguments (the count), but nothing else."""
+    (arguments, named), (expected, expected_named) = placeholders(value), placeholders(key)
+    if (arguments, named) == (expected, expected_named):
+        return True
+    if plural_form not in WORDED_PLURALS or named != expected_named:
+        return False
+    return set(arguments) <= set(expected) and all(kind == "d" for _, kind in set(expected) - set(arguments))
+
+
+def units(localization, plural_form=None):
+    """Every stringUnit / stringSet under a localization, including variations,
+    with the plural form it belongs to (None outside a plural variation)."""
     if not isinstance(localization, dict):
         return
     for name in ("stringUnit", "stringSet"):
         if name in localization:
-            yield localization[name]
-    for variation in localization.get("variations", {}).values():
-        for case in variation.values():
-            yield from units(case)
+            yield localization[name], plural_form
+    for kind, variation in localization.get("variations", {}).items():
+        for case, content in variation.items():
+            yield from units(content, case if kind == "plural" else plural_form)
     for substitution in localization.get("substitutions", {}).values():
-        yield from units(substitution)
+        yield from units(substitution, plural_form)
 
 
 def check(path):
@@ -62,11 +89,11 @@ def check(path):
         if not found:
             problems.append(f"{name}: {key!r}: missing {TRANSLATION}")
             continue
-        for unit in found:
+        for unit, plural_form in found:
             values = unit.get("values") if "values" in unit else [unit.get("value", "")]
             if unit.get("state") != "translated" or not all(values):
                 problems.append(f"{name}: {key!r}: {TRANSLATION} is {unit.get('state', 'empty')!r}, not translated")
-            elif "values" not in unit and placeholders(values[0]) != placeholders(key):
+            elif "values" not in unit and not same_placeholders(values[0], key, plural_form):
                 problems.append(f"{name}: {key!r}: {TRANSLATION} placeholders differ from the key")
     return len(catalog.get("strings", {})), problems
 

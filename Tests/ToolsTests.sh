@@ -33,6 +33,10 @@ expect_failure "catalog check fails on missing pt-BR" "'Untranslated key'" \
     python3 Tools/check-localizations.py "$FIXTURES/catalogs/missing-pt-BR.xcstrings"
 expect_failure "catalog check fails on stale key" "'Removed from the code': stale" \
     python3 Tools/check-localizations.py "$FIXTURES/catalogs/stale.xcstrings"
+expect_failure "catalog check fails on swapped placeholders" "'%lld items pinned to “%@”': pt placeholders differ" \
+    python3 Tools/check-localizations.py "$FIXTURES/catalogs/swapped-placeholders.xcstrings"
+expect_success "catalog check accepts reordered %n\$ and plural one" \
+    python3 Tools/check-localizations.py "$FIXTURES/catalogs/placeholders-ok.xcstrings"
 
 # Hard-coded Portuguese literal check (C9).
 expect_failure "literal check flags accented literal" "AccentedLiteral.swift:4" \
