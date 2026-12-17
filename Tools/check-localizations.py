@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Checks that every String Catalog key has a pt-BR translation.
+"""Checks that every String Catalog key has a Portuguese translation.
 
-English is the source language (the keys); pt-BR is the translation. A key
-fails when its pt-BR value is missing, empty or not `translated`, when it is
-marked `stale`, or when the pt-BR value does not carry the same placeholders
-(`%@`, `%lld`, `${name}`) as the key. Keys marked "Don't translate" are skipped.
+English is the source language (the keys); the Brazilian Portuguese text is the
+translation, shipped as the `pt` localization (AD-006). A key fails when its
+`pt` value is missing, empty or not `translated`, when it is marked `stale`, or
+when the `pt` value does not carry the same placeholders (`%@`, `%lld`,
+`${name}`) as the key. Keys marked "Don't translate" are skipped.
 
 Usage: python3 Tools/check-localizations.py [catalog.xcstrings ...]
        (default: every .xcstrings under Prancheta/: Localizable, ServicesMenu,
@@ -18,7 +19,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TRANSLATION = "pt-BR"
+TRANSLATION = "pt"  # Brazilian Portuguese text, shipped as `pt` (AD-006)
 FORMAT = re.compile(r"%(?:\d+\$)?[-+ #0']*\d*(?:\.\d+)?(?:hh|h|ll|l|q|z|t|j)?([@dDiuUxXoOfFeEgGcCsSpaA])")
 NAMED = re.compile(r"\$\{[A-Za-z_][A-Za-z0-9_]*\}")
 

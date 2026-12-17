@@ -4,7 +4,7 @@
     "Removed from the code" : {
       "extractionState" : "stale",
       "localizations" : {
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tirado do código"

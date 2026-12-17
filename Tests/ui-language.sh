@@ -1,5 +1,7 @@
 #!/bin/zsh
 # Renders the interface in English and in Brazilian Portuguese and reads it back with OCR.
+# The Portuguese text ships as the `pt` localization (pt.lproj, AD-006); the app is
+# launched with -AppleLanguages "(pt-BR)", which macOS resolves to it.
 #
 # Uses the Debug app (built here if missing), fills a demo history per language
 # (Tools/demo-historico.py), runs `Prancheta --capturar-telas` with
@@ -63,6 +65,8 @@ python3 - "$ROOT" "$APP" "$WORK" <<'PYTHON'
 import json, os, plistlib, re, subprocess, sys
 
 root, app, work = sys.argv[1:4]
+# The compiled localization holding each interface language.
+LPROJ = {"en": "en", "pt-BR": "pt"}
 resources = os.path.join(app, "Contents", "Resources")
 failures = 0
 
@@ -79,9 +83,9 @@ def strings(language, table):
     output = subprocess.run(["plutil", "-convert", "json", "-o", "-", path], capture_output=True, check=True)
     return json.loads(output.stdout)
 
-# C2: exactly en and pt-BR, and English as the development region.
+# C2: exactly en and pt (door 5), and English as the development region.
 lprojs = sorted(name for name in os.listdir(resources) if name.endswith(".lproj"))
-report(lprojs == ["en.lproj", "pt-BR.lproj"], "app ships en and pt-BR only", ", ".join(lprojs))
+report(lprojs == ["en.lproj", "pt.lproj"], "app ships en and pt only", ", ".join(lprojs))
 pbxproj = open(os.path.join(root, "Prancheta.xcodeproj", "project.pbxproj"), encoding="utf-8").read()
 region = re.search(r"developmentRegion = ([^;]+);", pbxproj)
 report(region is not None and region.group(1).strip('"') == "en", "developmentRegion is en",
@@ -149,7 +153,7 @@ for screen, verb, files in SCREENS:
 info = plistlib.load(open(os.path.join(app, "Contents", "Info.plist"), "rb"))
 services_key = info.get("NSServices", [{}])[0].get("NSMenuItem", {}).get("default")
 for language, expected in [("en", "Save to Prancheta"), ("pt-BR", "Salvar na Prancheta")]:
-    got = strings(language, "ServicesMenu").get(services_key or "")
+    got = strings(LPROJ[language], "ServicesMenu").get(services_key or "")
     report(services_key == "Save to Prancheta" and got == expected,
            f"{language}: Services item is {expected}", f"key {services_key!r} → {got!r}")
 
@@ -162,7 +166,7 @@ titles = {
     "OpenShelfIntent": "Open Prancheta History",
 }
 metadata = json.load(open(os.path.join(resources, "Metadata.appintents", "extract.actionsdata")))
-english_strings, portuguese_strings = strings("en", "Localizable"), strings("pt-BR", "Localizable")
+english_strings, portuguese_strings = strings("en", "Localizable"), strings("pt", "Localizable")
 wrong = []
 for intent, title in titles.items():
     key = metadata["actions"].get(intent, {}).get("title", {}).get("key")
@@ -171,7 +175,7 @@ for intent, title in titles.items():
         wrong.append(f"{intent}: key {key!r}, en {english_strings.get(key)!r}, pt-BR {translated!r}")
 report(not wrong, "en: 5 App Shortcuts titles are English", "; ".join(wrong))
 
-english_phrases, portuguese_phrases = strings("en", "AppShortcuts"), strings("pt-BR", "AppShortcuts")
+english_phrases, portuguese_phrases = strings("en", "AppShortcuts"), strings("pt", "AppShortcuts")
 untranslated = [key for key in english_phrases
                 if not portuguese_phrases.get(key) or portuguese_phrases[key] == english_phrases[key]]
 ok = (len(english_phrases) >= 4 and set(english_phrases) == set(portuguese_phrases) and not untranslated
@@ -190,9 +194,14 @@ for screen, verb, files in SCREENS:
               else "found: " + ", ".join(found) if found else "no Portuguese word")
     report(ok, f"pt-BR: {screen} {verb} Portuguese", detail)
 
-# C11: the English shelf names the example target app.
-shelf = "\n".join(english.get("shelf.png", []))
-report(re.search(r"\bNotes\b", shelf) is not None, "en: shelf shows Notes", "Notes not in the shelf capture")
+# C11 (AD-005): the example target app name the captures use, as compiled.
+renderer = open(os.path.join(root, "Prancheta", "Services", "ScreenshotRenderer.swift"), encoding="utf-8").read()
+target = re.search(r'targetAppName = String\(localized: "([^"]+)"\)', renderer)
+for language, expected in [("en", "Notes"), ("pt-BR", "Notas")]:
+    got = strings(LPROJ[language], "Localizable").get(target.group(1)) if target else None
+    report(got == expected, f"{language}: example target app is {expected}",
+           f"key {target.group(1) if target else None!r} → {got!r}")
+
 
 sys.exit(1 if failures else 0)
 PYTHON

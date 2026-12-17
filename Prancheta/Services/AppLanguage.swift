@@ -6,22 +6,19 @@ import Foundation
 /// Foundation only, with nothing from the app, so it can be tested on its own.
 nonisolated enum AppLanguage: String, CaseIterable, Sendable {
     case en = "en"
-    case ptBR = "pt-BR"
+    /// Brazilian Portuguese text, shipped as the `pt` localization so that every
+    /// `pt-*` preference (pt-PT, pt-AO…) reaches it (AD-006).
+    case ptBR = "pt"
 
     /// The localizations the app ships, in the order macOS sees them.
     static let localizations = allCases.map(\.rawValue)
 
-    /// The first English or Portuguese entry of a preference list, else English.
-    /// Any `pt-*` gets pt-BR; every other language gets English (AD-001).
+    /// The language macOS picks for a preference list from the shipped
+    /// localizations: the first English or Portuguese entry, else English.
+    /// The app has no rule of its own, so it never disagrees with macOS.
     static func resolve(_ preferences: [String]) -> AppLanguage {
-        for preference in preferences {
-            switch languageCode(of: preference) {
-            case "en": return .en
-            case "pt": return .ptBR
-            default: continue
-            }
-        }
-        return .en
+        Bundle.preferredLocalizations(from: localizations, forPreferences: preferences)
+            .first.flatMap(AppLanguage.init(rawValue:)) ?? .en
     }
 
     /// The language macOS picked for this launch from the app's localizations
@@ -68,7 +65,9 @@ nonisolated enum LanguageChoice: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .system: nil
         case .english: [AppLanguage.en.rawValue]
-        case .portuguese: [AppLanguage.ptBR.rawValue]
+        // What System Settings → Language & Region → Applications writes; macOS
+        // resolves it to the `pt` localization.
+        case .portuguese: ["pt-BR"]
         }
     }
 

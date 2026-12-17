@@ -12,7 +12,7 @@
             "value" : "%@ characters"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ caracteres"
@@ -28,7 +28,7 @@
             "value" : "%lld files"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld arquivos"
@@ -44,7 +44,7 @@
             "value" : "%lld items deleted"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld itens excluídos"
@@ -60,7 +60,7 @@
             "value" : "%lld items in Favorites"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld itens nos Favoritos"
@@ -76,7 +76,7 @@
             "value" : "%lld items pinned to “%@”"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld itens fixados em “%@”"
@@ -92,7 +92,7 @@
             "value" : "%lld selected"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld selecionados"
@@ -108,7 +108,7 @@
             "value" : "%lld sensitive items were left out."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld itens sensíveis ficaram de fora."
@@ -124,7 +124,7 @@
             "value" : "%lld trackers in the link"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld rastreadores no link"
@@ -140,7 +140,7 @@
             "value" : "%lld were already in the history."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld já estavam no histórico."
@@ -156,7 +156,7 @@
             "value" : "%lld were left out for being older than the “Keep History” period."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld ficaram de fora por serem mais antigos que o período de “Manter Histórico”."
@@ -172,7 +172,7 @@
             "value" : "%lld with sensitive data were not saved (Privacy → Sensitive Data)."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld com dados sensíveis não foram guardados (Privacidade → Dados Sensíveis)."
@@ -188,7 +188,7 @@
             "value" : "1 character"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 caractere"
@@ -204,7 +204,7 @@
             "value" : "1 hour"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 hora"
@@ -220,7 +220,7 @@
             "value" : "1 minute"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 minuto"
@@ -236,7 +236,7 @@
             "value" : "1 month"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 mês"
@@ -252,7 +252,7 @@
             "value" : "1 tracker in the link"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 rastreador no link"
@@ -268,7 +268,7 @@
             "value" : "1 week"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 semana"
@@ -284,7 +284,7 @@
             "value" : "1 year"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 ano"
@@ -300,7 +300,7 @@
             "value" : "15 minutes"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "15 minutos"
@@ -316,7 +316,7 @@
             "value" : "3 months"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "3 meses"
@@ -332,7 +332,7 @@
             "value" : "5 minutes"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "5 minutos"
@@ -348,7 +348,7 @@
             "value" : "About Prancheta"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sobre a Prancheta"
@@ -364,7 +364,7 @@
             "value" : "Accessibility still needs to be allowed for this version"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Falta liberar a Acessibilidade para esta versão"
@@ -380,7 +380,7 @@
             "value" : "Activate Prancheta"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ativar Prancheta"
@@ -396,7 +396,7 @@
             "value" : "Activate Stack"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ativar Pilha"
@@ -412,7 +412,7 @@
             "value" : "Add to Stack"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adicionar à Pilha"
@@ -428,7 +428,7 @@
             "value" : "Added to Favorites"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adicionado aos Favoritos"
@@ -444,7 +444,7 @@
             "value" : "Adds a text to the history without touching what is on the clipboard."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adiciona um texto ao histórico sem mexer no que está na área de transferência."
@@ -460,7 +460,7 @@
             "value" : "All shortcuts go back to their defaults (⇧⌘V, ⇧⌘C, ⌘→, ⌘←, ⌘ + 1…9 and ⇧)."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todos os atalhos voltam ao padrão (⇧⌘V, ⇧⌘C, ⌘→, ⌘←, ⌘ + 1…9 e ⇧)."
@@ -476,7 +476,7 @@
             "value" : "Allow Direct Paste"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Permitir colar direto"
@@ -492,7 +492,7 @@
             "value" : "Allow Direct Paste…"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Permitir Colar Direto…"
@@ -508,7 +508,7 @@
             "value" : "Allow direct pasting"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Permita colar direto"
@@ -524,7 +524,7 @@
             "value" : "Allow…"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Permitir…"
@@ -540,7 +540,7 @@
             "value" : "Always Paste as Plain Text"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sempre Colar como Texto Sem Formatação"
@@ -556,7 +556,7 @@
             "value" : "App"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "App"
@@ -572,7 +572,7 @@
             "value" : "app:  type:  date:"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "app:  tipo:  data:"
@@ -588,7 +588,7 @@
             "value" : "Back"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voltar"
@@ -604,7 +604,7 @@
             "value" : "Backup"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Backup"
@@ -620,7 +620,7 @@
             "value" : "Blue"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Azul"
@@ -636,7 +636,7 @@
             "value" : "Cancel"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancelar"
@@ -652,7 +652,7 @@
             "value" : "Card"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cartão"
@@ -668,7 +668,7 @@
             "value" : "Cards"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cartões"
@@ -684,7 +684,7 @@
             "value" : "Check"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verificar"
@@ -700,7 +700,7 @@
             "value" : "Check for Updates…"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verificar Atualizações…"
@@ -716,7 +716,7 @@
             "value" : "Check Now"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verificar Agora"
@@ -732,7 +732,7 @@
             "value" : "Check your internet connection and try again."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Confira a conexão com a internet e tente de novo."
@@ -748,7 +748,7 @@
             "value" : "Clear"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limpar"
@@ -764,7 +764,7 @@
             "value" : "Clear History…"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limpar Histórico…"
@@ -780,7 +780,7 @@
             "value" : "Clear Selection"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limpar Seleção"
@@ -796,7 +796,7 @@
             "value" : "Clear the history?"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limpar o histórico?"
@@ -812,7 +812,7 @@
             "value" : "Clipboard"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Área de transferência"
@@ -828,7 +828,7 @@
             "value" : "Close Stack"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fechar Pilha"
@@ -844,7 +844,7 @@
             "value" : "Close the stack"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fechar a pilha"
@@ -860,7 +860,7 @@
             "value" : "Color"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cor"
@@ -876,7 +876,7 @@
             "value" : "Compact (HEIC up to 2000 px)"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Econômica (HEIC até 2000 px)"
@@ -892,7 +892,7 @@
             "value" : "Compacting the database…"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compactando o banco…"
@@ -908,7 +908,7 @@
             "value" : "Continue"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continuar"
@@ -924,7 +924,7 @@
             "value" : "Copied On"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copiado em"
@@ -940,7 +940,7 @@
             "value" : "Copies a history item to the clipboard."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copia um item do histórico para a área de transferência."
@@ -956,7 +956,7 @@
             "value" : "Copy"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copiar"
@@ -972,7 +972,7 @@
             "value" : "Copy ${item} from Prancheta"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copiar ${item} da Prancheta"
@@ -988,7 +988,7 @@
             "value" : "Copy %lld Items"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copiar %lld Itens"
@@ -1004,7 +1004,7 @@
             "value" : "Copy %lld Items to Clipboard"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copiar %lld Itens para a Área de Transferência"
@@ -1020,7 +1020,7 @@
             "value" : "Copy Clean Link"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copiar Link Limpo"
@@ -1036,7 +1036,7 @@
             "value" : "Copy items to stack them.\nEach ⌘V pastes the next one."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copie itens para empilhar.\nCada ⌘V cola o próximo."
@@ -1052,7 +1052,7 @@
             "value" : "Copy Prancheta Item"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copiar Item da Prancheta"
@@ -1068,7 +1068,7 @@
             "value" : "Copy something and it shows up here"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copie alguma coisa e ela aparece aqui"
@@ -1084,7 +1084,7 @@
             "value" : "Copy Text from Image"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copiar Texto da Imagem"
@@ -1100,7 +1100,7 @@
             "value" : "Copy the selected items to the system clipboard so you can paste them manually later."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copie os itens selecionados para a área de transferência do sistema para que você possa colá-los manualmente mais tarde."
@@ -1116,7 +1116,7 @@
             "value" : "Copy to Clipboard"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copiar para a Área de Transferência"
@@ -1132,7 +1132,7 @@
             "value" : "Couldn't check for updates"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível verificar"
@@ -1148,7 +1148,7 @@
             "value" : "Couldn't compress or extract the file (%@)."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível compactar ou descompactar o arquivo (%@)."
@@ -1164,7 +1164,7 @@
             "value" : "Couldn't load the page."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível carregar a página."
@@ -1180,7 +1180,7 @@
             "value" : "Couldn't move the old history to the Trash"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível mover o histórico antigo para o Lixo"
@@ -1196,7 +1196,7 @@
             "value" : "Couldn't play the video."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível reproduzir o vídeo."
@@ -1212,7 +1212,7 @@
             "value" : "Couldn't prepare the preview."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível preparar a prévia."
@@ -1228,7 +1228,7 @@
             "value" : "Couldn't save the history key in Keychain"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível guardar a chave do histórico nas Chaves"
@@ -1244,7 +1244,7 @@
             "value" : "Count"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quantidade"
@@ -1260,7 +1260,7 @@
             "value" : "CPF and CNPJ"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "CPF e CNPJ"
@@ -1276,7 +1276,7 @@
             "value" : "Date"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Data"
@@ -1292,7 +1292,7 @@
             "value" : "Day"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dia"
@@ -1308,7 +1308,7 @@
             "value" : "Delete"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Excluir"
@@ -1324,7 +1324,7 @@
             "value" : "Delete %lld Items"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Excluir %lld Itens"
@@ -1340,7 +1340,7 @@
             "value" : "Delete %lld items?"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Excluir %lld itens?"
@@ -1356,7 +1356,7 @@
             "value" : "Delete Pinboard"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Excluir pinboard"
@@ -1372,7 +1372,7 @@
             "value" : "Detect Sensitive Data"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Detectar Dados Sensíveis"
@@ -1388,7 +1388,7 @@
             "value" : "Don't save"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não salvar"
@@ -1404,7 +1404,7 @@
             "value" : "Don't save content copied from the apps below."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não salve conteúdo copiado dos aplicativos abaixo."
@@ -1420,7 +1420,7 @@
             "value" : "Don't save passwords and confidential data when detected."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não salve senhas e dados confidenciais quando detectados."
@@ -1436,7 +1436,7 @@
             "value" : "Don't save temporary data generated by other apps."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não salve dados temporários gerados por outros aplicativos."
@@ -1452,7 +1452,7 @@
             "value" : "Don't warn me again"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não avisar de novo"
@@ -1468,7 +1468,7 @@
             "value" : "Download Version %@…"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Baixar a Versão %@…"
@@ -1484,7 +1484,7 @@
             "value" : "Edit"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Editar"
@@ -1500,7 +1500,7 @@
             "value" : "Edit text"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Editar texto"
@@ -1516,7 +1516,7 @@
             "value" : "Encrypts the Prancheta history. Deleting this key makes the history unreadable."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cifra o histórico da Prancheta. Apagar esta chave torna o histórico ilegível."
@@ -1532,7 +1532,7 @@
             "value" : "Erase after"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apagar depois de"
@@ -1548,7 +1548,7 @@
             "value" : "Erase History"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apagar Histórico"
@@ -1564,7 +1564,7 @@
             "value" : "Erase History…"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apagar Histórico…"
@@ -1580,7 +1580,7 @@
             "value" : "Erase the history?"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apagar o histórico?"
@@ -1596,7 +1596,7 @@
             "value" : "erases in %@"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "apaga em %@"
@@ -1612,7 +1612,7 @@
             "value" : "error %d"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "erro %d"
@@ -1628,7 +1628,7 @@
             "value" : "Everything stays on your Mac. Passwords and sensitive data appear hidden."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fica tudo no seu Mac. Senhas e dados sensíveis aparecem escondidos."
@@ -1644,7 +1644,7 @@
             "value" : "Everything you copy is saved, one shortcut away."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tudo o que você copia fica guardado, a um atalho de distância."
@@ -1660,7 +1660,7 @@
             "value" : "Export failed: %@"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Erro ao exportar: %@"
@@ -1676,7 +1676,7 @@
             "value" : "Export History…"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exportar Histórico…"
@@ -1692,7 +1692,7 @@
             "value" : "Exported %lld items (%@) to “%@”."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exportados %lld itens (%@) para “%@”."
@@ -1708,7 +1708,7 @@
             "value" : "Exporting…"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exportando…"
@@ -1724,7 +1724,7 @@
             "value" : "Favorite"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Favoritar"
@@ -1740,7 +1740,7 @@
             "value" : "Favorite items and those in pinboards stay."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Os itens favoritos e os que estão em pinboards continuam."
@@ -1756,7 +1756,7 @@
             "value" : "Favorites"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Favoritos"
@@ -1772,7 +1772,7 @@
             "value" : "Favorites and items in pinboards stay."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Os favoritos e os itens em pinboards continuam."
@@ -1788,7 +1788,7 @@
             "value" : "Favorites and pinboards for what you use all the time."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Favoritos e pinboards para o que você usa sempre."
@@ -1804,7 +1804,7 @@
             "value" : "Fetches a title and image for the cards. Links identified as local, sensitive or single-use are left out."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Busca título e imagem para os cards. Links identificados como locais, sensíveis ou de uso único ficam de fora."
@@ -1820,7 +1820,7 @@
             "value" : "File"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arquivo"
@@ -1836,7 +1836,7 @@
             "value" : "Filter by type, app, pinboard and date"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Filtrar por tipo, app, quadro e data"
@@ -1852,7 +1852,7 @@
             "value" : "Filters: app:slack · type:image, link, text, file, sensitive · date:today, yesterday, week, month or 12/12 · \"exact phrase\". ↑ ↓ pick a suggestion, ↩ or Tab use it."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Filtros: app:slack · tipo:imagem, link, texto, arquivo, sensível · data:hoje, ontem, semana, mês ou 12/12 · \"frase exata\". ↑ ↓ escolhem a sugestão, ↩ ou Tab usam."
@@ -1868,7 +1868,7 @@
             "value" : "Fix and Allow"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Corrigir e Permitir"
@@ -1884,7 +1884,7 @@
             "value" : "For 1 Hour"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Por 1 hora"
@@ -1900,7 +1900,7 @@
             "value" : "For 15 Minutes"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Por 15 minutos"
@@ -1916,7 +1916,7 @@
             "value" : "For 5 Minutes"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Por 5 minutos"
@@ -1932,7 +1932,7 @@
             "value" : "Forever"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para Sempre"
@@ -1948,7 +1948,7 @@
             "value" : "General"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geral"
@@ -1964,7 +1964,7 @@
             "value" : "Generate Link Previews"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gerar Visualizações de Links"
@@ -1980,7 +1980,7 @@
             "value" : "Get ${count} recent Prancheta items"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Obter ${count} itens recentes da Prancheta"
@@ -1996,7 +1996,7 @@
             "value" : "Get Recent Prancheta Items"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Obter Itens Recentes da Prancheta"
@@ -2012,7 +2012,7 @@
             "value" : "Get Started"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Começar a usar"
@@ -2028,7 +2028,7 @@
             "value" : "Gray"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cinza"
@@ -2044,7 +2044,7 @@
             "value" : "Green"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verde"
@@ -2060,7 +2060,7 @@
             "value" : "Hide and erase later"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esconder e apagar depois"
@@ -2076,7 +2076,7 @@
             "value" : "Hide on the card"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esconder no card"
@@ -2092,7 +2092,7 @@
             "value" : "High (HEIC)"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alta (HEIC)"
@@ -2108,7 +2108,7 @@
             "value" : "History"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Histórico"
@@ -2124,7 +2124,7 @@
             "value" : "History of everything you copy"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Histórico de tudo que você copia"
@@ -2140,7 +2140,7 @@
             "value" : "Hover to see"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Passe o mouse para ver"
@@ -2156,7 +2156,7 @@
             "value" : "Ignore"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ignorar"
@@ -2172,7 +2172,7 @@
             "value" : "Ignore Apps"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ignorar Aplicativos"
@@ -2188,7 +2188,7 @@
             "value" : "Ignore Confidential Content"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ignorar Conteúdo Confidencial"
@@ -2204,7 +2204,7 @@
             "value" : "Ignore Transient Content"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ignorar Conteúdo Transitório"
@@ -2220,7 +2220,7 @@
             "value" : "Image"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Imagem"
@@ -2236,7 +2236,7 @@
             "value" : "Image %@"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Imagem %@"
@@ -2252,7 +2252,7 @@
             "value" : "Image quality"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Qualidade das imagens"
@@ -2268,7 +2268,7 @@
             "value" : "Images take up %@. Past the limit, the oldest images go first; text takes little space and stays. Favorites and pinboards are never erased."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Imagens ocupam %@. Ao passar do limite, as imagens mais antigas saem primeiro; textos ocupam pouco e ficam. Favoritos e pinboards nunca são apagados."
@@ -2284,7 +2284,7 @@
             "value" : "Import"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Importar"
@@ -2300,7 +2300,7 @@
             "value" : "Import Backup…"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Importar Backup…"
@@ -2316,7 +2316,7 @@
             "value" : "Import failed: %@"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Erro ao importar: %@"
@@ -2332,7 +2332,7 @@
             "value" : "Imported %lld items."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Importados %lld itens."
@@ -2348,7 +2348,7 @@
             "value" : "Importing %@ of %@ items · %lld%%"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Importando %@ de %@ itens · %lld%%"
@@ -2364,7 +2364,7 @@
             "value" : "In Favorites"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Favorito"
@@ -2380,7 +2380,7 @@
             "value" : "Include sensitive data in the backup"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Incluir dados sensíveis no backup"
@@ -2396,7 +2396,7 @@
             "value" : "Interactive Link Preview"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prévia interativa de links"
@@ -2412,7 +2412,7 @@
             "value" : "iPhone or iPad"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPhone ou iPad"
@@ -2428,7 +2428,7 @@
             "value" : "It worked! The panel opens in any app. Esc closes it."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Funcionou! A barra abre em qualquer app. Esc fecha."
@@ -2444,7 +2444,7 @@
             "value" : "Item"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Item"
@@ -2460,7 +2460,7 @@
             "value" : "Item Type"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tipo de Item"
@@ -2476,7 +2476,7 @@
             "value" : "Keep History"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Manter Histórico"
@@ -2492,7 +2492,7 @@
             "value" : "Keep images"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Manter imagens"
@@ -2508,7 +2508,7 @@
             "value" : "Keep Running"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continuar Assim"
@@ -2524,7 +2524,7 @@
             "value" : "Keeps the image as it came. Takes more space."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guarda a imagem como veio. Ocupa mais espaço."
@@ -2540,7 +2540,7 @@
             "value" : "Key or token"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chave ou token"
@@ -2556,7 +2556,7 @@
             "value" : "Keys and tokens"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chaves e tokens"
@@ -2572,7 +2572,7 @@
             "value" : "Language"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Idioma"
@@ -2588,7 +2588,7 @@
             "value" : "Last 30 Days"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Últimos 30 dias"
@@ -2604,7 +2604,7 @@
             "value" : "Last 7 Days"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Últimos 7 dias"
@@ -2620,7 +2620,7 @@
             "value" : "Later"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Depois"
@@ -2636,7 +2636,7 @@
             "value" : "Let Prancheta appear to other people when you share your screen."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Permitir que a Prancheta apareça para outras pessoas quando você compartilhar sua tela."
@@ -2652,7 +2652,7 @@
             "value" : "Light Blue"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Azul-claro"
@@ -2668,7 +2668,7 @@
             "value" : "Limit"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limite"
@@ -2684,7 +2684,7 @@
             "value" : "Link"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Link"
@@ -2700,7 +2700,7 @@
             "value" : "Links"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Links"
@@ -2716,7 +2716,7 @@
             "value" : "Look for"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Procurar"
@@ -2732,7 +2732,7 @@
             "value" : "Month"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mês"
@@ -2748,7 +2748,7 @@
             "value" : "More"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mais"
@@ -2764,7 +2764,7 @@
             "value" : "Move the folder %@ somewhere else and open Prancheta again. (%@)"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mova a pasta %@ para outro lugar e abra a Prancheta de novo. (%@)"
@@ -2780,7 +2780,7 @@
             "value" : "Name"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nome"
@@ -2796,7 +2796,7 @@
             "value" : "New Pinboard"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Novo pinboard"
@@ -2812,7 +2812,7 @@
             "value" : "New Pinboard…"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Novo pinboard…"
@@ -2828,7 +2828,7 @@
             "value" : "New Text Item"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Novo Item de Texto"
@@ -2844,7 +2844,7 @@
             "value" : "New text item"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Novo item de texto"
@@ -2860,7 +2860,7 @@
             "value" : "next"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "próximo"
@@ -2876,7 +2876,7 @@
             "value" : "No Accessibility Permission"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sem permissão de Acessibilidade"
@@ -2892,7 +2892,7 @@
             "value" : "No limit"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sem limite"
@@ -2908,7 +2908,7 @@
             "value" : "None"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenhum"
@@ -2924,7 +2924,7 @@
             "value" : "Not Now"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agora Não"
@@ -2940,7 +2940,7 @@
             "value" : "Notes"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notas"
@@ -2956,7 +2956,7 @@
             "value" : "Nothing found for “%@”"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nada encontrado para “%@”"
@@ -2972,7 +2972,7 @@
             "value" : "Notify About New Versions"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avisar sobre Versões Novas"
@@ -2989,7 +2989,7 @@
             "value" : "now"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "agora"
@@ -3005,7 +3005,7 @@
             "value" : "Once a day, checks GitHub for a new version. Only that goes over the network; nothing from your history."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uma vez por dia, olha no GitHub se saiu uma versão nova. Só isso vai pela rede; nada do seu histórico."
@@ -3021,7 +3021,7 @@
             "value" : "Only of Type"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Só do tipo"
@@ -3037,7 +3037,7 @@
             "value" : "Open at Login"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir no Login"
@@ -3053,7 +3053,7 @@
             "value" : "Open History"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir Histórico"
@@ -3069,7 +3069,7 @@
             "value" : "Open in Browser"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir no Navegador"
@@ -3085,7 +3085,7 @@
             "value" : "Open Prancheta History"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir o Histórico da Prancheta"
@@ -3101,7 +3101,7 @@
             "value" : "Open Prancheta with %@"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abra a Prancheta com %@"
@@ -3117,7 +3117,7 @@
             "value" : "Open Release Page"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir Página da Versão"
@@ -3133,7 +3133,7 @@
             "value" : "Open Stack"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir Pilha"
@@ -3149,7 +3149,7 @@
             "value" : "Open System Settings"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir Ajustes"
@@ -3165,7 +3165,7 @@
             "value" : "Open when your Mac starts"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir ao iniciar o Mac"
@@ -3181,7 +3181,7 @@
             "value" : "Opens the history bar, like the keyboard shortcut."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre a barra com o histórico, como o atalho do teclado."
@@ -3197,7 +3197,7 @@
             "value" : "Orange"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Laranja"
@@ -3213,7 +3213,7 @@
             "value" : "Organize your way"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Organize do seu jeito"
@@ -3229,7 +3229,7 @@
             "value" : "Password"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Senha"
@@ -3245,7 +3245,7 @@
             "value" : "Passwords"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Senhas"
@@ -3261,7 +3261,7 @@
             "value" : "Paste %lld Items to %@"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Colar %lld Itens em %@"
@@ -3277,7 +3277,7 @@
             "value" : "Paste as Plain Text"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Colar como Texto Sem Formatação"
@@ -3293,7 +3293,7 @@
             "value" : "Paste Clean Link"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Colar Link Limpo"
@@ -3309,7 +3309,7 @@
             "value" : "Paste Items"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Colar Itens"
@@ -3325,7 +3325,7 @@
             "value" : "Paste the selected items directly into the app you are using right now."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cole os itens selecionados diretamente no aplicativo que você está usando no momento."
@@ -3341,7 +3341,7 @@
             "value" : "Paste to %@"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Colar em %@"
@@ -3357,7 +3357,7 @@
             "value" : "Pastes one of the first 9 items directly"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cola direto um dos 9 primeiros itens"
@@ -3373,7 +3373,7 @@
             "value" : "Pastes without formatting (text only)"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cola sem formatação (só o texto)"
@@ -3389,7 +3389,7 @@
             "value" : "Pause Prancheta"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pausar a Prancheta"
@@ -3405,7 +3405,7 @@
             "value" : "Paused"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pausado"
@@ -3421,7 +3421,7 @@
             "value" : "Paused until %@"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pausado até %@"
@@ -3437,7 +3437,7 @@
             "value" : "Permission granted. When you pick an item, it is pasted into the app you are in."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Permissão concedida. Ao escolher um item, ele é colado no app em que você está."
@@ -3453,7 +3453,7 @@
             "value" : "Pin"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fixar"
@@ -3469,7 +3469,7 @@
             "value" : "Pin to a pinboard, rename, edit, share"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fixar num pinboard, renomear, editar, compartilhar"
@@ -3485,7 +3485,7 @@
             "value" : "Pinboard"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quadro"
@@ -3501,7 +3501,7 @@
             "value" : "Pinboard name"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nome do pinboard"
@@ -3517,7 +3517,7 @@
             "value" : "Pink"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rosa"
@@ -3533,7 +3533,7 @@
             "value" : "Pinned to “%@”"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fixado em “%@”"
@@ -3549,7 +3549,7 @@
             "value" : "Plain Text"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sem formatação"
@@ -3565,7 +3565,7 @@
             "value" : "Plain Text Mode"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modo de Texto Simples"
@@ -3584,7 +3584,7 @@
             "value" : "Prancheta is running from inside the .dmg"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "A Prancheta está rodando de dentro do .dmg"
@@ -3600,7 +3600,7 @@
             "value" : "Prancheta is up to date"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "A Prancheta está atualizada"
@@ -3616,7 +3616,7 @@
             "value" : "Prancheta Item"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Item da Prancheta"
@@ -3632,7 +3632,7 @@
             "value" : "Prancheta Menu"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Menu da Prancheta"
@@ -3648,7 +3648,7 @@
             "value" : "Prancheta needs to access the history key"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "A Prancheta precisa acessar a chave do histórico"
@@ -3664,7 +3664,7 @@
             "value" : "Prancheta Settings"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configurações da Prancheta"
@@ -3680,7 +3680,7 @@
             "value" : "Preview"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pré-visualização"
@@ -3696,7 +3696,7 @@
             "value" : "Previews the selected item at a large size"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pré-visualiza o item selecionado, em tamanho grande"
@@ -3712,7 +3712,7 @@
             "value" : "Privacy"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privacidade"
@@ -3728,7 +3728,7 @@
             "value" : "Private by default"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privado por padrão"
@@ -3744,7 +3744,7 @@
             "value" : "Protecting the history with encryption…"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Protegendo o histórico com criptografia…"
@@ -3760,7 +3760,7 @@
             "value" : "Purple"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Roxo"
@@ -3776,7 +3776,7 @@
             "value" : "Quick Paste"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Colagem Rápida"
@@ -3792,7 +3792,7 @@
             "value" : "Quick tips"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dicas rápidas"
@@ -3808,7 +3808,7 @@
             "value" : "Quit"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sair"
@@ -3824,7 +3824,7 @@
             "value" : "Quit Prancheta"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sair da Prancheta"
@@ -3840,7 +3840,7 @@
             "value" : "Quit, drag Prancheta to the Applications folder (choose Replace if one is already there) and open it from there. That way the app keeps working after you eject the disk."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Feche, arraste a Prancheta para a pasta Aplicativos (escolha Substituir se já houver uma) e abra de lá. Assim o app continua funcionando quando você ejetar o disco."
@@ -3856,7 +3856,7 @@
             "value" : "Reads the text in screenshots and images so they show up in search. It all happens on your Mac."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lê o texto dos prints e imagens para que apareçam na busca. Tudo acontece no seu Mac."
@@ -3872,7 +3872,7 @@
             "value" : "Recent Items"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Itens Recentes"
@@ -3888,7 +3888,7 @@
             "value" : "Recognize Text in Images"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reconhecer Texto em Imagens"
@@ -3904,7 +3904,7 @@
             "value" : "Recognized text: shows up in search"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Texto reconhecido: aparece na busca"
@@ -3920,7 +3920,7 @@
             "value" : "Recognizes passwords, API keys, cards, CPF and CNPJ in what you copy, even when the source app doesn't mark them."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reconhece senhas, chaves de API, cartões, CPF e CNPJ no que você copia, mesmo sem marcação do app de origem."
@@ -3936,7 +3936,7 @@
             "value" : "Red"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vermelho"
@@ -3952,7 +3952,7 @@
             "value" : "Relaunch Now"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reabrir Agora"
@@ -3968,7 +3968,7 @@
             "value" : "Relaunch Prancheta to change the language?"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reabrir a Prancheta para trocar o idioma?"
@@ -3984,7 +3984,7 @@
             "value" : "Remove from Favorites"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remover dos Favoritos"
@@ -4000,7 +4000,7 @@
             "value" : "Remove from the stack"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tirar da pilha"
@@ -4016,7 +4016,7 @@
             "value" : "Remove from “%@”"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remover de “%@”"
@@ -4032,7 +4032,7 @@
             "value" : "Remove shortcut"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remover atalho"
@@ -4048,7 +4048,7 @@
             "value" : "Remove this filter"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tirar este filtro"
@@ -4064,7 +4064,7 @@
             "value" : "Remove Trackers When Copying"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remover Rastreadores ao Copiar"
@@ -4080,7 +4080,7 @@
             "value" : "Rename"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Renomear"
@@ -4096,7 +4096,7 @@
             "value" : "Reset"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Redefinir"
@@ -4112,7 +4112,7 @@
             "value" : "Reset Shortcuts to Defaults…"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Redefinir Atalhos para o Padrão…"
@@ -4128,7 +4128,7 @@
             "value" : "Reset the shortcuts?"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Redefinir os atalhos?"
@@ -4144,7 +4144,7 @@
             "value" : "Resume Now"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retomar Agora"
@@ -4160,7 +4160,7 @@
             "value" : "Returns the latest copied items, newest first."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Devolve os últimos itens copiados, do mais novo para o mais antigo."
@@ -4176,7 +4176,7 @@
             "value" : "Right-click"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Botão direito"
@@ -4192,7 +4192,7 @@
             "value" : "Right-click a card and choose Favorite"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clique com o botão direito num card e escolha Favoritar"
@@ -4208,7 +4208,7 @@
             "value" : "Right-click a card and choose Pin"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clique com o botão direito num card e escolha Adicionar ao pinboard"
@@ -4224,7 +4224,7 @@
             "value" : "Same as history"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Igual ao histórico"
@@ -4240,7 +4240,7 @@
             "value" : "Same resolution, about %lld%% smaller. No visible difference in screenshots."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mesma resolução, uns %lld%% menor. Diferença imperceptível em prints."
@@ -4256,7 +4256,7 @@
             "value" : "Save"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salvar"
@@ -4272,7 +4272,7 @@
             "value" : "Save ${text} to Prancheta"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salvar ${text} na Prancheta"
@@ -4288,7 +4288,7 @@
             "value" : "Save Text"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salvar Texto"
@@ -4304,7 +4304,7 @@
             "value" : "Save Text to Prancheta"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salvar Texto na Prancheta"
@@ -4320,7 +4320,7 @@
             "value" : "Search"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Busca"
@@ -4336,7 +4336,7 @@
             "value" : "Search  (app:  type:  date:)"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscar  (app:  tipo:  data:)"
@@ -4352,7 +4352,7 @@
             "value" : "Search filters, like app:Slack or type:image"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Filtros na busca, como app:Slack ou tipo:imagem"
@@ -4368,7 +4368,7 @@
             "value" : "Search Prancheta"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscar na Prancheta"
@@ -4384,7 +4384,7 @@
             "value" : "Search Prancheta for ${query}"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscar ${query} na Prancheta"
@@ -4400,7 +4400,7 @@
             "value" : "Searches the history. Accepts the bar's filters: app:slack, type:image, date:today, \"exact phrase\"."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Procura no histórico. Aceita os filtros da barra: app:slack, tipo:imagem, data:hoje, \"frase exata\"."
@@ -4416,7 +4416,7 @@
             "value" : "Sensitive"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sensível"
@@ -4432,7 +4432,7 @@
             "value" : "Sensitive Data"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dados Sensíveis"
@@ -4448,7 +4448,7 @@
             "value" : "Sensitive items appear hidden (hover to see them). Favoriting or pinning to a pinboard keeps them from being erased. When an item is erased, the clipboard is cleared too if it still holds it."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Itens sensíveis aparecem escondidos (passe o mouse para ver). Favoritar ou fixar num pinboard impede que se apaguem. Ao apagar, a área de transferência também é limpa se o item ainda estiver nela."
@@ -4464,7 +4464,7 @@
             "value" : "Set up in 1 minute"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configure em 1 minuto"
@@ -4480,7 +4480,7 @@
             "value" : "Settings…"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configurações…"
@@ -4496,7 +4496,7 @@
             "value" : "Share"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compartilhar"
@@ -4512,7 +4512,7 @@
             "value" : "Shortcuts"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atalhos"
@@ -4528,7 +4528,7 @@
             "value" : "Show Applications"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar Aplicativos"
@@ -4544,7 +4544,7 @@
             "value" : "Show During Screen Sharing"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar durante o compartilhamento de tela"
@@ -4560,7 +4560,7 @@
             "value" : "Show in Finder"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar no Finder"
@@ -4576,7 +4576,7 @@
             "value" : "Show Next Pinboard"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar Próximo Pinboard"
@@ -4592,7 +4592,7 @@
             "value" : "Show Previous Pinboard"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar Pinboard Anterior"
@@ -4608,7 +4608,7 @@
             "value" : "Shrinks large images to 2000 px on the longer side. About %lld%% smaller."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reduz imagens grandes para 2000 px no lado maior. Uns %lld%% menor."
@@ -4624,7 +4624,7 @@
             "value" : "Sound Effects"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Efeitos Sonoros"
@@ -4640,7 +4640,7 @@
             "value" : "Source App"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "App de Origem"
@@ -4656,7 +4656,7 @@
             "value" : "Space"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Espaço"
@@ -4672,7 +4672,7 @@
             "value" : "Stack"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pilha"
@@ -4688,7 +4688,7 @@
             "value" : "Stack: copy several things and paste them one at a time with ⌘V"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pilha: copie várias coisas e cole uma por vez com ⌘V"
@@ -4704,7 +4704,7 @@
             "value" : "Start New History"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Começar Histórico Novo"
@@ -4720,7 +4720,7 @@
             "value" : "Storage"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Armazenamento"
@@ -4736,7 +4736,7 @@
             "value" : "Storage limit"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limite de espaço"
@@ -4752,7 +4752,7 @@
             "value" : "Strips utm_*, fbclid, gclid and the like, and unwraps Facebook, Instagram and Google links. Leave it off if you copy campaign links on purpose; “Paste Clean Link” stays in the right-click menu."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tira utm_*, fbclid, gclid e similares, e desembrulha links do Facebook, Instagram e Google. Deixe desligado se você copia links de campanha de propósito; “Colar Link Limpo” continua no botão direito."
@@ -4769,7 +4769,7 @@
             "value" : "System"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sistema"
@@ -4785,7 +4785,7 @@
             "value" : "Text"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Texto"
@@ -4801,7 +4801,7 @@
             "value" : "Text in Image"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Texto na imagem"
@@ -4817,7 +4817,7 @@
             "value" : "Text with a key or token"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Texto com chave ou token"
@@ -4833,7 +4833,7 @@
             "value" : "Text, links, images and files, with search even inside screenshots."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Textos, links, imagens e arquivos, com busca até dentro dos prints."
@@ -4849,7 +4849,7 @@
             "value" : "That item is no longer in Prancheta."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esse item não está mais na Prancheta."
@@ -4865,7 +4865,7 @@
             "value" : "That way your history keeps being saved."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Assim o histórico nunca para de ser guardado."
@@ -4881,7 +4881,7 @@
             "value" : "The backup is a .zip file with your whole history, favorites and pinboards. Importing merges it with what is already here, without duplicates."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "O backup é um arquivo .zip com todo o histórico, favoritos e pinboards. Importar junta com o que já existe, sem duplicar."
@@ -4897,7 +4897,7 @@
             "value" : "The file is no longer available"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "O arquivo não está mais disponível"
@@ -4913,7 +4913,7 @@
             "value" : "the front app"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "app da frente"
@@ -4929,7 +4929,7 @@
             "value" : "The history is encrypted with a key kept in the macOS Keychain. When macOS asks, type your Mac password and choose “Always Allow”. (%@)"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "O histórico é cifrado com uma chave guardada nas Chaves do macOS. Quando o macOS perguntar, digite a senha do Mac e escolha “Permitir Sempre”. (%@)"
@@ -4945,7 +4945,7 @@
             "value" : "The key that protects the history was not found in Keychain."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "A chave que protege o histórico não foi encontrada nas Chaves."
@@ -4961,7 +4961,7 @@
             "value" : "The new language is used the next time Prancheta opens."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "O novo idioma passa a valer quando a Prancheta abrir de novo."
@@ -4977,7 +4977,7 @@
             "value" : "The page's process ended."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "O processo da página foi encerrado."
@@ -4993,7 +4993,7 @@
             "value" : "The Prancheta key in Keychain is not the one that protected this history."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "A chave da Prancheta nas Chaves não é a que protegeu este histórico."
@@ -5009,7 +5009,7 @@
             "value" : "the shortcut"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "o atalho"
@@ -5025,7 +5025,7 @@
             "value" : "The site doesn't allow showing this content."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "O site não permite exibir este conteúdo."
@@ -5041,7 +5041,7 @@
             "value" : "The stack can't see ⌘V to move on."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "A pilha não percebe o ⌘V para avançar."
@@ -5057,7 +5057,7 @@
             "value" : "The text is empty."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "O texto está vazio."
@@ -5073,7 +5073,7 @@
             "value" : "There are %lld other copies of Prancheta on this Mac"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Há %lld outras cópias da Prancheta neste Mac"
@@ -5089,7 +5089,7 @@
             "value" : "There is another copy of Prancheta on this Mac"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Há outra cópia da Prancheta neste Mac"
@@ -5105,7 +5105,7 @@
             "value" : "There is no text to save."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não há texto para salvar."
@@ -5121,7 +5121,7 @@
             "value" : "This can't be undone. Items in favorites or pinboards are removed from there too."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não dá para desfazer. Se algum estiver em favoritos ou pinboards, ele também sai de lá."
@@ -5137,7 +5137,7 @@
             "value" : "This destination doesn't allow a preview."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este destino não permite prévia."
@@ -5153,7 +5153,7 @@
             "value" : "This file is not a Prancheta backup."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este arquivo não é um backup da Prancheta."
@@ -5169,7 +5169,7 @@
             "value" : "This item is not an image."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este item não é uma imagem."
@@ -5185,7 +5185,7 @@
             "value" : "Timed out."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tempo de espera esgotado."
@@ -5201,7 +5201,7 @@
             "value" : "Title and Image Only"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Só título e imagem"
@@ -5217,7 +5217,7 @@
             "value" : "To Active App"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para Aplicativo Ativo"
@@ -5233,7 +5233,7 @@
             "value" : "To Clipboard"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para a Área de Transferência"
@@ -5249,7 +5249,7 @@
             "value" : "To paste directly, Prancheta needs the Accessibility permission. If it already shows as on in System Settings, the permission belongs to an earlier version of the app and macOS doesn't apply it to this one.\n\n“Fix and Allow” clears the old entry and asks for the permission again."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para colar direto, a Prancheta precisa da permissão de Acessibilidade. Se ela já aparece ligada em Ajustes, a permissão é de uma versão anterior do app e o macOS não a aplica a esta.\n\n“Corrigir e Permitir” limpa a entrada antiga e pede a permissão de novo."
@@ -5265,7 +5265,7 @@
             "value" : "To paste into the app you are in, macOS asks for the Accessibility permission. Without it, the item is only copied."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para colar no app em que você está, o macOS pede a permissão de Acessibilidade. Sem ela, o item só é copiado."
@@ -5281,7 +5281,7 @@
             "value" : "Today"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hoje"
@@ -5297,7 +5297,7 @@
             "value" : "Try Again"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tentar de Novo"
@@ -5313,7 +5313,7 @@
             "value" : "Try it now: press %@. It works in any app."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Experimente agora: aperte %@. Funciona em qualquer app."
@@ -5329,7 +5329,7 @@
             "value" : "Turn On Interactive Preview"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ativar prévia interativa"
@@ -5345,7 +5345,7 @@
             "value" : "Two copies open at the same time compete for the clipboard and the shortcut. Quit and delete the one you don't want to use; the history and settings are the same in both."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Duas cópias abertas ao mesmo tempo disputam a área de transferência e o atalho. Feche e apague a que você não quer usar; o histórico e as configurações são os mesmos nas duas."
@@ -5361,7 +5361,7 @@
             "value" : "Type"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tipo"
@@ -5377,7 +5377,7 @@
             "value" : "Type the shortcut…"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Digite o atalho…"
@@ -5393,7 +5393,7 @@
             "value" : "Unpacking the file…"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descompactando o arquivo…"
@@ -5409,7 +5409,7 @@
             "value" : "Until I Resume"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Até eu retomar"
@@ -5425,7 +5425,7 @@
             "value" : "Untitled"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sem Título"
@@ -5441,7 +5441,7 @@
             "value" : "Version %@"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Versão %@"
@@ -5457,7 +5457,7 @@
             "value" : "Version %@ is available"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "A versão %@ está disponível"
@@ -5473,7 +5473,7 @@
             "value" : "Video preview"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prévia do vídeo"
@@ -5489,7 +5489,7 @@
             "value" : "Week"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Semana"
@@ -5505,7 +5505,7 @@
             "value" : "Welcome and Tips"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Boas-vindas e Dicas"
@@ -5521,7 +5521,7 @@
             "value" : "Welcome to Prancheta"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Boas-vindas à Prancheta"
@@ -5537,7 +5537,7 @@
             "value" : "When detected"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ao detectar"
@@ -5553,7 +5553,7 @@
             "value" : "When you open the preview or rest 0.5 s on another link, the site and third parties may get a visit."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ao abrir a prévia ou parar 0,5 s em outro link, o site e terceiros podem receber uma visita."
@@ -5569,7 +5569,7 @@
             "value" : "With Space, loads the full page. The site and third parties may get a visit when you open it or rest for half a second on another link. Videos play only with a click."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Com Espaço, carrega a página completa. O site e terceiros podem receber uma visita ao abrir ou parar por meio segundo em outro link. Vídeos só tocam com um clique."
@@ -5585,7 +5585,7 @@
             "value" : "Without it, the current history can't be read. You can quit and restore the key (for example, from a Keychain backup) or start a new history; the current one goes to the Trash."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sem ela, o histórico atual não pode ser lido. Você pode sair e restaurar a chave (por exemplo, de um backup das Chaves) ou começar um histórico novo; o atual vai para o Lixo."
@@ -5601,7 +5601,7 @@
             "value" : "Without the Accessibility permission, the item is only copied (you paste with ⌘V)."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sem a permissão de Acessibilidade, o item é só copiado (você cola com ⌘V)."
@@ -5617,7 +5617,7 @@
             "value" : "Without the key, the history can't be protected. (%@)"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sem a chave, o histórico não pode ser protegido. (%@)"
@@ -5633,7 +5633,7 @@
             "value" : "Year"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ano"
@@ -5649,7 +5649,7 @@
             "value" : "Yellow"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Amarelo"
@@ -5665,7 +5665,7 @@
             "value" : "Yesterday"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ontem"
@@ -5681,7 +5681,7 @@
             "value" : "You can change all of this in Settings (⌘,)."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tudo isso pode ser mudado em Configurações (⌘,)."
@@ -5697,7 +5697,7 @@
             "value" : "You have %@ items (%@)"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Você tem %@ itens (%@)"
@@ -5713,7 +5713,7 @@
             "value" : "You have %@. Download the new .dmg from the release page and drag Prancheta to Applications, choosing Replace. Your history stays."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Você está na %@. Baixe o novo .dmg na página da versão e arraste a Prancheta para Aplicativos, escolhendo Substituir. Seu histórico continua."
@@ -5729,7 +5729,7 @@
             "value" : "You have version %@, the latest."
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Você está na versão %@, a mais recente."
@@ -5745,7 +5745,7 @@
             "value" : "• %@ (version %@), in %@"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "• %@ (versão %@), em %@"
@@ -5761,7 +5761,7 @@
             "value" : "↩ paste   ⌘C copy   ⌫ delete   esc cancel"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "↩ cola   ⌘C copia   ⌫ exclui   esc cancela"
@@ -5777,7 +5777,7 @@
             "value" : "⌘V pastes the next one"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "⌘V cola o próximo"
@@ -5793,7 +5793,7 @@
             "value" : "⌘V pastes the next one · %@ closes the stack"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "⌘V cola o próximo · %@ fecha a pilha"
@@ -5809,7 +5809,7 @@
             "value" : "⌘↩ saves"
           }
         },
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "⌘↩ salva"

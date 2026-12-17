@@ -3,7 +3,7 @@
   "strings" : {
     "Fine" : {
       "localizations" : {
-        "pt-BR" : {
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Certo"

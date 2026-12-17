@@ -90,7 +90,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
-				"pt-BR",
+				pt,
 				Base,
 			);
 			mainGroup = A10000000000000000000004;
