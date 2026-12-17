@@ -1,7 +1,7 @@
 #!/usr/bin/env swift
 // Draw the Prancheta icon in code and build AppIcon.appiconset.
 //
-// Usage: swift scripts/gerar-icone.swift [appiconset-folder] [--preview file.png]
+// Usage: swift scripts/generate-icon.swift [appiconset-folder] [--preview file.png]
 // Without arguments, write to Prancheta/Assets.xcassets/AppIcon.appiconset.
 
 import AppKit
