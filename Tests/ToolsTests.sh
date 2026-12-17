@@ -87,6 +87,18 @@ expect_failure "message check joins Swift arguments" "Portuguese.swift:12:" \
 expect_failure "comment check scans Swift interpolation comments" "Portuguese.swift:13:" \
     python3 Tools/check-comments.py "$FIXTURES/comments/Portuguese.swift"
 
+# Every tracked shell script must start with a #! line: without one, zsh (the macOS
+# default shell) runs it with sh and bash-only syntax breaks.
+missing=$(git ls-files '*.sh' '*.zsh' | while IFS= read -r script; do
+    [ "$(head -c 2 "$script")" = "#!" ] || echo "$script"
+done)
+if [ -z "$missing" ]; then
+    echo "✅ every shell script has a shebang"
+else
+    echo "❌ every shell script has a shebang (missing: $missing)"
+    failures=$((failures + 1))
+fi
+
 echo
 if [ "$failures" -eq 0 ]; then echo "All tool tests passed"; else echo "$failures tool test(s) failed"; fi
 exit $(( failures > 0 ))
