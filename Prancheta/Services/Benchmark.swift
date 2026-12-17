@@ -2,6 +2,9 @@ import AppKit
 import SwiftData
 import SwiftUI
 
+// Development only, like the --medir-desempenho command that runs it: it reads the
+// decrypted history, and it keeps the released app free of this code.
+#if DEBUG || DEV_TOOLS
 /// Measure performance with the current database: `Prancheta --medir-desempenho`.
 /// Use with PRANCHETA_STORE_DIR pointing to a test database.
 enum Benchmark {
@@ -190,3 +193,4 @@ extension ProcessInfo {
         return result == KERN_SUCCESS ? Double(info.phys_footprint) / 1_048_576 : 0
     }
 }
+#endif
