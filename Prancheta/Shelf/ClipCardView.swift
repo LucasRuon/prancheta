@@ -1,20 +1,20 @@
 import SwiftUI
 
-/// Um card do histórico: cabeçalho na cor do app de origem, conteúdo e rodapé.
+/// A history card: header in the source app's color, content and footer.
 struct ClipCardView: View {
     let item: ClipItem
     let isSelected: Bool
-    /// Posição na seleção múltipla (1, 2, 3…): a ordem em que os itens serão colados.
+    /// Position in multiple selection (1, 2, 3…): the order items will be pasted.
     var selectionNumber: Int?
     let shortcutLabel: String?
-    /// O nome está sendo editado no próprio cabeçalho.
+    /// The name is being edited in the header itself.
     var isRenaming = false
     var onRename: (String) -> Void = { _ in }
 
     static let size = CGSize(width: 230, height: 272)
     private let corner: CGFloat = 12
 
-    /// Dado sensível fica escondido até o mouse passar por cima.
+    /// Sensitive data stays hidden until the mouse hovers over it.
     @State private var isHovering = false
 
     var body: some View {
@@ -45,13 +45,13 @@ struct ClipCardView: View {
         .shadow(color: .black.opacity(0.3), radius: 6, y: 3)
         .contentShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
         .onHover { isHovering = $0 }
-        // Links copiados antes desta versão buscam a prévia quando aparecem.
+        // Links copied before this version fetch their previews when shown.
         .task {
             if item.sensitiveKind == nil { LinkPreviewService.shared.fetchIfNeeded(item) }
         }
     }
 
-    // MARK: - Cabeçalho
+    // MARK: - Header
 
     private var header: some View {
         let colors = AppIconCache.colors(for: item.sourceAppBundleID)
@@ -72,7 +72,7 @@ struct ClipCardView: View {
                         .lineLimit(1)
                 }
             }
-            // Atualiza o "há X minutos" a cada 30 segundos.
+            // Update "X minutes ago" every 30 seconds.
             TimelineView(.periodic(from: .now, by: 30)) { _ in
                 Text(RelativeTime.string(for: item.createdAt))
                     .font(.system(size: 11))
@@ -97,7 +97,7 @@ struct ClipCardView: View {
         .clipped()
     }
 
-    // MARK: - Conteúdo
+    // MARK: - Content
 
     @ViewBuilder
     private var content: some View {
@@ -132,7 +132,7 @@ struct ClipCardView: View {
                 .padding(10)
 
         case .link:
-            // Imagem da página em cima; título e endereço embaixo.
+            // Page image above; title and address below.
             VStack(alignment: .leading, spacing: 0) {
                 Color.black.opacity(0.25).overlay {
                     if let image = Thumbnails.linkImage(for: item) {
@@ -173,7 +173,7 @@ struct ClipCardView: View {
             }
 
         case .image:
-            // Xadrez atrás, para enxergar as partes transparentes.
+            // Checkerboard behind, to reveal transparent areas.
             ZStack {
                 Checkerboard()
                 if let image = Thumbnails.image(for: item) {
@@ -188,7 +188,7 @@ struct ClipCardView: View {
         case .file:
             let urls = item.fileURLs
             if urls.count == 1, let image = Thumbnails.fileImage(at: urls[0]) {
-                // Arquivo de imagem: mostra a própria imagem.
+                // Image file: show the image itself.
                 ZStack {
                     Checkerboard()
                     Image(nsImage: image)
@@ -230,12 +230,12 @@ struct ClipCardView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    // MARK: - Rodapé
+    // MARK: - Footer
 
     private var footer: some View {
         ZStack {
             if let expiresAt = item.expiresAt {
-                // Contagem regressiva até o item se apagar.
+                // Countdown until the item deletes itself.
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     Label(Self.countdown(until: expiresAt, now: context.date), systemImage: "timer")
                         .font(.system(size: 11, weight: .medium))
@@ -250,7 +250,7 @@ struct ClipCardView: View {
             }
 
             HStack(spacing: 3) {
-                // Bolinhas com a cor dos pinboards em que o item está.
+                // Dots in the colors of pinboards containing the item.
                 ForEach(item.pinboards.prefix(4)) { pinboard in
                     Circle().fill(Color(hex: pinboard.colorHex)).frame(width: 7, height: 7)
                 }
@@ -272,7 +272,7 @@ struct ClipCardView: View {
         .frame(height: 28)
     }
 
-    /// "developer.apple.com/swiftui", sem o "https://www.".
+    /// "developer.apple.com/swiftui", without "https://www.".
     private var displayAddress: String {
         guard let url = item.linkURL, let host = url.host() else { return item.text }
         let shortHost = host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
@@ -280,7 +280,7 @@ struct ClipCardView: View {
         return shortHost + path
     }
 
-    /// "apaga em 4:32"
+    /// "deletes in 4:32"
     static func countdown(until date: Date, now: Date) -> String {
         let seconds = max(Int(date.timeIntervalSince(now)), 0)
         let time = "\(seconds / 60):" + String(format: "%02d", seconds % 60)

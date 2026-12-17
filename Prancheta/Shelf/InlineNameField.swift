@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Campo de nome que aparece no lugar do texto (cabeçalho do card, aba do pinboard).
-/// Já nasce com o texto selecionado; Enter ou clicar fora confirmam. O Esc é
-/// tratado pelo painel, que sai do modo de edição antes de o campo confirmar.
+/// Name field replacing the text (card header, pinboard tab).
+/// Starts with the text selected; Enter or clicking outside confirms. Esc is
+/// handled by the panel, which leaves editing mode before the field confirms.
 struct InlineNameField: View {
     let initialText: String
     let placeholder: String
@@ -22,7 +22,7 @@ struct InlineNameField: View {
             .onSubmit(finish)
             .onAppear {
                 text = initialText
-                // Foco no próximo ciclo: assim o campo seleciona o texto inteiro.
+                // Focus on the next cycle, so the field selects all its text.
                 DispatchQueue.main.async { focused = true }
             }
             .onChange(of: focused) { _, isFocused in

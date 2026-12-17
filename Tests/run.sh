@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Compila os arquivos de lógica pura do app junto com os testes e roda.
+# Compile the app's pure logic files with the tests and run them.
 set -e
 cd "$(dirname "$0")/.."
 /bin/bash Tests/InstallerTests.sh

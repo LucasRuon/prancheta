@@ -2,14 +2,14 @@ import AppKit
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // A chave que cifra o histórico vem antes de qualquer acesso ao banco.
+        // Load the history encryption key before any database access.
         _ = HistoryKey.current
 
-        // Modo linha de comando: exporta ou importa um backup e sai.
+        // Command-line mode: export or import a backup and exit.
         if runCommandLineIfRequested() { return }
 
-        // Histórico de versões anteriores: cifra o que estava em texto puro
-        // antes de começar a capturar.
+        // History from earlier versions: encrypt any plaintext
+        // before starting capture.
         Task { @MainActor in
             await HistoryEncryption.migrateIfNeeded()
             self.startApp()
@@ -18,12 +18,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func startApp() {
         ClipboardMonitor.shared.start()
-        NSApp.servicesProvider = ServicesProvider.shared // Serviços → Salvar na Prancheta
-        OCRService.shared.enqueuePending() // imagens que ainda não foram lidas
+        NSApp.servicesProvider = ServicesProvider.shared // Services → Save to Prancheta
+        OCRService.shared.enqueuePending() // images that have not been read yet
         PanelController.shared.setup()
-        // Atalho global de abrir a barra (padrão ⇧⌘V, muda em Configurações → Atalhos).
+        // Global shortcut to open the shelf (default ⇧⌘V, changed in Settings → Shortcuts).
         HotKeyCenter.shared.reload()
-        // Primeira abertura: boas-vindas e configuração inicial.
+        // First launch: welcome and initial setup.
         WelcomeWindowController.shared.showIfNeeded()
         UpdateChecker.shared.start()
         InstallChecker.runAfterLaunch()
@@ -33,12 +33,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         OCRService.shared.flush()
     }
 
-    /// Prancheta --importar arquivo.zip
+    /// Prancheta --importar file.zip
     ///
-    /// Os comandos que leem o histórico (--exportar, --capturar-telas,
-    /// --medir-desempenho) só existem em builds de desenvolvimento (Debug ou
-    /// com DEV_TOOLS). No app publicado, qualquer programa poderia rodá-los e
-    /// levar o histórico decifrado, sem passar pelo aviso das Chaves.
+    /// Commands that read history (--exportar, --capturar-telas,
+    /// --medir-desempenho) only exist in development builds (Debug or
+    /// with DEV_TOOLS). In the released app, any program could run them and
+    /// take the decrypted history without going through the Keychain prompt.
     private func runCommandLineIfRequested() -> Bool {
         let arguments = CommandLine.arguments
         func value(after flag: String) -> URL? {
@@ -72,7 +72,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             exit(0)
         }
 
-        // Cifra o banco (como na abertura normal) e sai. Para testar com PRANCHETA_STORE_DIR.
+        // Encrypt the database (as on normal launch) and exit. For testing with PRANCHETA_STORE_DIR.
         if arguments.contains("--cifrar-historico") {
             Task { @MainActor in
                 let start = Date()

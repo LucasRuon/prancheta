@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Moldura comum das janelinhas de edição.
+/// Shared frame for the small editing windows.
 private struct ModalCard<Content: View>: View {
     let title: LocalizedStringKey
     var width: CGFloat = 360

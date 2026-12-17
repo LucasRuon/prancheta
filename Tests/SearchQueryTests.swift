@@ -1,7 +1,7 @@
 import Foundation
 
 func runSearchQueryTests() {
-    section("Filtros da busca")
+    section("Search filters")
 
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = TimeZone(identifier: "America/Sao_Paulo")!
@@ -11,76 +11,76 @@ func runSearchQueryTests() {
         calendar.date(from: DateComponents(year: 2026, month: m, day: d, hour: h))!
     }
 
-    // Interpretação
+    // Parsing
     let q1 = parse("app:slack tipo:imagem erro")
     expect(q1.apps, ["slack"], "app:slack")
     expect(q1.types, ["image"], "tipo:imagem")
-    expect(q1.terms, ["erro"], "palavra livre")
+    expect(q1.terms, ["erro"], "free word")
 
     let q2 = parse("app:\"Google Chrome\" \"frase exata\"")
-    expect(q2.apps, ["Google Chrome"], "app entre aspas")
-    expect(q2.terms, ["frase exata"], "frase entre aspas")
+    expect(q2.apps, ["Google Chrome"], "quoted app")
+    expect(q2.terms, ["frase exata"], "quoted phrase")
 
-    expect(parse("TIPO:Imagens").types, ["image"], "maiúsculas e plural")
-    expect(parse("tipo:sensível").types, ["sensitive"], "tipo:sensível (com acento)")
+    expect(parse("TIPO:Imagens").types, ["image"], "uppercase and plural")
+    expect(parse("tipo:sensível").types, ["sensitive"], "accented sensitive type alias")
     expect(parse("tipo:senha").types, ["sensitive"], "tipo:senha")
-    expect(parse("https://site.com/a").terms, ["https://site.com/a"], "link não vira filtro")
-    expect(parse("reunião 10:30").terms, ["reunião", "10:30"], "horário não vira filtro")
-    expect(parse("tipo:banana").terms, ["tipo:banana"], "tipo desconhecido vira palavra")
-    expect(parse("app:").isEmpty, true, "app: sem valor (digitando) não filtra")
-    expect(parse("app:slack data:hoje").filters.map(\.label), ["App: slack", "Data: hoje"], "etiquetas")
+    expect(parse("https://site.com/a").terms, ["https://site.com/a"], "link does not become a filter")
+    expect(parse("reunião 10:30").terms, ["reunião", "10:30"], "time does not become a filter")
+    expect(parse("tipo:banana").terms, ["tipo:banana"], "unknown type becomes a word")
+    expect(parse("app:").isEmpty, true, "app: without a value (typing) does not filter")
+    expect(parse("app:slack data:hoje").filters.map(\.label), ["App: slack", "Data: hoje"], "labels")
 
-    // Quadro (pinboard)
+    // Board (pinboard)
     let quadro = parse("quadro:\"Links úteis\" erro")
-    expect(quadro.boards, ["Links úteis"], "quadro entre aspas")
-    expect(quadro.matchesBoard(names: ["links uteis"]), true, "quadro sem acento e maiúscula")
-    expect(quadro.matchesBoard(names: ["Outro"]), false, "quadro diferente")
-    expect(parse("").matchesBoard(names: []), true, "sem quadro não filtra")
+    expect(quadro.boards, ["Links úteis"], "quoted board")
+    expect(quadro.matchesBoard(names: ["links uteis"]), true, "board without accents and uppercase")
+    expect(quadro.matchesBoard(names: ["Outro"]), false, "different board")
+    expect(parse("").matchesBoard(names: []), true, "no board does not filter")
 
-    // Datas
+    // Dates
     let hoje = parse("data:hoje")
-    expect(hoje.matchesDate(day(14, 12, 1)), true, "data:hoje inclui 00h de hoje")
-    expect(hoje.matchesDate(day(13, 12, 23)), false, "data:hoje exclui ontem 23h")
+    expect(hoje.matchesDate(day(14, 12, 1)), true, "data:hoje includes today's early hours")
+    expect(hoje.matchesDate(day(13, 12, 23)), false, "data:hoje excludes yesterday at 23:00")
     expect(parse("data:ontem").matchesDate(day(13)), true, "data:ontem")
-    expect(parse("data:semana").matchesDate(day(8)), true, "data:semana inclui 6 dias atrás")
-    expect(parse("data:semana").matchesDate(day(7)), false, "data:semana exclui 7 dias atrás")
-    expect(parse("data:mês").matchesDate(day(20, 11)), true, "data:mês (com acento)")
+    expect(parse("data:semana").matchesDate(day(8)), true, "data:semana includes 6 days ago")
+    expect(parse("data:semana").matchesDate(day(7)), false, "data:semana excludes 7 days ago")
+    expect(parse("data:mês").matchesDate(day(20, 11)), true, "accented month alias")
     expect(parse("data:12/12").matchesDate(day(12)), true, "data:12/12")
-    expect(parse("data:12/12").matchesDate(day(13)), false, "data:12/12 exclui dia 13")
+    expect(parse("data:12/12").matchesDate(day(13)), false, "data:12/12 excludes day 13")
     expect(parse("data:2026-12-01").matchesDate(day(1)), true, "data:2026-12-01")
-    expect(parse("data:31/02").dateRanges.isEmpty, true, "data inválida não filtra")
+    expect(parse("data:31/02").dateRanges.isEmpty, true, "invalid date does not filter")
 
-    // Conferência de itens
+    // Item matching
     let q3 = parse("pedido aprovado")
-    expect(q3.matchesTerms(in: ["Pedido nº 48213", nil, "foi APROVADO"]), true, "todas as palavras, campos diferentes")
-    expect(q3.matchesTerms(in: ["Pedido nº 48213"]), false, "falta uma palavra")
-    expect(parse("reuniao").matchesTerms(in: ["Reunião às 10h"]), true, "sem acento acha com acento")
-    expect(parse("app:chrome").matchesApp(name: "Google Chrome", bundleID: "com.google.Chrome"), true, "app pelo nome")
-    expect(parse("app:slack").matchesApp(name: "Google Chrome", bundleID: nil), false, "app diferente")
-    expect(parse("app:slack app:chrome").matchesApp(name: "Slack", bundleID: nil), true, "vários app: (qualquer um)")
-    expect(parse("tipo:sensivel").matchesType("text", isSensitive: true), true, "tipo:sensível num texto sensível")
+    expect(q3.matchesTerms(in: ["Pedido nº 48213", nil, "foi APROVADO"]), true, "all words, different fields")
+    expect(q3.matchesTerms(in: ["Pedido nº 48213"]), false, "missing a word")
+    expect(parse("reuniao").matchesTerms(in: ["Reunião às 10h"]), true, "unaccented query finds accented text")
+    expect(parse("app:chrome").matchesApp(name: "Google Chrome", bundleID: "com.google.Chrome"), true, "app by name")
+    expect(parse("app:slack").matchesApp(name: "Google Chrome", bundleID: nil), false, "different app")
+    expect(parse("app:slack app:chrome").matchesApp(name: "Slack", bundleID: nil), true, "multiple app: filters (any match)")
+    expect(parse("tipo:sensivel").matchesType("text", isSensitive: true), true, "sensitive type alias matches sensitive text")
 
-    // Índice de busca (o caminho rápido)
+    // Search index (the fast path)
     let index = SearchQuery.buildIndex(["Reunião às 10h com o Cliente", nil, "Slack", "Pedido nº 48213 APROVADO"])
-    expect(index.contains("reuniao"), true, "índice sem acento e em minúsculas")
-    expect(parse("Reunião cliente").matchesTerms(inIndex: index), true, "índice: palavras com acento e maiúscula")
-    expect(parse("aprovado slack").matchesTerms(inIndex: index), true, "índice: campos diferentes")
-    expect(parse("aprovado faturado").matchesTerms(inIndex: index), false, "índice: falta uma palavra")
-    expect(parse("\"às 10h com\"").matchesTerms(inIndex: index), true, "índice: frase exata")
-    expect(parse("app:slack").matchesTerms(inIndex: index), true, "índice: sem palavras livres, aceita")
+    expect(index.contains("reuniao"), true, "index is unaccented and lowercase")
+    expect(parse("Reunião cliente").matchesTerms(inIndex: index), true, "index: accented and uppercase words")
+    expect(parse("aprovado slack").matchesTerms(inIndex: index), true, "index: different fields")
+    expect(parse("aprovado faturado").matchesTerms(inIndex: index), false, "index: missing a word")
+    expect(parse("\"às 10h com\"").matchesTerms(inIndex: index), true, "index: exact phrase")
+    expect(parse("app:slack").matchesTerms(inIndex: index), true, "index: accepts without free words")
 
-    // Sugestões
+    // Suggestions
     let apps = ["Slack", "Safari", "Google Chrome", "Ghostty"]
     expect(SearchQuery.suggestions(for: "erro app:s", apps: apps)?.options ?? [],
-           ["app:Slack ", "app:Safari "], "sugere apps que começam com s")
+           ["app:Slack ", "app:Safari "], "suggests apps starting with s")
     expect(SearchQuery.suggestions(for: "app:goo", apps: apps)?.options ?? [],
-           ["app:\"Google Chrome\" "], "nome com espaço vem entre aspas")
+           ["app:\"Google Chrome\" "], "name containing a space is quoted")
     expect(SearchQuery.suggestions(for: "app:chr", apps: apps)?.options ?? [],
-           ["app:\"Google Chrome\" "], "trecho no meio do nome (2+ letras)")
-    expect(SearchQuery.suggestions(for: "tipo:im", apps: apps)?.options ?? [], ["tipo:imagem "], "sugere tipo")
-    expect(SearchQuery.suggestions(for: "data:", apps: apps)?.options.count ?? 0, 4, "data: lista as 4 opções")
-    expect(SearchQuery.suggestions(for: "app:slack ", apps: apps) == nil, true, "depois do espaço não sugere")
-    expect(SearchQuery.suggestions(for: "erro", apps: apps) == nil, true, "palavra comum não sugere")
+           ["app:\"Google Chrome\" "], "substring within name (2+ letters)")
+    expect(SearchQuery.suggestions(for: "tipo:im", apps: apps)?.options ?? [], ["tipo:imagem "], "suggests type")
+    expect(SearchQuery.suggestions(for: "data:", apps: apps)?.options.count ?? 0, 4, "data: lists all 4 options")
+    expect(SearchQuery.suggestions(for: "app:slack ", apps: apps) == nil, true, "no suggestions after a space")
+    expect(SearchQuery.suggestions(for: "erro", apps: apps) == nil, true, "ordinary word gets no suggestions")
 
     runBilingualSearchTests(now: now, calendar: calendar)
 }
@@ -152,7 +152,7 @@ func runBilingualSearchTests(now: Date, calendar: Calendar) {
 
     // Filter tokens written by the popover, and matching across languages.
     expect(SearchQuery.token(.type, "image", language: .en), "type:image", "token en: type:image")
-    expect(SearchQuery.token(.date, "month", language: .ptBR), "data:mês", "token pt-BR: data:mês")
+    expect(SearchQuery.token(.date, "month", language: .ptBR), "data:mês", "token pt-BR: accented month")
     expect(SearchQuery.sameFilter("tipo:imagem", "type:image"), true, "tipo:imagem is the same as type:image")
     expect(SearchQuery.sameFilter("data:hoje", "date:yesterday"), false, "data:hoje differs from date:yesterday")
 }

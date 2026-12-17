@@ -1,10 +1,10 @@
 import AppKit
 import SwiftUI
 
-/// Abre a janela de Configurações.
+/// Open the Settings window.
 ///
-/// A Prancheta fica só na barra de menus, então antes de mostrar a janela é
-/// preciso "ativar" o app; senão ela abriria atrás das outras.
+/// Prancheta only lives in the menu bar, so the app must be
+/// "activated" before showing the window; otherwise it would open behind others.
 final class SettingsWindowController {
     static let shared = SettingsWindowController()
 

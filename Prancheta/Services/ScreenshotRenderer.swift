@@ -2,19 +2,19 @@ import AppKit
 import SwiftData
 import SwiftUI
 
-/// Desenha as telas do app em janelas invisíveis e salva como imagem, para o
-/// README: `PRANCHETA_STORE_DIR=<banco de demonstração> Prancheta --capturar-telas <pasta>`.
-/// Nada aparece na tela de quem roda.
+/// Draw app screens in invisible windows and save them as images for the
+/// README: `PRANCHETA_STORE_DIR=<demo database> Prancheta --capturar-telas <folder>`.
+/// Nothing appears on the operator's screen.
 enum ScreenshotRenderer {
-    /// Com `true`, o fundo de vidro vira uma cor sólida translúcida (o efeito
-    /// de vidro do macOS não aparece numa captura fora da tela).
+    /// When `true`, the glass background becomes a solid translucent color (the macOS
+    /// glass effect does not appear in an offscreen capture).
     static var isCapturing = false
 
     static func run(to folder: URL, wallpaper: URL?) {
         isCapturing = true
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 
-        // Barra de histórico sobre um papel de parede, como no uso real.
+        // History shelf over a wallpaper, as in real use.
         let controller = PanelController.shared
         controller.setup()
         controller.state.canPasteDirectly = true
@@ -28,7 +28,7 @@ enum ScreenshotRenderer {
             .shadow(color: .black.opacity(0.35), radius: 20, y: 8)
             .frame(width: 1480, height: 600, alignment: .bottom)
             .background {
-                // Fundo como camada de trás: não muda o tamanho do quadro.
+                // Background as a rear layer: does not change frame size.
                 if let wallpaperImage {
                     Image(nsImage: wallpaperImage).resizable().scaledToFill()
                 } else {
@@ -38,7 +38,7 @@ enum ScreenshotRenderer {
             .clipped()
         save(shelf, size: NSSize(width: 1480, height: 520), dark: true, to: folder.appending(path: "shelf.png"))
 
-        // Janela de boas-vindas (páginas 1 e 2).
+        // Welcome window (pages 1 and 2).
         for page in 0..<2 {
             let view = WelcomeView(controller: WelcomeWindowController.shared, initialPage: page)
             save(view, size: NSSize(width: 620, height: 520), dark: false,
@@ -79,7 +79,7 @@ enum ScreenshotRenderer {
         hosting.frame = NSRect(origin: .zero, size: size)
         window.contentView = hosting
         hosting.layoutSubtreeIfNeeded()
-        // Dá tempo para miniaturas, ícones e textos carregarem.
+        // Allow time for thumbnails, icons and text to load.
         RunLoop.main.run(until: Date().addingTimeInterval(1.0))
         hosting.layoutSubtreeIfNeeded()
         guard let bitmap = hosting.bitmapImageRepForCachingDisplay(in: hosting.bounds) else { return }
@@ -88,7 +88,7 @@ enum ScreenshotRenderer {
     }
 }
 
-/// Fundo dos painéis: vidro do macOS no uso normal, cor sólida nas capturas.
+/// Panel backgrounds: macOS glass in normal use, solid color in captures.
 struct PanelBackground: View {
     var body: some View {
         if ScreenshotRenderer.isCapturing {

@@ -3,12 +3,12 @@ import LinkPresentation
 import SwiftData
 import UniformTypeIdentifiers
 
-/// Busca o título e a imagem de uma página (o mesmo recurso que o Mensagens
-/// usa para mostrar prévias de links) e guarda no item.
+/// Fetch a page's title and image (the same feature Messages
+/// uses for link previews) and store them in the item.
 final class LinkPreviewService {
     static let shared = LinkPreviewService()
 
-    /// Itens com busca em andamento, para não buscar o mesmo link duas vezes.
+    /// Items with a fetch in progress, to avoid fetching the same link twice.
     private var inFlight: [UUID: (url: URL, id: UUID)] = [:]
     private let fetch: (URL) async -> (String?, Data?)
 
@@ -39,13 +39,13 @@ final class LinkPreviewService {
             defer { if inFlight[uuid]?.id == request { inFlight[uuid] = nil } }
             guard inFlight[uuid]?.id == request, AppSettings.linkPreviews else { return }
             let (title, image) = await fetch(url)
-            // Uma edição A → B → A reutiliza tanto a URL quanto o UUID do item.
+            // An A → B → A edit reuses both the URL and the item's UUID.
             guard inFlight[uuid]?.id == request else { return }
 
-            // Procura pelo uuid, e não por `persistentModelID`: o ID de um item ainda
-            // não salvo é temporário (caso da importação de backup, que salva em
-            // lotes) e `model(for:)` devolveria um objeto sem dados, derrubando o app
-            // ao gravar. O item também pode ter sido apagado durante a espera.
+            // Look up by uuid, not `persistentModelID`: an unsaved item's ID
+            // is temporary (as during backup import, which saves in
+            // batches), and `model(for:)` would return an object without data, crashing the app
+            // on write. The item may also have been deleted while waiting.
             let context = Persistence.container.mainContext
             var descriptor = FetchDescriptor<ClipItem>(predicate: #Predicate { $0.uuid == uuid })
             descriptor.fetchLimit = 1

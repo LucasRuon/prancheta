@@ -4,7 +4,7 @@
 # launched with -AppleLanguages "(pt-BR)", which macOS resolves to it.
 #
 # Uses the Debug app (built here if missing), fills a demo history per language
-# (Tools/demo-historico.py), runs `Prancheta --capturar-telas` with
+# (Tools/demo-history.py), runs `Prancheta --capturar-telas` with
 # -AppleLanguages "(en)" and "(pt-BR)", reads each capture with Vision
 # (Tools/ocr-text.swift) and checks the compiled .strings in the app bundle.
 # Prints one ✅/❌ line per assertion; exits 1 if any fails.
@@ -64,7 +64,7 @@ xcrun swiftc -O $WORK/format-count.swift -o $WORK/format-count || { print "❌ f
 for language in en pt-BR; do
     store=$WORK/store-$language
     forget_key $store
-    python3 Tools/demo-historico.py $WORK/demo-$language.zip Tools/icon-1024.png Tools/icon-1024.png \
+    python3 Tools/demo-history.py $WORK/demo-$language.zip Tools/icon-1024.png Tools/icon-1024.png \
         --lang $language >/dev/null
     run_app $store $language --importar $WORK/demo-$language.zip >/dev/null 2>&1 \
         || print "❌ $language: demo import failed"

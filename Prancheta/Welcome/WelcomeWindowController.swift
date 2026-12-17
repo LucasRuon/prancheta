@@ -2,19 +2,19 @@ import AppKit
 import Observation
 import SwiftUI
 
-/// Janela de boas-vindas: aparece na primeira abertura e pode ser reaberta
-/// pelo menu ⋯ → "Boas-vindas e Dicas".
+/// Welcome window: appears on first launch and can be reopened
+/// through the ⋯ → "Welcome and Tips" menu.
 @Observable
 final class WelcomeWindowController: NSObject, NSWindowDelegate {
     static let shared = WelcomeWindowController()
 
-    /// Ficou `true` quando o usuário abriu a barra pelo atalho com a janela aberta.
+    /// Became `true` when the user opened the shelf by shortcut with the window open.
     var triedShortcut = false
 
     @ObservationIgnored private var window: NSWindow?
     private static let shownKey = "welcomeShown"
 
-    /// Mostra só se ainda não foi vista.
+    /// Show only if not seen yet.
     func showIfNeeded() {
         guard !UserDefaults.standard.bool(forKey: Self.shownKey) else { return }
         show()
@@ -45,18 +45,18 @@ final class WelcomeWindowController: NSObject, NSWindowDelegate {
         window?.makeKeyAndOrderFront(nil)
     }
 
-    /// "Começar a usar".
+    /// "Get Started".
     func finish() {
         window?.close()
     }
 
-    /// Fechar pelo botão vermelho também conta como visto.
+    /// Closing with the red button also counts as seen.
     func windowWillClose(_ notification: Notification) {
         UserDefaults.standard.set(true, forKey: Self.shownKey)
     }
 
-    /// Salva as três páginas como imagem, sem mostrar nada na tela
-    /// (`Prancheta --capturar-boas-vindas <pasta>`), para conferir o visual.
+    /// Save all three pages as images without showing anything onscreen
+    /// (`Prancheta --capturar-boas-vindas <folder>`), to check the visuals.
     func renderPages(to folder: URL) {
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         for (page, dark) in [(0, false), (1, false), (2, false), (0, true), (1, true), (2, true)] {
@@ -75,7 +75,7 @@ final class WelcomeWindowController: NSObject, NSWindowDelegate {
         }
     }
 
-    /// Chamado pela barra ao abrir: marca o passo "Experimente o atalho".
+    /// Called by the shelf on opening: mark the "Try the shortcut" step.
     func noteShortcutUsed() {
         if window?.isVisible == true { triedShortcut = true }
     }

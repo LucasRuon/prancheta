@@ -2,18 +2,18 @@ import AppKit
 import SwiftData
 import SwiftUI
 
-/// Painel sem bordas que pode receber teclado.
-/// Por padrão, janelas sem borda não podem virar "key window".
+/// Borderless panel that can receive keyboard input.
+/// By default, borderless windows cannot become the "key window".
 final class ShelfPanel: NSPanel {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
 }
 
-/// Mostra e esconde a barra de histórico e executa as ações sobre os itens.
+/// Show and hide the history shelf and perform actions on items.
 ///
-/// O segredo para colar no app certo: o painel é `nonactivatingPanel`. Ele
-/// recebe o teclado sem ativar a Prancheta, então o app em que você estava
-/// continua na frente. Ao escolher um item, o painel some e mandamos ⌘V.
+/// The key to pasting into the right app: the panel is a `nonactivatingPanel`. It
+/// receives keyboard input without activating Prancheta, so the app you were using
+/// stays in front. Selecting an item hides the panel and sends ⌘V.
 final class PanelController: NSObject, NSWindowDelegate {
     static let shared = PanelController()
 
@@ -23,10 +23,10 @@ final class PanelController: NSObject, NSWindowDelegate {
     private var keyMonitor: Any?
     private var scrollMonitor: Any?
     private var isHiding = false
-    /// Altura da barra: o card mais o espaço das abas, da busca e das margens.
+    /// Shelf height: the card plus space for tabs, search and margins.
     static let panelHeight: CGFloat = ClipCardView.size.height + 70
     private var panelHeight: CGFloat { Self.panelHeight }
-    /// Distância da barra até as bordas da tela.
+    /// Distance from the shelf to the screen edges.
     private let screenMargin: CGFloat = 8
 
     private var context: ModelContext { Persistence.container.mainContext }
@@ -38,30 +38,30 @@ final class PanelController: NSObject, NSWindowDelegate {
             backing: .buffered, defer: false
         )
         panel.isFloatingPanel = true
-        panel.level = .statusBar // acima do Dock
+        panel.level = .statusBar // above the Dock
         panel.backgroundColor = .clear
         panel.isOpaque = false
         panel.hasShadow = true
         panel.hidesOnDeactivate = false
         panel.isMovable = false
         panel.appearance = NSAppearance(named: .darkAqua)
-        // Aparece em qualquer Mesa (Space), inclusive sobre apps em tela cheia.
+        // Appear in every Space, including over fullscreen apps.
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient, .ignoresCycle]
         panel.delegate = self
 
         let root = ShelfView(state: state, controller: self)
             .modelContainer(Persistence.container)
         let hosting = NSHostingView(rootView: root)
-        hosting.sizingOptions = [] // quem define o tamanho é o painel, não o conteúdo
+        hosting.sizingOptions = [] // the panel defines the size, not the content
         panel.contentView = hosting
         self.panel = panel
     }
 
-    // MARK: - Mostrar e esconder
+    // MARK: - Show and hide
 
     var isShown: Bool { (panel?.isVisible ?? false) && !isHiding }
 
-    /// Acesso à janela para o modo de medição de desempenho.
+    /// Access to the window for performance measurement mode.
     var panelForBenchmark: NSPanel? { panel }
 
     func toggle() {
@@ -72,7 +72,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         guard let panel, !isShown else { return }
         isHiding = false
 
-        // Abre na tela onde está o mouse, flutuando embaixo com margem nas bordas.
+        // Open on the screen containing the mouse, floating at the bottom with edge margins.
         let mouse = NSEvent.mouseLocation
         let screen = NSScreen.screens.first { NSMouseInRect(mouse, $0.frame, false) }
             ?? NSScreen.main ?? NSScreen.screens[0]
@@ -82,9 +82,9 @@ final class PanelController: NSObject, NSWindowDelegate {
                             height: panelHeight)
 
         state.canPasteDirectly = PasteService.canPasteDirectly
-        // Configurações → Privacidade → "Mostrar durante o compartilhamento de tela".
+        // Settings → Privacy → "Show During Screen Sharing".
         panel.sharingType = AppSettings.showDuringScreenSharing ? .readOnly : .none
-        // O app na frente agora é onde o item vai ser colado.
+        // The current foreground app is where the item will be pasted.
         let front = NSWorkspace.shared.frontmostApplication
         state.targetAppName = front?.bundleIdentifier == Bundle.main.bundleIdentifier ? nil : front?.localizedName
         state.prepareForShow()
@@ -120,7 +120,7 @@ final class PanelController: NSObject, NSWindowDelegate {
             panel.animator().alphaValue = 0
         }, completionHandler: {
             MainActor.assumeIsolated {
-                // Se o painel foi reaberto durante a animação, não esconde.
+                // If the panel reopened during the animation, do not hide it.
                 guard self.isHiding else { return }
                 self.isHiding = false
                 panel.orderOut(nil)
@@ -128,18 +128,18 @@ final class PanelController: NSObject, NSWindowDelegate {
         })
     }
 
-    /// Clicou fora do painel: fecha.
+    /// Click outside the panel: close it.
     func windowDidResignKey(_ notification: Notification) {
         hide()
     }
 
-    // MARK: - Teclado
+    // MARK: - Keyboard
 
     private func installKeyMonitor() {
         removeKeyMonitor()
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             guard let self else { return event }
-            // Devolver nil "consome" a tecla; devolver o evento deixa seguir.
+            // Returning nil "consumes" the key; returning the event lets it continue.
             return self.handleKey(event) ? nil : event
         }
         installScrollMonitor()
@@ -152,12 +152,12 @@ final class PanelController: NSObject, NSWindowDelegate {
         scrollMonitor = nil
     }
 
-    // MARK: - Rolagem
+    // MARK: - Scrolling
 
-    /// A fileira de cards só rola na horizontal. A roda do mouse (e o gesto
-    /// vertical do trackpad) manda rolagem vertical, que a fileira ignora; só
-    /// com o Shift ela andava. Aqui a rolagem vertical sobre a fileira vira
-    /// horizontal, sem precisar do Shift.
+    /// The card row only scrolls horizontally. The mouse wheel (and the trackpad's
+    /// vertical gesture) sends vertical scrolling, which the row ignores; only
+    /// holding Shift made it move. Here, vertical scrolling over the row becomes
+    /// horizontal scrolling without requiring Shift.
     private func installScrollMonitor() {
         scrollMonitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self] event in
             guard let self, self.redirectVerticalScroll(event) else { return event }
@@ -165,24 +165,24 @@ final class PanelController: NSObject, NSWindowDelegate {
         }
     }
 
-    /// Devolve `true` se o evento foi tratado (rolou a fileira na horizontal).
+    /// Return `true` if the event was handled (scrolled the row horizontally).
     private func redirectVerticalScroll(_ event: NSEvent) -> Bool {
-        // Rolagem já horizontal (Shift, ou dois dedos de lado) segue o caminho normal.
-        // Com o popover de filtros aberto, a rolagem é dele (a lista de filtros): sem
-        // isso a roda atravessava o popover e andava na fileira de cards por trás.
+        // Already horizontal scrolling (Shift or two fingers sideways) follows the normal path.
+        // With the filter popover open, scrolling belongs to it (the filter list): without
+        // this, the wheel passed through the popover and moved the card row behind it.
         guard let panel, event.window === panel, state.modal == nil, !state.isFilterOpen,
               abs(event.scrollingDeltaY) > abs(event.scrollingDeltaX),
               let content = panel.contentView,
               let scrollView = Self.horizontalScrollView(in: content, atWindowPoint: event.locationInWindow)
         else { return false }
-        // A roda comum manda "linhas"; o trackpad já manda pontos.
+        // A regular wheel sends "lines"; a trackpad already sends points.
         let delta = event.hasPreciseScrollingDeltas ? event.scrollingDeltaY : event.scrollingDeltaY * 14
         Self.scroll(scrollView, byVerticalDelta: delta)
         return true
     }
 
-    /// Anda a fileira para o lado: rolar "para baixo" (delta negativo, com a
-    /// rolagem natural) mostra os itens mais à direita, como o Shift faz.
+    /// Move the row sideways: scrolling "down" (negative delta with
+    /// natural scrolling) reveals items farther right, as Shift does.
     static func scroll(_ scrollView: NSScrollView, byVerticalDelta delta: CGFloat) {
         let clip = scrollView.contentView
         let maxX = max((scrollView.documentView?.frame.width ?? 0) - clip.bounds.width, 0)
@@ -191,7 +191,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         scrollView.reflectScrolledClipView(clip)
     }
 
-    /// Acha, sob o ponto, uma rolagem que só anda na horizontal (a fileira de cards).
+    /// Find a horizontal-only scroll view under the point (the card row).
     static func horizontalScrollView(in view: NSView, atWindowPoint point: NSPoint) -> NSScrollView? {
         for subview in view.subviews.reversed() {
             if let found = horizontalScrollView(in: subview, atWindowPoint: point) { return found }
@@ -205,20 +205,20 @@ final class PanelController: NSObject, NSWindowDelegate {
         return scrollView
     }
 
-    /// Códigos das teclas 1 a 9 da fileira de números.
+    /// Key codes for 1 through 9 in the number row.
     private static let digitKeys: [UInt16: Int] = [18: 1, 19: 2, 20: 3, 21: 4, 23: 5, 22: 6, 26: 7, 28: 8, 25: 9]
 
     func handleKey(_ event: NSEvent) -> Bool {
         let flags = event.modifierFlags.intersection(Shortcut.relevantFlags)
         let command = flags.contains(.command)
 
-        // Com uma janelinha de edição aberta, só o Esc é nosso; o resto é digitação.
+        // With a small editing window open, only Esc is ours; everything else is typing.
         if state.modal != nil {
             if event.keyCode == 53 { state.modal = nil; return true }
             return false
         }
 
-        // Renomeando ali mesmo: Esc cancela, o resto é digitação (Enter confirma no campo).
+        // Renaming inline: Esc cancels; the rest is typing (Enter confirms in the field).
         if state.renamingItemID != nil || state.renamingPinboardID != nil {
             if event.keyCode == 53 {
                 state.renamingItemID = nil
@@ -228,7 +228,7 @@ final class PanelController: NSObject, NSWindowDelegate {
             return false
         }
 
-        // Popover de filtros aberto: Esc fecha.
+        // Filter popover open: Esc closes it.
         if state.isFilterOpen, event.keyCode == 53 {
             state.isFilterOpen = false
             return true
@@ -237,7 +237,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         let plainModifier = AppSettings.plainTextModifier.flag
         let quickModifier = AppSettings.quickPasteModifier.flag
 
-        // Pinboard anterior / próximo (padrão ⌘← e ⌘→).
+        // Previous / next pinboard (default ⌘← and ⌘→).
         if let next = AppSettings.shortcut(for: .nextBoard), next.matches(event) {
             switchBoard(by: 1)
             return true
@@ -247,7 +247,7 @@ final class PanelController: NSObject, NSWindowDelegate {
             return true
         }
 
-        // Colagem rápida (padrão ⌘1 a ⌘9).
+        // Quick paste (default ⌘1 through ⌘9).
         if let number = Self.digitKeys[event.keyCode], flags.contains(quickModifier),
            number <= state.visibleIDs.count,
            let item = item(for: state.visibleIDs[number - 1]) {
@@ -255,7 +255,7 @@ final class PanelController: NSObject, NSWindowDelegate {
             return true
         }
 
-        // Lista de sugestões da busca aberta: ↑ ↓ escolhem, ↩/Tab usam, Esc fecha.
+        // Search suggestions open: ↑ ↓ select, ↩/Tab accept, Esc closes.
         if state.suggestions != nil, flags.isEmpty {
             switch event.keyCode {
             case 125: state.moveSuggestion(by: 1); return true   // ↓
@@ -271,7 +271,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         }
 
         switch event.keyCode {
-        case 53: // Esc: fecha a pré-visualização, depois limpa a busca, depois a barra
+        case 53: // Esc: close preview, then clear search, then close the shelf
             if preview.isShown {
                 preview.hide(cardFrame: selectedCardScreenFrame)
             } else if state.isMultiSelecting {
@@ -282,23 +282,23 @@ final class PanelController: NSObject, NSWindowDelegate {
                 hide()
             }
             return true
-        case 123 where !command: // ←  (⇧← estica a seleção)
+        case 123 where !command: // ←  (⇧← extends selection)
             if flags.contains(.shift) { state.extendSelection(by: -1) } else { state.moveSelection(by: -1) }
             return true
-        case 124 where !command: // →  (⇧→ estica a seleção)
+        case 124 where !command: // →  (⇧→ extends selection)
             if flags.contains(.shift) { state.extendSelection(by: 1) } else { state.moveSelection(by: 1) }
             return true
-        case 36, 76: // Return / Enter (com o modificador de texto simples: sem formatação)
+        case 36, 76: // Return / Enter (with the plain-text modifier: without formatting)
             if state.isMultiSelecting {
                 pasteSelection(plainText: flags.contains(plainModifier))
             } else if let item = currentItem {
                 paste(item, plainText: flags.contains(plainModifier))
             }
             return true
-        case 49 where state.search.isEmpty && flags.isEmpty: // Espaço
+        case 49 where state.search.isEmpty && flags.isEmpty: // Space
             togglePreview()
             return true
-        case 51 where command || state.search.isEmpty: // ⌫ (com a busca vazia) ou ⌘⌫
+        case 51 where command || state.search.isEmpty: // ⌫ (with empty search) or ⌘⌫
             if state.isMultiSelecting {
                 state.modal = .confirmDeleteSelection
             } else if let item = currentItem {
@@ -350,7 +350,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         }
     }
 
-    /// Passa para a aba seguinte (ou anterior): histórico, favoritos, pinboards.
+    /// Move to the next (or previous) tab: history, favorites, pinboards.
     private func switchBoard(by offset: Int) {
         let pinboards = (try? context.fetch(FetchDescriptor<Pinboard>(sortBy: [SortDescriptor(\.createdAt)]))) ?? []
         let boards: [ShelfState.Board] = [.history, .favorites] + pinboards.map { .pinboard($0.persistentModelID) }
@@ -360,11 +360,11 @@ final class PanelController: NSObject, NSWindowDelegate {
         state.clearMultiSelection()
     }
 
-    // MARK: - Ações sobre os itens
+    // MARK: - Item actions
 
     var currentItem: ClipItem? { state.currentID.flatMap(item(for:)) }
 
-    /// Os itens que a ação vale: a seleção múltipla, ou só o card atual.
+    /// Items the action applies to: multiple selection, or just the current card.
     var selectedItems: [ClipItem] { state.targetIDs.compactMap(item(for:)) }
 
     func item(for id: PersistentIdentifier) -> ClipItem? {
@@ -375,7 +375,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         context.model(for: id) as? Pinboard
     }
 
-    /// Cola (ou só copia, conforme a configuração) o link sem rastreadores.
+    /// Paste (or only copy, depending on settings) the link without trackers.
     func pasteCleanLink(_ item: ClipItem) {
         guard let cleaned = LinkCleaner.clean(item.text) else { return paste(item) }
         let pasteboard = NSPasteboard.general
@@ -392,11 +392,11 @@ final class PanelController: NSObject, NSWindowDelegate {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { PasteService.sendPasteShortcut() }
     }
 
-    /// Copia o item e cola no app que estava na frente.
+    /// Copy the item and paste into the app that was in front.
     func paste(_ item: ClipItem, plainText: Bool = false) {
         let plain = plainText || AppSettings.alwaysPlainText
 
-        // Configurações → Colar Itens → "Para a Área de Transferência": só copia.
+        // Settings → Paste Items → "To Clipboard": only copy.
         guard AppSettings.pasteDestination == .activeApp else {
             copy(item, plainText: plain)
             return
@@ -408,17 +408,17 @@ final class PanelController: NSObject, NSWindowDelegate {
         hide(animated: false)
 
         guard PasteService.canPasteDirectly else {
-            // Sem permissão, o item fica copiado e o sistema pede a permissão.
+            // Without permission, the item stays copied and the system requests permission.
             PasteService.requestPermission(automatic: true)
             return
         }
-        // Espera o foco voltar para o outro app antes de mandar o ⌘V.
+        // Wait for focus to return to the other app before sending ⌘V.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
             PasteService.sendPasteShortcut()
         }
     }
 
-    /// Cola todos os itens selecionados, na ordem da seleção.
+    /// Paste all selected items, in selection order.
     func pasteSelection(plainText: Bool = false) {
         let items = selectedItems
         guard items.count > 1 else {
@@ -440,7 +440,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         }
     }
 
-    /// Copia todos os itens selecionados, sem colar.
+    /// Copy all selected items without pasting.
     func copySelection() {
         let items = selectedItems
         guard items.count > 1 else {
@@ -452,7 +452,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         hide()
     }
 
-    /// Apaga todos os itens selecionados; a seleção passa para o card ao lado.
+    /// Delete all selected items; selection moves to the adjacent card.
     func deleteSelection() {
         let items = selectedItems
         guard items.count > 1 else {
@@ -495,7 +495,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         items.forEach { StackController.shared.add($0) }
     }
 
-    /// Só copia, sem colar.
+    /// Only copy, without pasting.
     func copy(_ item: ClipItem, plainText: Bool = false) {
         PasteService.copy(item, plainText: plainText || AppSettings.alwaysPlainText)
         save()
@@ -503,8 +503,8 @@ final class PanelController: NSObject, NSWindowDelegate {
         hide()
     }
 
-    /// Copia um texto avulso (ex.: o texto reconhecido numa imagem). Ele entra
-    /// no histórico como um item novo.
+    /// Copy standalone text (e.g. text recognized in an image). It enters
+    /// history as a new item.
     func copyText(_ text: String) {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
@@ -513,7 +513,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         hide()
     }
 
-    /// Salva o texto editado. A formatação guardada era do texto antigo, então sai.
+    /// Save edited text. Stored formatting belonged to the old text, so discard it.
     func updateText(of item: ClipItem, to text: String) {
         let refresh = preview.isShown && state.currentID == item.persistentModelID && item.text != text
         LinkPreviewService.shared.invalidate(item)
@@ -535,7 +535,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         if item.sensitiveKind == nil { LinkPreviewService.shared.fetchIfNeeded(item) }
     }
 
-    /// "Novo Item de Texto" (⌘N): cria um item digitado à mão.
+    /// "New Text Item" (⌘N): create a manually typed item.
     @discardableResult
     func createTextItem(_ text: String) -> ClipItem? {
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
@@ -554,7 +554,7 @@ final class PanelController: NSObject, NSWindowDelegate {
     }
 
     func delete(_ item: ClipItem) {
-        // A seleção passa para o card ao lado, e não volta para o primeiro.
+        // Selection moves to the adjacent card, not back to the first.
         let id = item.persistentModelID
         if id == state.currentID, let index = state.visibleIDs.firstIndex(of: id) {
             InteractiveLinkPreview.shared.stop()
@@ -566,7 +566,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         save()
     }
 
-    // MARK: - Pré-visualização
+    // MARK: - Preview
 
     func togglePreview() {
         if preview.isShown {
@@ -576,13 +576,13 @@ final class PanelController: NSObject, NSWindowDelegate {
         }
     }
 
-    /// Chamado quando a seleção muda: a pré-visualização acompanha o card.
+    /// Called when selection changes: preview follows the card.
     func refreshPreview() {
         guard preview.isShown else { return }
         showPreview()
     }
 
-    /// O card selecionado em coordenadas de tela (a janela conta de cima para baixo).
+    /// The selected card in screen coordinates (the window counts from top to bottom).
     private var selectedCardScreenFrame: NSRect? {
         let card = state.selectedCardFrame
         guard let panel, card != .zero else { return nil }
@@ -600,7 +600,7 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     func toggleFavorite(_ item: ClipItem) {
         item.isFavorite.toggle()
-        if item.isFavorite { item.expiresAt = nil } // favorito não se apaga sozinho
+        if item.isFavorite { item.expiresAt = nil } // favorites do not delete themselves
         save()
     }
 
@@ -609,12 +609,12 @@ final class PanelController: NSObject, NSWindowDelegate {
             item.pinboards.remove(at: index)
         } else {
             item.pinboards.append(pinboard)
-            item.expiresAt = nil // item fixado não se apaga sozinho
+            item.expiresAt = nil // pinned items do not delete themselves
         }
         save()
     }
 
-    /// Fixa no pinboard (sem tirar, se já estiver). Usado ao soltar um card na aba.
+    /// Pin to the pinboard (without removing if already there). Used when dropping a card onto a tab.
     func pin(_ item: ClipItem, to pinboard: Pinboard) {
         if !item.pinboards.contains(pinboard) {
             item.pinboards.append(pinboard)
@@ -644,7 +644,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         return pinboard
     }
 
-    /// Cria o pinboard já em edição na barra de abas ("Sem Título"), como no Paste.
+    /// Create the pinboard already being edited in the tab bar ("Untitled"), as in Paste.
     func beginNewPinboard(adding item: ClipItem? = nil) {
         let count = (try? context.fetchCount(FetchDescriptor<Pinboard>())) ?? 0
         let pinboard = createPinboard(name: String(localized: "Untitled"),
@@ -654,7 +654,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         state.renamingPinboardID = pinboard.persistentModelID
     }
 
-    /// Confirma o nome digitado na aba (vazio mantém o nome atual).
+    /// Confirm the name typed in the tab (empty keeps the current name).
     func finishRename(_ pinboard: Pinboard, to text: String) {
         guard state.renamingPinboardID == pinboard.persistentModelID else { return }
         state.renamingPinboardID = nil
@@ -663,7 +663,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         save()
     }
 
-    /// Confirma o nome digitado no card (vazio volta para o nome do tipo).
+    /// Confirm the name typed in the card (empty restores the type name).
     func finishRename(_ item: ClipItem, to text: String) {
         guard state.renamingItemID == item.persistentModelID else { return }
         state.renamingItemID = nil
@@ -677,11 +677,11 @@ final class PanelController: NSObject, NSWindowDelegate {
         if state.board == .pinboard(pinboard.persistentModelID) {
             state.board = .history
         }
-        context.delete(pinboard) // os itens continuam no histórico
+        context.delete(pinboard) // items remain in history
         save()
     }
 
-    /// Apaga o histórico, mas mantém favoritos e itens em pinboards.
+    /// Delete history but keep favorites and items in pinboards.
     func clearHistory() {
         ClipboardMonitor.shared.clearHistory()
     }
@@ -697,9 +697,9 @@ final class PanelController: NSObject, NSWindowDelegate {
         open(url)
     }
 
-    /// Conteúdo entregue quando um card é arrastado para outro app.
+    /// Content delivered when a card is dragged to another app.
     func dragProvider(for item: ClipItem) -> NSItemProvider {
-        // Arrastar um card da seleção leva a seleção toda (quando são só textos e links).
+        // Dragging a selected card carries the entire selection (when it contains only texts and links).
         if state.isMultiSelecting, state.multiSelection.contains(item.persistentModelID),
            let combined = ClipDrag.combinedTextProvider(for: selectedItems) {
             return combined

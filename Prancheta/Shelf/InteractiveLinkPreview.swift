@@ -101,8 +101,8 @@ final class InteractiveLinkPreview: NSObject, WKNavigationDelegate, WKUIDelegate
         }
     }
 
-    // O MP4 é um recurso do player, não o documento principal. O WebKit
-    // mantém a mesma sessão filtrada e pede os trechos conforme a reprodução.
+    // The MP4 is a player resource, not the main document. WebKit
+    // keeps the same filtered session and requests ranges as playback proceeds.
     static func videoDocument(_ url: URL) -> String {
         let source = url.absoluteString
             .replacingOccurrences(of: "&", with: "&amp;")
@@ -174,7 +174,7 @@ final class InteractiveLinkPreview: NSObject, WKNavigationDelegate, WKUIDelegate
         return config
     }
 
-    // Uma lista fixa: não persistir nomes de sites ou endereços do histórico nas regras.
+    // A fixed list: do not persist site names or history addresses in the rules.
     private static var compiledRules: WKContentRuleList?
     static func rules() async throws -> WKContentRuleList {
         if let compiledRules { return compiledRules }

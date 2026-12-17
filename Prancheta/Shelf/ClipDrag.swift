@@ -2,15 +2,15 @@ import AppKit
 import ImageIO
 import UniformTypeIdentifiers
 
-/// O que um card leva consigo quando é arrastado para outro app.
+/// What a card carries when dragged to another app.
 ///
-/// Cada provedor oferece mais de um formato, do mais rico para o mais simples,
-/// e o app de destino escolhe o melhor que entende:
-/// - texto: RTF e HTML (se houver) e depois o texto simples;
-/// - link: o link de verdade (vira link no Safari, Mail, Notas…) e o texto;
-/// - imagem: o arquivo com o nome certo (soltar no Finder ou no Slack cria o
-///   arquivo) e a imagem em si;
-/// - arquivo: o arquivo e, para campos de texto e Terminal, o caminho.
+/// Each provider offers multiple formats, richest to simplest,
+/// and the destination app chooses the best one it understands:
+/// - text: RTF and HTML (if available), then plain text;
+/// - link: the actual link (becomes a link in Safari, Mail, Notes…) and text;
+/// - image: the file with the correct name (dropping into Finder or Slack creates
+///   the file) and the image itself;
+/// - file: the file and, for text fields and Terminal, its path.
 @MainActor
 enum ClipDrag {
     static func provider(for item: ClipItem) -> NSItemProvider {
@@ -22,8 +22,8 @@ enum ClipDrag {
         }
     }
 
-    /// Vários textos e links arrastados juntos: um texto só, um por linha.
-    /// Com imagens ou arquivos na seleção, só o card arrastado vai (`nil`).
+    /// Several texts and links dragged together: one text block, one per line.
+    /// With images or files selected, only the dragged card is included (`nil`).
     static func combinedTextProvider(for items: [ClipItem]) -> NSItemProvider? {
         guard items.count > 1, items.allSatisfy({ $0.kind == .text || $0.kind == .link }) else { return nil }
         let provider = NSItemProvider()
@@ -31,7 +31,7 @@ enum ClipDrag {
         return provider
     }
 
-    // MARK: Texto e link
+    // MARK: Text and link
 
     private static func textProvider(for item: ClipItem) -> NSItemProvider {
         let provider = NSItemProvider()
@@ -61,13 +61,13 @@ enum ClipDrag {
         }
     }
 
-    // MARK: Imagem
+    // MARK: Image
 
     private static func imageProvider(for item: ClipItem) -> NSItemProvider {
         guard let data = item.imageData, let image = NSImage(data: data) else { return NSItemProvider() }
         let provider = NSItemProvider()
 
-        // O arquivo, com o formato em que está guardado (HEIC ou PNG).
+        // The file, in its stored format (HEIC or PNG).
         let type = imageType(of: data)
         let name = fileName(for: item, fallback: String(localized: "Image"), type: type)
         provider.suggestedName = (name as NSString).deletingPathExtension
@@ -85,7 +85,7 @@ enum ClipDrag {
             }
             return nil
         }
-        // A imagem em si, para quem não aceita arquivo (editores, Notas…).
+        // The image itself, for targets that do not accept files (editors, Notes…).
         provider.registerObject(image, visibility: .all)
         return provider
     }
@@ -98,7 +98,7 @@ enum ClipDrag {
         return type
     }
 
-    /// "Nome do item.ext", sem barras nem caracteres que o Finder recusa.
+    /// "Item name.ext", without slashes or characters Finder rejects.
     static func fileName(for item: ClipItem, fallback: String, type: UTType) -> String {
         let raw = (item.title ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         let cleaned = raw.replacingOccurrences(of: "[/:\\\\]", with: "-", options: .regularExpression)
@@ -107,14 +107,14 @@ enum ClipDrag {
         return base.lowercased().hasSuffix("." + ext) ? base : "\(base).\(ext)"
     }
 
-    // MARK: Arquivos
+    // MARK: Files
 
     private static func fileProvider(for item: ClipItem) -> NSItemProvider {
         let urls = item.fileURLs
         let existing = urls.filter { FileManager.default.fileExists(atPath: $0.path) }
-        // Só dá para levar um arquivo por arraste; os outros seguem pelo caminho.
+        // Only one file can be carried per drag; others are included as paths.
         guard let first = existing.first, let provider = NSItemProvider(contentsOf: first) else {
-            // Arquivo apagado ou movido: leva só o caminho, para não soltar nada vazio.
+            // Deleted or moved file: carry only the path, to avoid dropping empty content.
             let provider = NSItemProvider()
             provider.registerObject(item.text as NSString, visibility: .all)
             return provider

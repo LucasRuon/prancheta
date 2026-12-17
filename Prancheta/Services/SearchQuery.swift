@@ -1,10 +1,10 @@
 import Foundation
 
-/// Busca com filtros: `app:slack tipo:imagem data:hoje "frase exata" palavra`.
+/// Search with filters: `app:slack type:image date:today "exact phrase" word`.
 ///
-/// Só Foundation, sem nada do app: dá para testar isolado.
+/// Foundation only, with nothing from the app: testable in isolation.
 nonisolated struct SearchQuery: Equatable, Sendable {
-    /// Um filtro reconhecido, com o trecho original (para mostrar como etiqueta e remover).
+    /// A recognized filter, with its original text (for displaying as a tag and removing).
     struct Filter: Equatable, Sendable {
         enum Kind: Equatable, Sendable {
             case app(String)
@@ -24,7 +24,7 @@ nonisolated struct SearchQuery: Equatable, Sendable {
 
     var filters: [Filter] = [] {
         didSet {
-            // Separados uma vez aqui, e não a cada item conferido (a busca passa por milhares).
+            // Split once here, rather than for each checked item (search visits thousands).
             apps = filters.compactMap { if case .app(let name) = $0.kind { name } else { nil } }
             types = filters.compactMap { if case .type(let type) = $0.kind { type } else { nil } }
             boards = filters.compactMap { if case .board(let name) = $0.kind { name } else { nil } }
@@ -33,7 +33,7 @@ nonisolated struct SearchQuery: Equatable, Sendable {
             }
         }
     }
-    /// Palavras e frases livres; todas precisam aparecer.
+    /// Free words and phrases; all must appear.
     var terms: [String] = [] {
         didSet { termBytes = terms.map { Array(Self.fold($0).utf8) } }
     }
@@ -42,7 +42,7 @@ nonisolated struct SearchQuery: Equatable, Sendable {
     private(set) var types: [String] = []
     private(set) var dateRanges: [DateRange] = []
     private(set) var boards: [String] = []
-    /// As palavras em minúsculas e sem acento, em bytes, prontas para o `memmem`.
+    /// Lowercased, accent-free words as bytes, ready for `memmem`.
     private(set) var termBytes: [[UInt8]] = []
 
     var isEmpty: Bool { filters.isEmpty && terms.isEmpty }
@@ -120,7 +120,7 @@ nonisolated struct SearchQuery: Equatable, Sendable {
         return a.count == 1 && b.count == 1 && a[0].kind == b[0].kind
     }
 
-    // MARK: - Interpretar
+    // MARK: - Parse
 
     /// `language` sets the labels; filters are read in both languages.
     /// The default keeps the Portuguese labels of the earlier versions.
@@ -129,7 +129,7 @@ nonisolated struct SearchQuery: Equatable, Sendable {
         var query = SearchQuery()
         for token in tokenize(input) {
             guard let (key, value) = splitKey(token), !value.isEmpty else {
-                // Sem filtro reconhecido (ou "app:" ainda sem valor enquanto digita).
+                // No recognized filter (or "app:" has no value yet while typing).
                 if splitKey(token) == nil { query.terms.append(unquote(token)) }
                 continue
             }
@@ -159,17 +159,17 @@ nonisolated struct SearchQuery: Equatable, Sendable {
         return query
     }
 
-    // MARK: - Conferir um item
+    // MARK: - Check an item
 
-    /// Junta os campos de um item num índice de busca (minúsculas, sem acento).
-    /// Calculado uma vez quando o item muda, deixa a busca muito mais rápida.
+    /// Combine an item's fields into a search index (lowercased, accent-free).
+    /// Computed once when the item changes, making search much faster.
     static func buildIndex(_ fields: [String?]) -> String {
         fold(fields.compactMap { $0 }.joined(separator: "\n"))
     }
 
-    /// Texto, usando o índice pronto: procura de bytes com `memmem` (função do
-    /// sistema, em C), sem tratar acentos e maiúsculas a cada letra digitada.
-    /// Em 15 mil itens leva poucos milissegundos.
+    /// Text, using the prebuilt index: byte search with `memmem` (a system
+    /// function in C), without handling accents and case on each keystroke.
+    /// Takes a few milliseconds for 15,000 items.
     func matchesTerms(inIndex index: String) -> Bool {
         guard !termBytes.isEmpty else { return true }
         var haystack = index
@@ -183,7 +183,7 @@ nonisolated struct SearchQuery: Equatable, Sendable {
         }
     }
 
-    /// Texto: todas as palavras precisam aparecer em algum dos campos.
+    /// Text: all words must appear in at least one field.
     func matchesTerms(in fields: [String?]) -> Bool {
         let available = fields.compactMap { $0 }
         return terms.allSatisfy { term in
@@ -191,7 +191,7 @@ nonisolated struct SearchQuery: Equatable, Sendable {
         }
     }
 
-    /// App: basta bater com um dos `app:` (nome ou bundle id).
+    /// App: matching any `app:` filter (name or bundle id) is enough.
     func matchesApp(name: String?, bundleID: String?) -> Bool {
         guard !apps.isEmpty else { return true }
         return apps.contains { app in
@@ -206,7 +206,7 @@ nonisolated struct SearchQuery: Equatable, Sendable {
         return types.contains { $0 == type || ($0 == "sensitive" && isSensitive) }
     }
 
-    /// Quadro (pinboard): basta o item estar em um dos `quadro:`.
+    /// Board (pinboard): the item only needs to belong to one `quadro:` filter.
     func matchesBoard(names: [String]) -> Bool {
         guard !boards.isEmpty else { return true }
         return boards.contains { board in
@@ -219,18 +219,18 @@ nonisolated struct SearchQuery: Equatable, Sendable {
         return dateRanges.contains { date >= $0.start && date < $0.end }
     }
 
-    // MARK: - Sugestões enquanto digita
+    // MARK: - Suggestions while typing
 
     struct Suggestions: Equatable, Sendable {
-        /// O trecho final da busca que será trocado ("app:sl").
+        /// The final part of the search to replace ("app:sl").
         let replacing: String
-        /// Textos completos para colocar no lugar ("app:Slack ").
+        /// Complete replacement texts ("app:Slack ").
         let options: [String]
         /// The options complete a key ("ty" → "type:"): Tab takes them, Return still pastes.
         var completesKey = false
     }
 
-    /// Se a última palavra é `app:`, `tipo:` ou `data:` (com ou sem começo de valor), sugere valores.
+    /// If the last word is `app:`, `tipo:` or `data:` (with or without a partial value), suggest values.
     /// Without a key yet, two or more letters that start a key suggest the key ("ty" → "type:").
     static func suggestions(for input: String, apps: [String], language: AppLanguage = .ptBR) -> Suggestions? {
         guard let last = tokenize(input).last, !input.hasSuffix(" ") else { return nil }
@@ -245,8 +245,8 @@ nonisolated struct SearchQuery: Equatable, Sendable {
         case .board: return nil
         }
 
-        // Primeiro quem começa com o que foi digitado; a partir de 2 letras,
-        // também quem tem o trecho no meio ("chr" acha "Google Chrome").
+        // First, matches starting with the typed text; from 2 letters onward,
+        // also matches containing it ("chr" finds "Google Chrome").
         let typedFolded = fold(typed)
         let open = candidates.filter { fold($0) != typedFolded }
         let starting = open.filter { typedFolded.isEmpty || fold($0).hasPrefix(typedFolded) }
@@ -268,7 +268,7 @@ nonisolated struct SearchQuery: Equatable, Sendable {
         return Suggestions(replacing: word, options: options, completesKey: true)
     }
 
-    // MARK: - Auxiliares
+    // MARK: - Helpers
 
     private static let typeAliases: [String: String] = [
         "texto": "text", "textos": "text", "text": "text",
@@ -300,7 +300,7 @@ nonisolated struct SearchQuery: Equatable, Sendable {
         .ptBR: ["today": "hoje", "yesterday": "ontem", "week": "semana", "month": "mês"],
     ]
 
-    /// Divide em palavras, mantendo juntas as partes entre aspas (`app:"Google Chrome"`).
+    /// Split into words, keeping quoted parts together (`app:"Google Chrome"`).
     static func tokenize(_ input: String) -> [String] {
         var tokens: [String] = []
         var current = ""
@@ -319,8 +319,8 @@ nonisolated struct SearchQuery: Equatable, Sendable {
         return tokens
     }
 
-    /// "app:Slack" → ("app", "Slack"). Só para chaves conhecidas, para não
-    /// confundir com "https://..." ou "10:30".
+    /// "app:Slack" → ("app", "Slack"). Only for known keys, to avoid
+    /// confusing them with "https://..." or "10:30".
     private static func splitKey(_ token: String) -> (Key, String)? {
         guard let colon = token.firstIndex(of: ":"),
               let key = Key(alias: fold(String(token[..<colon]))) else { return nil }
@@ -331,7 +331,7 @@ nonisolated struct SearchQuery: Equatable, Sendable {
         text.replacingOccurrences(of: "\"", with: "")
     }
 
-    /// Minúsculas e sem acento ("Mês" → "mes").
+    /// Lowercase and remove accents.
     static func fold(_ text: String) -> String {
         text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "pt_BR"))
     }
@@ -347,7 +347,7 @@ nonisolated struct SearchQuery: Equatable, Sendable {
         default: break
         }
 
-        // dd/mm, dd/mm/aaaa ou aaaa-mm-dd
+        // dd/mm, dd/mm/yyyy or yyyy-mm-dd
         let numbers = value.split(whereSeparator: { $0 == "/" || $0 == "-" }).compactMap { Int($0) }
         var components = DateComponents()
         if value.contains("-"), numbers.count == 3 {

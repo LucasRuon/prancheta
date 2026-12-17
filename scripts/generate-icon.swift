@@ -1,12 +1,12 @@
 #!/usr/bin/env swift
-// Desenha o ícone da Prancheta em código e monta o AppIcon.appiconset.
+// Draw the Prancheta icon in code and build AppIcon.appiconset.
 //
-// Uso: swift scripts/gerar-icone.swift [pasta-do-appiconset] [--preview arquivo.png]
-// Sem argumentos, grava em Prancheta/Assets.xcassets/AppIcon.appiconset.
+// Usage: swift scripts/generate-icon.swift [appiconset-folder] [--preview file.png]
+// Without arguments, write to Prancheta/Assets.xcassets/AppIcon.appiconset.
 
 import AppKit
 
-// MARK: - Desenho (coordenadas num quadro de 1024 × 1024, origem embaixo à esquerda)
+// MARK: - Drawing (coordinates in a 1024 × 1024 frame, origin at bottom left)
 
 func color(_ hex: UInt32, _ alpha: CGFloat = 1) -> CGColor {
     CGColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
@@ -23,11 +23,11 @@ func roundedRect(_ rect: CGRect, _ radius: CGFloat) -> CGPath {
 }
 
 func draw(in ctx: CGContext) {
-    // Corpo do ícone: o "squircle" padrão do macOS (824 pt dentro dos 1024, margem de 100).
+    // Icon body: the standard macOS "squircle" (824 pt within 1024, margin of 100).
     let body = CGRect(x: 100, y: 100, width: 824, height: 824)
     let bodyPath = roundedRect(body, 186)
 
-    // Sombra externa.
+    // Outer shadow.
     ctx.saveGState()
     ctx.setShadow(offset: CGSize(width: 0, height: -14), blur: 34, color: color(0x000000, 0.38))
     ctx.setFillColor(color(0x3B3FD8))
@@ -35,14 +35,14 @@ func draw(in ctx: CGContext) {
     ctx.fillPath()
     ctx.restoreGState()
 
-    // Fundo em degradê (azul → violeta).
+    // Gradient background (blue → violet).
     ctx.saveGState()
     ctx.addPath(bodyPath)
     ctx.clip()
     ctx.drawLinearGradient(gradient([(0x5CA2FF, 0), (0x4B63F0, 0.55), (0x3A2BC9, 1)]),
                            start: CGPoint(x: 300, y: 924), end: CGPoint(x: 724, y: 100),
                            options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
-    // Brilho suave no alto.
+    // Soft highlight at the top.
     ctx.drawRadialGradient(
         CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB),
                    colors: [color(0xFFFFFF, 0.28), color(0xFFFFFF, 0)] as CFArray, locations: [0, 1])!,
@@ -50,7 +50,7 @@ func draw(in ctx: CGContext) {
         endCenter: CGPoint(x: 400, y: 900), endRadius: 620, options: [])
     ctx.restoreGState()
 
-    // Borda interna fina para dar volume.
+    // Thin inner border to add depth.
     ctx.saveGState()
     ctx.addPath(roundedRect(body.insetBy(dx: 1.5, dy: 1.5), 184.5))
     ctx.setStrokeColor(color(0xFFFFFF, 0.22))
@@ -58,7 +58,7 @@ func draw(in ctx: CGContext) {
     ctx.strokePath()
     ctx.restoreGState()
 
-    // Cartão de trás, inclinado: lembra o histórico de itens copiados.
+    // Tilted rear card: recalls the history of copied items.
     ctx.saveGState()
     ctx.translateBy(x: 512, y: 470)
     ctx.rotate(by: 8 * .pi / 180)
@@ -68,7 +68,7 @@ func draw(in ctx: CGContext) {
     ctx.fillPath()
     ctx.restoreGState()
 
-    // A prancheta (placa branca).
+    // The clipboard (white board).
     let board = CGRect(x: 292, y: 178, width: 440, height: 572)
     ctx.saveGState()
     ctx.setShadow(offset: CGSize(width: 0, height: -16), blur: 34, color: color(0x10104A, 0.42))
@@ -84,7 +84,7 @@ func draw(in ctx: CGContext) {
                            start: CGPoint(x: 512, y: board.maxY), end: CGPoint(x: 512, y: board.minY), options: [])
     ctx.restoreGState()
 
-    // Linhas de texto.
+    // Text lines.
     let lines: [(width: CGFloat, hex: UInt32)] = [
         (300, 0x4B63F0), (236, 0xB6BEDA), (300, 0xB6BEDA), (176, 0xB6BEDA), (262, 0xB6BEDA),
     ]
@@ -96,7 +96,7 @@ func draw(in ctx: CGContext) {
         y -= 78
     }
 
-    // Presilha de metal no alto.
+    // Metal clip at the top.
     let clip = CGRect(x: 392, y: 690, width: 240, height: 120)
     ctx.saveGState()
     ctx.setShadow(offset: CGSize(width: 0, height: -8), blur: 16, color: color(0x000000, 0.35))
@@ -112,7 +112,7 @@ func draw(in ctx: CGContext) {
                            start: CGPoint(x: 512, y: clip.maxY), end: CGPoint(x: 512, y: clip.minY), options: [])
     ctx.restoreGState()
 
-    // Furo da presilha.
+    // Clip hole.
     ctx.setFillColor(color(0xD7DCF0))
     ctx.addPath(roundedRect(CGRect(x: 462, y: 742, width: 100, height: 34), 17))
     ctx.fillPath()
@@ -121,7 +121,7 @@ func draw(in ctx: CGContext) {
     ctx.fillPath()
 }
 
-// MARK: - Saída
+// MARK: - Output
 
 func renderPNG(pixels: Int) -> Data {
     let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: pixels, pixelsHigh: pixels,
@@ -143,7 +143,7 @@ if let flag = arguments.firstIndex(of: "--preview"), flag + 1 < arguments.count 
 let folder = URL(fileURLWithPath: arguments.first ?? "Prancheta/Assets.xcassets/AppIcon.appiconset", isDirectory: true)
 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 
-// Tamanhos exigidos pelo macOS: 16, 32, 128, 256 e 512 pontos, em 1x e 2x.
+// Sizes required by macOS: 16, 32, 128, 256 and 512 points, at 1x and 2x.
 var images: [[String: String]] = []
 for points in [16, 32, 128, 256, 512] {
     for scale in [1, 2] {
@@ -165,4 +165,4 @@ try """
 }
 
 """.write(to: folder.deletingLastPathComponent().appending(path: "Contents.json"), atomically: true, encoding: .utf8)
-print("Ícone gerado em \(folder.path)")
+print("Icon generated at \(folder.path)")

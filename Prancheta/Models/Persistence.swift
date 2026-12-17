@@ -2,12 +2,12 @@ import Foundation
 import SQLite3
 import SwiftData
 
-/// O banco de dados do app, compartilhado entre o monitor e a interface.
+/// The app database, shared by the monitor and the interface.
 enum Persistence {
-    /// Pasta própria em ~/Library/Application Support/Prancheta. Sem isso, o
-    /// SwiftData usaria um "default.store" genérico, que outro app fora do
-    /// sandbox também poderia usar. A variável de ambiente PRANCHETA_STORE_DIR
-    /// troca a pasta (usada nos testes, para não mexer no histórico real).
+    /// Dedicated folder at ~/Library/Application Support/Prancheta. Without it,
+    /// SwiftData would use a generic "default.store", which another app outside
+    /// the sandbox could also use. The PRANCHETA_STORE_DIR environment variable
+    /// overrides the folder (used in tests to avoid touching real history).
     static let folder: URL = {
         if let custom = ProcessInfo.processInfo.environment["PRANCHETA_STORE_DIR"], !custom.isEmpty {
             return URL(fileURLWithPath: custom, isDirectory: true)
@@ -29,11 +29,11 @@ enum Persistence {
         }
     }()
 
-    /// Soma de `byteSize` de todos os itens, calculada direto no SQLite.
+    /// Sum of `byteSize` across all items, computed directly in SQLite.
     ///
-    /// A poda roda a cada cópia e só precisa saber se o total passou do limite.
-    /// Somar pelos objetos carregava os 16 mil itens (300 ms por cópia e
-    /// ~400 MB de memória); a soma em SQL leva uns 2 ms. Devolve -1 se não deu para ler.
+    /// Pruning runs on every copy and only needs to know whether the total exceeds the limit.
+    /// Summing through objects loaded all 16,000 items (300 ms per copy and
+    /// ~400 MB of memory); SQL summation takes about 2 ms. Returns -1 if unreadable.
     static func totalAttachmentBytes() -> Int {
         var db: OpaquePointer?
         guard sqlite3_open_v2(folder.appending(path: "Prancheta.store").path, &db, SQLITE_OPEN_READONLY, nil) == SQLITE_OK
@@ -48,12 +48,12 @@ enum Persistence {
         return Int(sqlite3_column_int64(statement, 0))
     }
 
-    /// Índices que o SwiftData não cria sozinho (a macro `#Index` exige macOS 15).
+    /// Indexes SwiftData does not create itself (the `#Index` macro requires macOS 15).
     ///
-    /// Sem eles, cada vez que a lista é recarregada o SQLite ordena todas as
-    /// linhas por data copiando textos e imagens para arquivos temporários
-    /// (1,4 s com 16 mil itens, contra 0,3 s com índice), e achar um item pelo
-    /// uuid lê a tabela inteira. O Core Data ignora índices extras.
+    /// Without them, every list reload makes SQLite sort all rows
+    /// by date, copying text and images to temporary files
+    /// (1.4 s for 16,000 items, versus 0.3 s with an index), and finding an item by
+    /// uuid scans the entire table. Core Data ignores extra indexes.
     private static func ensureIndexes() {
         var db: OpaquePointer?
         guard sqlite3_open_v2(folder.appending(path: "Prancheta.store").path, &db, SQLITE_OPEN_READWRITE, nil) == SQLITE_OK
@@ -65,7 +65,7 @@ enum Persistence {
             "CREATE INDEX IF NOT EXISTS Prancheta_ClipItem_uuid ON ZCLIPITEM (ZUUID)",
             "CREATE INDEX IF NOT EXISTS Prancheta_ClipItem_contentHash ON ZCLIPITEM (ZCONTENTHASH)",
         ] {
-            sqlite3_exec(db, statement, nil, nil, nil) // tabela ainda não existe na 1ª abertura: tenta de novo na próxima
+            sqlite3_exec(db, statement, nil, nil, nil) // table does not exist on first launch: retry next time
         }
     }
 }

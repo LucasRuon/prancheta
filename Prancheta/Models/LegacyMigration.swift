@@ -1,10 +1,10 @@
 import Foundation
 
-/// Traz os dados da época em que o app se chamava MeuPaste.
+/// Bring over data from when the app was called MeuPaste.
 ///
-/// Roda uma vez, na primeira abertura da Prancheta, antes de o banco ser aberto:
-/// - move o histórico de ~/Library/Application Support/MeuPaste para .../Prancheta;
-/// - copia as configurações do domínio antigo (com.lucasruon.MeuPaste).
+/// Run once, on Prancheta's first launch, before opening the database:
+/// - move history from ~/Library/Application Support/MeuPaste to .../Prancheta;
+/// - copy settings from the old domain (com.lucasruon.MeuPaste).
 enum LegacyMigration {
     private static let oldBundleID = "com.lucasruon.MeuPaste"
     private static let doneKey = "migratedFromMeuPaste"
@@ -15,9 +15,9 @@ enum LegacyMigration {
         copySettings()
     }
 
-    /// Move o banco e renomeia os arquivos. O SQLite guarda o banco em três
-    /// arquivos (.store, -wal, -shm) que precisam ir juntos; as imagens grandes
-    /// ficam na pasta oculta ".<nome>_SUPPORT", que acompanha o nome do banco.
+    /// Move the database and rename its files. SQLite stores the database in three
+    /// files (.store, -wal, -shm) that must move together; large images
+    /// live in the hidden ".<name>_SUPPORT" folder, which follows the database name.
     private static func moveDataFolder() {
         let manager = FileManager.default
         let oldFolder = URL.applicationSupportDirectory.appending(path: "MeuPaste", directoryHint: .isDirectory)
@@ -39,7 +39,7 @@ enum LegacyMigration {
                 guard manager.fileExists(atPath: source.path) else { continue }
                 try manager.moveItem(at: source, to: newFolder.appending(path: newName))
             }
-            // Apaga a pasta antiga se ficou vazia.
+            // Delete the old folder if it is empty.
             if (try? manager.contentsOfDirectory(atPath: oldFolder.path))?.isEmpty == true {
                 try? manager.removeItem(at: oldFolder)
             }
@@ -48,7 +48,7 @@ enum LegacyMigration {
         }
     }
 
-    /// Copia as configurações salvas pelo MeuPaste (atalhos, privacidade...).
+    /// Copy settings saved by MeuPaste (shortcuts, privacy...).
     private static func copySettings() {
         let defaults = UserDefaults.standard
         guard !defaults.bool(forKey: doneKey) else { return }

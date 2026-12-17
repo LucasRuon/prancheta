@@ -1,10 +1,10 @@
 import AppKit
 import ApplicationServices
 
-/// Põe um item na área de transferência e, se houver permissão, cola no app da frente.
+/// Put an item on the clipboard and, if permission allows, paste into the frontmost app.
 enum PasteService {
-    /// - Parameter plainText: `true` cola só o texto, sem negrito, cores, fontes...
-    /// - Parameter moveToTop: `false` não mexe na ordem do histórico (usado pela Pilha).
+    /// - Parameter plainText: `true` pastes only text, without bold, colors, fonts...
+    /// - Parameter moveToTop: `false` leaves history order unchanged (used by Stack).
     static func copy(_ item: ClipItem, plainText: Bool = false, moveToTop: Bool = true) {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
@@ -13,7 +13,7 @@ enum PasteService {
         case .text, .link:
             pasteboard.setString(item.text, forType: .string)
             if !plainText {
-                // O app de destino escolhe o formato mais rico que entende.
+                // The destination app chooses the richest format it understands.
                 if let rtf = item.rtfData { pasteboard.setData(rtf, forType: .rtf) }
                 if let html = item.htmlData { pasteboard.setData(html, forType: .html) }
             }
@@ -26,14 +26,14 @@ enum PasteService {
         }
 
         ClipboardMonitor.shared.markOwnChange()
-        // Item usado sobe para o topo do histórico.
+        // The used item moves to the top of history.
         if moveToTop { item.createdAt = .now }
     }
 
-    /// Vários itens de uma vez, na ordem dada.
-    /// - Textos e links viram um texto só, um por linha (sem formatação).
-    /// - Imagens e arquivos vão como itens próprios, para Finder, Mail e Slack
-    ///   receberem todos.
+    /// Several items at once, in the given order.
+    /// - Text and links become one text block, one per line (without formatting).
+    /// - Images and files become separate items, so Finder, Mail and Slack
+    ///   receive all of them.
     static func copy(_ items: [ClipItem]) {
         guard items.count > 1 else {
             if let item = items.first { copy(item) }
@@ -56,26 +56,26 @@ enum PasteService {
         return writers
     }
 
-    /// Simular teclas em outro app exige a permissão de Acessibilidade
-    /// (Ajustes do Sistema → Privacidade e Segurança → Acessibilidade).
+    /// Simulating keystrokes in another app requires Accessibility permission
+    /// (System Settings → Privacy & Security → Accessibility).
     static var canPasteDirectly: Bool {
         let trusted = AXIsProcessTrusted()
         if trusted { AccessibilityPermission.rememberGranted() }
         return trusted
     }
 
-    /// Mostra o pedido de permissão do sistema (ou o aviso de permissão desatualizada).
-    /// - Parameter automatic: `true` quando veio de uma tentativa de colar; o pedido
-    ///   aparece só uma vez por abertura do app.
+    /// Show the system permission prompt (or the outdated permission alert).
+    /// - Parameter automatic: `true` when triggered by a paste attempt; the prompt
+    ///   appears only once per app launch.
     static func requestPermission(automatic: Bool = false) {
         AccessibilityPermission.request(automatic: automatic)
     }
 
-    /// Simula ⌘V no app que está em primeiro plano.
+    /// Simulate ⌘V in the foreground app.
     static func sendPasteShortcut() {
-        StackController.shared.lastOwnPaste = .now // não é um ⌘V seu: a pilha não avança
+        StackController.shared.lastOwnPaste = .now // not your own ⌘V: the stack does not advance
         let source = CGEventSource(stateID: .combinedSessionState)
-        let vKey: CGKeyCode = 9 // tecla V
+        let vKey: CGKeyCode = 9 // V key
 
         let keyDown = CGEvent(keyboardEventSource: source, virtualKey: vKey, keyDown: true)
         let keyUp = CGEvent(keyboardEventSource: source, virtualKey: vKey, keyDown: false)

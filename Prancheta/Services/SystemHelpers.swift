@@ -1,7 +1,7 @@
 import AppKit
 import ServiceManagement
 
-/// "Abrir no Login": registra o app nos Itens de Início do macOS.
+/// "Launch at Login": register the app in macOS Login Items.
 enum LoginItem {
     static var isEnabled: Bool {
         SMAppService.mainApp.status == .enabled
@@ -17,14 +17,14 @@ enum LoginItem {
         } catch {
             NSLog("Prancheta: could not change the login item: \(error)")
         }
-        // Se o macOS pedir aprovação, abre o lugar certo nos Ajustes.
+        // If macOS requires approval, open the right place in Settings.
         if SMAppService.mainApp.status == .requiresApproval {
             SMAppService.openSystemSettingsLoginItems()
         }
     }
 }
 
-/// Som curto ao copiar e colar (Configurações → Geral → Efeitos Sonoros).
+/// Short sound on copy and paste (Settings → General → Sound Effects).
 enum SoundEffects {
     static func play() {
         guard AppSettings.soundEffects, let sound = NSSound(named: "Pop") else { return }
@@ -34,7 +34,7 @@ enum SoundEffects {
     }
 }
 
-/// Nome e ícone de um app a partir do bundle ID.
+/// An app's name and icon from its bundle ID.
 enum AppInfo {
     static func name(for bundleID: String) -> String {
         guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { return bundleID }

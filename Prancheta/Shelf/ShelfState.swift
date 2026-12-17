@@ -2,9 +2,9 @@ import CoreGraphics
 import Observation
 import SwiftData
 
-/// Estado da barra de histórico: aba aberta, busca, item selecionado e
-/// janelinha de edição aberta. Compartilhado entre a interface (SwiftUI) e o
-/// controlador do painel (que trata o teclado).
+/// History shelf state: open tab, search, selected item and
+/// open editing window. Shared between the interface (SwiftUI) and the
+/// panel controller (which handles the keyboard).
 @Observable
 final class ShelfState {
     enum Board: Hashable {
@@ -26,31 +26,31 @@ final class ShelfState {
     var search = "" {
         didSet { if search != oldValue { displayLimit = Self.pageSize } }
     }
-    /// Quantos cards desenhar. Começa em 300 e cresce ao rolar até o fim: com
-    /// milhares de itens, desenhar (e comparar) tudo a cada letra pesaria.
+    /// How many cards to draw. Starts at 300 and grows when scrolling to the end: with
+    /// thousands of items, drawing (and comparing) everything on each keystroke would be expensive.
     var displayLimit = ShelfState.pageSize
     static let pageSize = 300
     var selectedID: PersistentIdentifier?
-    /// Seleção de vários cards, na ordem em que serão colados (a ordem em que
-    /// foram escolhidos). Vazia = só o card selecionado, como sempre foi.
+    /// Multiple-card selection, in paste order (the order in which
+    /// they were chosen). Empty = only the selected card, as before.
     var multiSelection: [PersistentIdentifier] = []
-    /// Ponta fixa do ⇧+clique e do ⇧+setas.
+    /// Fixed anchor for ⇧+click and ⇧+arrows.
     @ObservationIgnored var selectionAnchor: PersistentIdentifier?
-    /// Posição do card selecionado na janela da barra (origem no canto superior
-    /// esquerdo). A pré-visualização nasce dali; sem observação para não redesenhar.
+    /// Selected card position in the shelf window (origin at the top
+    /// left). Preview emerges from there; unobserved to avoid redrawing.
     @ObservationIgnored var selectedCardFrame: CGRect = .zero
-    /// Card cujo nome está sendo editado ali mesmo, no cabeçalho.
+    /// Card whose name is being edited inline in its header.
     var renamingItemID: PersistentIdentifier?
-    /// Pinboard cujo nome está sendo editado na própria aba.
+    /// Pinboard whose name is being edited in its tab.
     var renamingPinboardID: PersistentIdentifier?
-    /// Popover com os filtros (tipo, app, quadro, data).
+    /// Popover with filters (type, app, board, date).
     var isFilterOpen = false
-    /// Nome do app → bundle id, para mostrar o ícone nos filtros.
+    /// App name → bundle id, for showing icons in filters.
     var knownAppBundles: [String: String] = [:]
-    /// Ids dos cards na tela, na ordem. A interface atualiza; o teclado usa.
+    /// IDs of onscreen cards, in order. The interface updates them; the keyboard uses them.
     var visibleIDs: [PersistentIdentifier] = [] {
         didSet {
-            // Quem saiu da tela (busca mudou, item apagado) sai da seleção.
+            // Cards no longer onscreen (changed search, deleted item) leave the selection.
             guard !multiSelection.isEmpty else { return }
             let visible = Set(visibleIDs)
             let kept = multiSelection.filter(visible.contains)
@@ -59,23 +59,23 @@ final class ShelfState {
     }
     var modal: Modal?
     var canPasteDirectly = false
-    /// Nome do app onde o item vai ser colado ("Colar em Ghostty").
+    /// Name of the app where the item will be pasted ("Paste to Ghostty").
     var targetAppName: String?
-    /// Mudar esse número pede à interface para focar a busca.
+    /// Changing this number asks the interface to focus search.
     var focusSearchRequest = 0
-    /// Card sendo arrastado (para saber o que foi solto numa aba).
+    /// Card being dragged (to identify what was dropped onto a tab).
     var draggingItemID: PersistentIdentifier?
-    /// Aviso curto no rodapé da barra ("Fixado em Links úteis").
+    /// Brief notice in the shelf footer ("Pinned to Useful links").
     var toast: String?
-    /// Nomes dos apps no histórico (para sugerir no `app:` da busca).
+    /// App names in history (for `app:` search suggestions).
     var knownApps: [String] = []
 
-    /// Sugestão destacada na lista (↑ ↓ mudam).
+    /// Highlighted suggestion in the list (↑ ↓ change it).
     var suggestionIndex = 0
-    /// Esc fecha a lista; ela volta quando a busca muda.
+    /// Esc closes the list; it returns when search changes.
     var suggestionsDismissedFor: String?
 
-    /// Sugestões para a última palavra da busca (`app:`, `tipo:`, `data:`).
+    /// Suggestions for the final query word (`app:`, `tipo:`, `data:`).
     var suggestions: SearchQuery.Suggestions? {
         guard suggestionsDismissedFor != search else { return nil }
         return SearchQuery.suggestions(for: search, apps: knownApps, language: .current)
@@ -86,7 +86,7 @@ final class ShelfState {
         suggestionIndex = (suggestionIndex + offset + count) % count
     }
 
-    /// Usa a sugestão destacada.
+    /// Use the highlighted suggestion.
     func acceptSuggestion() {
         guard let options = suggestions?.options, !options.isEmpty else { return }
         apply(suggestion: options[min(suggestionIndex, options.count - 1)])
@@ -96,7 +96,7 @@ final class ShelfState {
         suggestionsDismissedFor = search
     }
 
-    /// Troca a palavra que está sendo digitada pela sugestão escolhida.
+    /// Replace the word being typed with the selected suggestion.
     func apply(suggestion option: String) {
         guard let suggestions else { return }
         search = String(search.dropLast(suggestions.replacing.count)) + option
@@ -104,12 +104,12 @@ final class ShelfState {
         focusSearchRequest += 1
     }
 
-    /// O filtro `raw` (ex.: `tipo:imagem`) está na busca?
+    /// Is the `raw` filter (e.g. `tipo:imagem`) in the query?
     func hasFilter(_ raw: String) -> Bool {
         SearchQuery.tokenize(search).contains { SearchQuery.sameFilter($0, raw) }
     }
 
-    /// Liga ou desliga um filtro escrevendo (ou tirando) o trecho na busca.
+    /// Toggle a filter by writing (or removing) its query fragment.
     func toggleFilter(_ raw: String) {
         var tokens = SearchQuery.tokenize(search)
         if let index = tokens.firstIndex(where: { SearchQuery.sameFilter($0, raw) }) {
@@ -120,7 +120,7 @@ final class ShelfState {
         search = tokens.isEmpty ? "" : tokens.joined(separator: " ") + " "
     }
 
-    /// Tira um filtro (clicando na etiqueta).
+    /// Remove a filter (by clicking its tag).
     func remove(filter: SearchQuery.Filter) {
         search = search.replacingOccurrences(of: filter.raw, with: "")
             .split(separator: " ", omittingEmptySubsequences: true).joined(separator: " ")
@@ -128,7 +128,7 @@ final class ShelfState {
         focusSearchRequest += 1
     }
 
-    /// O item selecionado; se nenhum (ou se ele sumiu da tela), o primeiro.
+    /// The selected item; if none (or it left the screen), the first.
     var currentID: PersistentIdentifier? {
         if let selectedID, visibleIDs.contains(selectedID) { return selectedID }
         return visibleIDs.first
@@ -143,7 +143,7 @@ final class ShelfState {
         clearMultiSelection()
     }
 
-    /// ⇧+setas: estica a seleção para o card ao lado.
+    /// ⇧+arrows: extend selection to the adjacent card.
     func extendSelection(by offset: Int) {
         guard !visibleIDs.isEmpty else { return }
         let index = currentID.flatMap { visibleIDs.firstIndex(of: $0) } ?? 0
@@ -151,28 +151,28 @@ final class ShelfState {
         extendSelection(to: visibleIDs[next])
     }
 
-    // MARK: Seleção múltipla
+    // MARK: Multiple selection
 
     var isMultiSelecting: Bool { multiSelection.count > 1 }
 
-    /// O card está selecionado (sozinho ou junto com outros)?
+    /// Is the card selected (alone or with others)?
     func isSelected(_ id: PersistentIdentifier) -> Bool {
         isMultiSelecting ? multiSelection.contains(id) : id == currentID
     }
 
-    /// Posição do card na seleção (1, 2, 3…), para mostrar a ordem de colagem.
+    /// Card position in selection (1, 2, 3…), to show paste order.
     func selectionNumber(of id: PersistentIdentifier) -> Int? {
         guard isMultiSelecting, let index = multiSelection.firstIndex(of: id) else { return nil }
         return index + 1
     }
 
-    /// Itens que as ações valem: a seleção, ou só o card atual.
+    /// Items actions apply to: the selection, or just the current card.
     var targetIDs: [PersistentIdentifier] {
         if isMultiSelecting { return multiSelection }
         return currentID.map { [$0] } ?? []
     }
 
-    /// ⌘+clique: põe o card na seleção ou tira dela.
+    /// ⌘+click: add the card to selection or remove it.
     func toggleInSelection(_ id: PersistentIdentifier) {
         var list = multiSelection
         if list.isEmpty, let current = currentID { list = [current] }
@@ -186,14 +186,14 @@ final class ShelfState {
         setMultiSelection(list)
     }
 
-    /// ⇧+clique e ⇧+setas: seleciona do ponto fixo até o card `id`, na ordem da tela.
+    /// ⇧+click and ⇧+arrows: select from the fixed anchor to card `id`, in onscreen order.
     func extendSelection(to id: PersistentIdentifier) {
         let anchor = selectionAnchor.flatMap { visibleIDs.contains($0) ? $0 : nil } ?? currentID
         guard let anchor, let from = visibleIDs.firstIndex(of: anchor),
               let to = visibleIDs.firstIndex(of: id) else { return }
         selectionAnchor = anchor
         selectedID = id
-        // Do ponto fixo até o card novo; se foi para a esquerda, a ordem segue o gesto.
+        // From the fixed anchor to the new card; when moving left, order follows the gesture.
         let range = from <= to ? Array(visibleIDs[from...to]) : Array(visibleIDs[to...from].reversed())
         setMultiSelection(range)
     }
@@ -208,7 +208,7 @@ final class ShelfState {
         if !multiSelection.isEmpty { multiSelection = [] }
     }
 
-    /// Com um card só não há "seleção múltipla": volta ao modo normal nele.
+    /// One card is not "multiple selection": return to normal mode on it.
     private func setMultiSelection(_ list: [PersistentIdentifier]) {
         if list.count > 1 {
             multiSelection = list

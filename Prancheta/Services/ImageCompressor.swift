@@ -2,11 +2,11 @@ import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
-/// Converte imagens para HEIC, o formato que o iPhone usa nas fotos. Ele
-/// ocupa uns 80% menos que PNG com perda de qualidade imperceptível em prints.
+/// Convert images to HEIC, the format iPhone uses for photos. It
+/// uses about 80% less space than PNG with imperceptible quality loss in screenshots.
 enum ImageCompressor {
-    /// Compacta conforme a qualidade escolhida. Se o resultado não for menor,
-    /// devolve o original.
+    /// Compress at the selected quality. If the result is not smaller,
+    /// return the original.
     static func compress(_ data: Data, quality: ImageQuality) -> Data {
         guard quality != .original, !isHEIF(data),
               let source = CGImageSourceCreateWithData(data as CFData, nil),
@@ -16,8 +16,8 @@ enum ImageCompressor {
         return heic.count < data.count ? heic : data
     }
 
-    /// Imagem reduzida para no máximo `maxPixels` no lado maior, em HEIC.
-    /// Usada nas prévias de links.
+    /// Image reduced to at most `maxPixels` on the longer side, in HEIC.
+    /// Used for link previews.
     static func thumbnailHEIC(_ data: Data, maxPixels: Int) -> Data? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
               let image = makeImage(from: source, maxPixels: maxPixels)
@@ -25,7 +25,7 @@ enum ImageCompressor {
         return encodeHEIC(image, quality: 0.75)
     }
 
-    /// HEIC/HEIF começam com "ftyp" a partir do 5º byte.
+    /// HEIC/HEIF start with "ftyp" at the fifth byte.
     static func isHEIF(_ data: Data) -> Bool {
         data.count > 12 && data.subdata(in: 4..<8) == Data("ftyp".utf8)
     }

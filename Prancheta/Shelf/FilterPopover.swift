@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Filtros num popover, como no Paste: Tipo, App, Quadro e Data.
-/// Cada botão liga ou desliga um trecho da busca (`tipo:imagem`, `app:Slack`...),
-/// então o campo de busca e o popover sempre mostram o mesmo estado.
+/// Filters in a popover, as in Paste: Type, App, Board and Date.
+/// Each button toggles part of the query (`tipo:imagem`, `app:Slack`...),
+/// so the search field and popover always show the same state.
 struct FilterPopover: View {
     @Bindable var state: ShelfState
     let pinboards: [Pinboard]

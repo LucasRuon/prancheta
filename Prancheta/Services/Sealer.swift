@@ -1,20 +1,20 @@
 import CryptoKit
 import Foundation
 
-/// Cifra e decifra o conteúdo do histórico (AES-GCM de 256 bits).
+/// Encrypt and decrypt history content (256-bit AES-GCM).
 ///
-/// Cada valor cifrado leva uma marca no começo, para distinguir do conteúdo
-/// guardado por versões antigas, que ainda pode estar em texto puro até a
-/// migração passar por ele. Só Foundation e CryptoKit: dá para testar isolado.
+/// Each encrypted value starts with a marker to distinguish it from content
+/// stored by older versions, which may still be plaintext until
+/// migration reaches it. Only Foundation and CryptoKit: testable in isolation.
 nonisolated enum Sealer {
-    /// Marca dos textos cifrados: "enc1:" + base64(nonce + cifra + tag).
+    /// Encrypted text marker: "enc1:" + base64(nonce + ciphertext + tag).
     static let textPrefix = "enc1:"
-    /// Marca dos dados cifrados: "PRC" + versão 1, seguida de nonce + cifra + tag.
+    /// Encrypted data marker: "PRC" + version 1, followed by nonce + ciphertext + tag.
     static let dataMagic = Data([0x50, 0x52, 0x43, 0x01])
 
-    // MARK: Texto
+    // MARK: Text
 
-    /// Texto vazio continua vazio (as buscas por "sem índice" dependem disso).
+    /// Empty text stays empty (searches for "no index" depend on this).
     static func seal(_ text: String, key: SymmetricKey) -> String {
         guard !text.isEmpty else { return "" }
         guard let box = try? AES.GCM.seal(Data(text.utf8), using: key), let combined = box.combined else {
@@ -23,9 +23,9 @@ nonisolated enum Sealer {
         return textPrefix + combined.base64EncodedString()
     }
 
-    /// `nil` se o valor está cifrado mas a chave não abre (chave errada ou dado alterado).
+    /// `nil` if the value is encrypted but the key cannot open it (wrong key or altered data).
     static func open(_ stored: String, key: SymmetricKey) -> String? {
-        guard isSealed(stored) else { return stored } // texto antigo, ainda não cifrado
+        guard isSealed(stored) else { return stored } // old text, not yet encrypted
         guard let combined = Data(base64Encoded: String(stored.dropFirst(textPrefix.count))),
               let box = try? AES.GCM.SealedBox(combined: combined),
               let plain = try? AES.GCM.open(box, using: key)
@@ -35,7 +35,7 @@ nonisolated enum Sealer {
 
     static func isSealed(_ stored: String) -> Bool { stored.hasPrefix(textPrefix) }
 
-    // MARK: Dados
+    // MARK: Data
 
     static func seal(_ data: Data, key: SymmetricKey) -> Data {
         guard let box = try? AES.GCM.seal(data, using: key), let combined = box.combined else {
@@ -54,17 +54,17 @@ nonisolated enum Sealer {
 
     static func isSealed(_ stored: Data) -> Bool { stored.starts(with: dataMagic) }
 
-    // MARK: Comparação sem decifrar
+    // MARK: Comparison without decryption
 
-    /// Impressão digital de um texto (HMAC-SHA256), para achar itens repetidos
-    /// no banco sem guardar o texto aberto. Sem a chave, não dá para testar palpites.
+    /// Text fingerprint (HMAC-SHA256), for finding duplicate items
+    /// in the database without storing plaintext. Without the key, guesses cannot be tested.
     static func fingerprint(_ text: String, key: SymmetricKey) -> String {
         HMAC<SHA256>.authenticationCode(for: Data(text.utf8), using: key)
             .map { String(format: "%02x", $0) }.joined()
     }
 
-    /// Identifica a chave sem revelá-la; fica gravado ao lado do banco para
-    /// perceber se a chave das Chaves sumiu ou foi trocada.
+    /// Identify the key without revealing it; stored beside the database to
+    /// detect whether the Keychain key disappeared or was replaced.
     static func keyID(_ key: SymmetricKey) -> String {
         String(fingerprint("prancheta-chave-v1", key: key).prefix(16))
     }

@@ -1,29 +1,29 @@
 import AppKit
 import ApplicationServices
 
-/// Pedido da permissão de Acessibilidade, que a Prancheta usa para colar direto no app
-/// da frente (simula o ⌘V).
+/// Requests Accessibility permission, which Prancheta uses to paste directly into the
+/// frontmost app (by simulating ⌘V).
 ///
-/// O macOS amarra a permissão à identidade do app. Com assinatura ad-hoc isso é o hash do
-/// binário, que muda a cada versão: depois de atualizar, a chave em Ajustes continua
-/// ligada, mas não vale para o app novo e ele pede de novo. Aqui o app reconhece esse
-/// caso, explica e limpa a entrada antiga para o macOS pedir do zero.
+/// macOS ties permission to the app's identity. With ad-hoc signing, that is the binary
+/// hash, which changes with each version: after an update, the switch in Settings stays
+/// on, but does not apply to the new app, so it asks again. Here the app detects that
+/// case, explains it and clears the old entry so macOS can ask from scratch.
 @MainActor
 enum AccessibilityPermission {
     private static let grantedKey = "accessibilityWasGranted"
     private static let promptedKey = "accessibilityPrompted"
     private static var askedThisLaunch = false
 
-    /// Guarda que a permissão já funcionou neste Mac (para reconhecer o caso acima depois).
+    /// Remembers that permission worked on this Mac (to detect the case above later).
     static func rememberGranted() {
         if !UserDefaults.standard.bool(forKey: grantedKey) {
             UserDefaults.standard.set(true, forKey: grantedKey)
         }
     }
 
-    /// - Parameter automatic: `true` quando o pedido vem de uma tentativa de colar, não de
-    ///   um botão. Aí o aviso aparece uma vez por abertura do app, para não interromper
-    ///   cada colada.
+    /// - Parameter automatic: `true` when the request comes from a paste attempt rather than
+    ///   a button. The alert then appears once per launch, so it does not interrupt
+    ///   every paste.
     static func request(automatic: Bool) {
         if automatic {
             guard !askedThisLaunch else { return }
@@ -67,7 +67,7 @@ enum AccessibilityPermission {
         }
     }
 
-    /// Apaga a linha antiga da Prancheta na lista de Acessibilidade (não precisa de senha).
+    /// Removes Prancheta's old entry from the Accessibility list (no password required).
     private static func resetEntry() {
         guard let bundleID = Bundle.main.bundleIdentifier else { return }
         let process = Process()

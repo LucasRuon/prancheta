@@ -1,22 +1,22 @@
 import SwiftData
 import SwiftUI
 
-/// A barra inteira: abas e busca em cima, cards embaixo.
+/// The entire shelf: tabs and search above, cards below.
 struct ShelfView: View {
     @Bindable var state: ShelfState
     let controller: PanelController
 
-    /// Quantos itens recentes o @Query mantém. Carregar a tabela inteira (16 mil
-    /// itens: 280 ms e ~400 MB) a cada mudança travava o app; a janela custa
-    /// uns 20 ms e não cresce com o histórico.
+    /// How many recent items @Query keeps. Loading the entire table (16,000
+    /// items: 280 ms and ~400 MB) on every change froze the app; the window costs
+    /// about 20 ms and does not grow with history.
     private static let windowSize = 1500
 
-    // @Query busca no banco e redesenha a tela sozinho quando algo muda.
+    // @Query fetches from the database and redraws automatically when something changes.
     @Query private var recent: [ClipItem]
     @Query(sort: \Pinboard.createdAt) private var pinboards: [Pinboard]
 
-    /// Histórico inteiro e favoritos, carregados só quando preciso (busca,
-    /// rolagem além da janela, aba Favoritos) e descartados a cada gravação.
+    /// Full history and favorites, loaded only when needed (search,
+    /// scrolling beyond the window, Favorites tab) and discarded on each save.
     @State private var fullCache = ItemCache(descriptor: {
         FetchDescriptor<ClipItem>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
     })
@@ -24,12 +24,12 @@ struct ShelfView: View {
         FetchDescriptor<ClipItem>(predicate: #Predicate { $0.isFavorite },
                                   sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
     })
-    /// Muda a cada gravação, para a lista redesenhar com os caches novos.
+    /// Changes on each save, so the list redraws with fresh caches.
     @State private var saveCount = 0
 
     @FocusState private var searchFocused: Bool
 
-    // Configurações que mudam o que aparece nos menus e nos cards.
+    // Settings affecting what appears in menus and cards.
     @AppStorage(SettingsKey.pasteDestination) private var pasteDestination = PasteDestination.activeApp.rawValue
     @AppStorage(SettingsKey.plainTextModifier) private var plainTextModifier = ModifierChoice.shift.rawValue
     @AppStorage(SettingsKey.quickPasteModifier) private var quickPasteModifier = ModifierChoice.command.rawValue
@@ -42,17 +42,17 @@ struct ShelfView: View {
         _recent = Query(window)
     }
 
-    /// A janela está cheia: pode haver mais itens além dela.
+    /// The window is full: there may be more items beyond it.
     private var windowIsTruncated: Bool { recent.count >= Self.windowSize }
 
-    /// Só carrega o histórico inteiro com busca ou ao rolar até o fim da janela.
+    /// Only load full history when searching or scrolling to the end of the window.
     private var needsFullSet: Bool {
         windowIsTruncated && (!state.search.isEmpty || state.displayLimit >= Self.windowSize - 10)
     }
 
     private var allItems: [ClipItem] {
         if needsFullSet { return fullCache.items() }
-        fullCache.release() // volta ao uso normal: libera a memória
+        fullCache.release() // back to normal use: release memory
         return recent
     }
 
@@ -60,14 +60,14 @@ struct ShelfView: View {
     private var quickModifier: ModifierChoice { ModifierChoice(rawValue: quickPasteModifier) ?? .command }
 
     var body: some View {
-        let _ = saveCount // gravação nova: refaz a lista com os caches novos
+        let _ = saveCount // new save: rebuild the list with fresh caches
         let matches = filteredItems
         let items = Array(matches.prefix(state.displayLimit))
         let hasMore = matches.count > items.count
 
         VStack(spacing: 12) {
             topBar
-                .zIndex(1) // sugestões da busca por cima dos cards
+                .zIndex(1) // search suggestions above the cards
             cardStrip(items, hasMore: hasMore)
         }
         .padding(.top, 12)
@@ -88,7 +88,7 @@ struct ShelfView: View {
             state.visibleIDs = ids
         }
         .onChange(of: recent.count, initial: true) {
-            // Apps que aparecem no histórico recente, do mais usado ao menos usado.
+            // Apps appearing in recent history, from most to least used.
             let counts = Dictionary(recent.compactMap(\.sourceAppName).map { ($0, 1) }, uniquingKeysWith: +)
             state.knownApps = counts.sorted { $0.value > $1.value }.map(\.key)
             var bundles: [String: String] = [:]
@@ -103,7 +103,7 @@ struct ShelfView: View {
             saveCount += 1
         }
         .onChange(of: state.search) {
-            state.suggestionIndex = 0 // lista nova começa do primeiro
+            state.suggestionIndex = 0 // new list starts at the first item
         }
         .onChange(of: state.focusSearchRequest) {
             searchFocused = true
@@ -113,11 +113,11 @@ struct ShelfView: View {
         }
     }
 
-    /// Card solto numa aba: aplica a ação ao card que estava sendo arrastado.
+    /// Card dropped onto a tab: apply the action to the card being dragged.
     private func dropDraggedItem(_ action: (ClipItem) -> Void) -> Bool {
         defer { state.draggingItemID = nil }
         guard let id = state.draggingItemID, let item = controller.item(for: id) else { return false }
-        // Arrastar um card da seleção múltipla leva todos os selecionados.
+        // Dragging a card in a multiple selection carries all selected cards.
         if state.isMultiSelecting, state.multiSelection.contains(id) {
             controller.selectedItems.forEach(action)
         } else {
@@ -126,7 +126,7 @@ struct ShelfView: View {
         return true
     }
 
-    /// Faixa de baixo quando há vários cards selecionados: quantos são e o que dá para fazer.
+    /// Bottom strip when several cards are selected: count and available actions.
     @ViewBuilder
     private var selectionBar: some View {
         if state.isMultiSelecting, state.toast == nil {
@@ -158,7 +158,7 @@ struct ShelfView: View {
         }
     }
 
-    // MARK: - Filtro
+    // MARK: - Filter
 
     private var filteredItems: [ClipItem] {
         let base: [ClipItem]
@@ -172,13 +172,13 @@ struct ShelfView: View {
                 .sorted { $0.createdAt > $1.createdAt }
         }
 
-        // Busca com filtros: app:, tipo:, data: e palavras ou "frases".
+        // Search with filters: app:, tipo:, data: and words or "phrases".
         let query = SearchQuery.parse(state.search, language: .current)
         guard !query.isEmpty else { return base }
         return base.filter { query.matches($0) }
     }
 
-    // MARK: - Barra de cima
+    // MARK: - Top bar
 
     private var topBar: some View {
         HStack(spacing: 8) {
@@ -240,8 +240,8 @@ struct ShelfView: View {
                 .help("Without the Accessibility permission, the item is only copied (you paste with ⌘V).")
             }
 
-            // Botão comum + NSMenu: o `Menu` do SwiftUI só respondia ao clique em
-            // cima das três bolinhas (uns 14 pt) e é instável neste painel.
+            // Regular button + NSMenu: SwiftUI's `Menu` only responded to clicks directly
+            // on the three dots (about 14 pt) and is unstable in this panel.
             Button { showMainMenu() } label: {
                 Image(systemName: "ellipsis")
                     .font(.system(size: 13, weight: .semibold))
@@ -254,7 +254,7 @@ struct ShelfView: View {
         .padding(.horizontal, 20)
     }
 
-    /// Menu do botão ⋯: aberto como NSMenu na posição do mouse.
+    /// The ⋯ button menu: opened as an NSMenu at the mouse position.
     private func showMainMenu() {
         let menu = NSMenu()
         menu.autoenablesItems = false
@@ -278,7 +278,7 @@ struct ShelfView: View {
         menu.addItem(.separator())
         menu.addItem(NSMenuItem.action(String(localized: "Quit Prancheta"), key: "q") { NSApp.terminate(nil) })
 
-        // Fora de uma view (`in: nil`), o ponto é em coordenadas da tela.
+        // Outside a view (`in: nil`), the point uses screen coordinates.
         menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
     }
 
@@ -307,7 +307,7 @@ struct ShelfView: View {
         .padding(.trailing, 6)
     }
 
-    /// Botão que abre o popover de filtros.
+    /// Button that opens the filter popover.
     private var filterButton: some View {
         let active = !SearchQuery.parse(state.search, language: .current).filters.isEmpty
         return Button { state.isFilterOpen.toggle() } label: {
@@ -322,7 +322,7 @@ struct ShelfView: View {
         .anchorPreference(key: FilterButtonAnchor.self, value: .bounds) { $0 }
     }
 
-    /// O popover de filtros, preso embaixo do botão, com um fundo que fecha ao clicar fora.
+    /// Filter popover, anchored below the button, with a background that closes on outside clicks.
     @ViewBuilder
     private func filterLayer(_ anchor: Anchor<CGRect>?) -> some View {
         if state.isFilterOpen, let anchor {
@@ -344,7 +344,7 @@ struct ShelfView: View {
         }
     }
 
-    /// Etiquetas dos filtros reconhecidos; clicar tira o filtro.
+    /// Recognized filter tags; clicking removes the filter.
     @ViewBuilder
     private var filterChips: some View {
         let filters = SearchQuery.parse(state.search, language: .current).filters
@@ -364,7 +364,7 @@ struct ShelfView: View {
         }
     }
 
-    /// Lista de sugestões embaixo da busca (Tab escolhe a primeira).
+    /// Suggestion list below search (Tab chooses the first).
     @ViewBuilder
     private var suggestionList: some View {
         if let suggestions = state.suggestions {
@@ -423,14 +423,14 @@ struct ShelfView: View {
                                     }
                                 }
                             }
-                            // Um gesto só: dois gestos de clique juntos impedem o arrastar.
+                            // One gesture only: two click gestures together prevent dragging.
                             .onTapGesture {
                                 let event = NSApp.currentEvent
                                 let flags = event?.modifierFlags.intersection(Shortcut.relevantFlags) ?? []
                                 if flags.contains(.command) {
-                                    state.toggleInSelection(id)      // ⌘+clique: soma ou tira
+                                    state.toggleInSelection(id)      // ⌘+click: add or remove
                                 } else if flags.contains(.shift) {
-                                    state.extendSelection(to: id)    // ⇧+clique: seleciona o trecho
+                                    state.extendSelection(to: id)    // ⇧+click: select the range
                                 } else if (event?.clickCount ?? 1) >= 2 {
                                     controller.paste(item)
                                 } else {
@@ -451,7 +451,7 @@ struct ShelfView: View {
                                 return controller.dragProvider(for: item)
                             }
                             .onAppear {
-                                // Chegou perto do fim do que está desenhado: carrega mais.
+                                // Near the end of drawn content: load more.
                                 if hasMore, index >= items.count - 10 {
                                     state.displayLimit += ShelfState.pageSize
                                 }
@@ -490,7 +490,7 @@ struct ShelfView: View {
             .foregroundStyle(.secondary)
     }
 
-    /// Menu do botão direito num card que faz parte de uma seleção múltipla.
+    /// Right-click menu on a card belonging to a multiple selection.
     @ViewBuilder
     private var selectionMenu: some View {
         let count = state.multiSelection.count
@@ -518,8 +518,8 @@ struct ShelfView: View {
         Button("Clear Selection") { state.clearMultiSelection() }
     }
 
-    /// Menu do botão direito, na mesma ordem do Paste. Os atalhos mostrados
-    /// à direita funcionam com a barra aberta (veja `PanelController.handleKey`).
+    /// Right-click menu, in the same order as Paste. Shortcuts shown
+    /// on the right work with the shelf open (see `PanelController.handleKey`).
     @ViewBuilder
     private func cardMenu(for item: ClipItem) -> some View {
         let id = item.persistentModelID
@@ -598,7 +598,7 @@ struct ShelfView: View {
         }
     }
 
-    /// "Share" com o submenu do sistema (AirDrop, Mensagens, Mail...).
+    /// "Share" with the system submenu (AirDrop, Messages, Mail...).
     @ViewBuilder
     private func shareMenu(for item: ClipItem) -> some View {
         switch item.kind {
@@ -613,10 +613,10 @@ struct ShelfView: View {
         }
     }
 
-    // MARK: - Janelinhas de edição
+    // MARK: - Editing windows
 
-    /// As edições abrem dentro do próprio painel, e não em janelas separadas:
-    /// uma janela nova tiraria o foco do painel, e o painel fecharia.
+    /// Editors open inside the panel itself, rather than in separate windows:
+    /// a new window would take focus away from the panel and close it.
     @ViewBuilder
     private var modalLayer: some View {
         if let modal = state.modal {
@@ -663,16 +663,16 @@ struct ShelfView: View {
     }
 }
 
-/// Aba da barra de cima (histórico, favoritos ou pinboard).
+/// Top bar tab (history, favorites or pinboard).
 struct BoardTab: View {
     let title: String
     var systemImage: String?
     var dotColor: Color?
     let isSelected: Bool
-    /// O nome está sendo digitado na própria aba.
+    /// The name is being typed in the tab itself.
     var isEditing = false
     var onRename: (String) -> Void = { _ in }
-    /// Se definido, a aba aceita cards soltos nela.
+    /// If set, the tab accepts cards dropped onto it.
     var onDropItem: (() -> Bool)?
     let action: () -> Void
 
@@ -687,7 +687,7 @@ struct BoardTab: View {
         }
     }
 
-    /// Aba em edição: círculo da cor, campo com o nome selecionado e anel de destaque.
+    /// Tab being edited: color circle, field with selected name and highlight ring.
     private var editingTab: some View {
         HStack(spacing: 6) {
             if let dotColor { Circle().fill(dotColor).frame(width: 9, height: 9) }
@@ -737,12 +737,12 @@ struct BoardTab: View {
     private var background: Color {
         if isTargeted { return Color.accentColor.opacity(0.35) }
         if isSelected { return Color.white.opacity(0.16) }
-        // Pré-seleção ao passar o mouse: um destaque mais leve que o da aba ativa.
+        // Hover preview: a lighter highlight than the active tab's.
         return isHovering ? Color.white.opacity(0.09) : .clear
     }
 }
 
-/// Submenu "Pausar a Prancheta", usado na barra de menus e no menu ⋯ da barra.
+/// "Pause Prancheta" submenu, used in the menu bar and the shelf's ⋯ menu.
 struct PauseMenu: View {
     var body: some View {
         let monitor = ClipboardMonitor.shared
@@ -764,7 +764,7 @@ struct PauseMenu: View {
         return String(localized: "Paused until \(until.formatted(date: .omitted, time: .shortened))")
     }
 
-    /// O mesmo submenu, em AppKit, para o menu do botão ⋯.
+    /// The same submenu, in AppKit, for the ⋯ button menu.
     static func makeMenuItem() -> NSMenuItem {
         let monitor = ClipboardMonitor.shared
         let submenu = NSMenu()
@@ -784,7 +784,7 @@ struct PauseMenu: View {
     }
 }
 
-/// Guarda o fechamento de um item de NSMenu (o AppKit só conhece target/action).
+/// Store an NSMenu item's closure (AppKit only knows target/action).
 private final class MenuAction: NSObject {
     let handler: () -> Void
     init(_ handler: @escaping () -> Void) { self.handler = handler }
@@ -792,8 +792,8 @@ private final class MenuAction: NSObject {
 }
 
 extension NSMenuItem {
-    /// Item de menu que executa um fechamento. O `target` do AppKit não retém,
-    /// então a ação fica guardada em `representedObject`.
+    /// Menu item that executes a closure. AppKit's `target` is not retained,
+    /// so the action is stored in `representedObject`.
     static func action(_ title: String, key: String = "", handler: @escaping () -> Void) -> NSMenuItem {
         let action = MenuAction(handler)
         let item = NSMenuItem(title: title, action: #selector(MenuAction.run), keyEquivalent: key)
@@ -803,8 +803,8 @@ extension NSMenuItem {
     }
 }
 
-/// Resultado de uma consulta guardado enquanto nada é gravado. Fica fora do
-/// @State observável: carregar dentro do `body` não pode disparar redesenho.
+/// Query result cached until a save occurs. Kept outside observable
+/// @State: loading inside `body` must not trigger a redraw.
 final class ItemCache {
     private let makeDescriptor: () -> FetchDescriptor<ClipItem>
     private var loaded: [ClipItem]?
@@ -823,7 +823,7 @@ final class ItemCache {
     func release() { loaded = nil }
 }
 
-/// Posição do botão de filtros, para o popover se prender nele.
+/// Filter button position, for anchoring the popover.
 struct FilterButtonAnchor: PreferenceKey {
     static var defaultValue: Anchor<CGRect>?
     static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
@@ -831,7 +831,7 @@ struct FilterButtonAnchor: PreferenceKey {
     }
 }
 
-/// Bolinha colorida para menus (imagem que não vira "template" e mantém a cor).
+/// Colored dot for menus (an image that is not a "template" and keeps its color).
 enum ColorDot {
     static func image(hex: String) -> NSImage {
         let size = NSSize(width: 12, height: 12)

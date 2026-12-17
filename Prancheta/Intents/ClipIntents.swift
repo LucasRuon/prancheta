@@ -1,7 +1,7 @@
 import AppIntents
 import AppKit
 
-/// Itens mais recentes do histórico.
+/// The most recent history items.
 struct RecentClipsIntent: AppIntent {
     static let title: LocalizedStringResource = "Get Recent Prancheta Items"
     static let description = IntentDescription("Returns the latest copied items, newest first.",
@@ -25,7 +25,7 @@ struct RecentClipsIntent: AppIntent {
     }
 }
 
-/// Busca no histórico, com os mesmos filtros da barra.
+/// Search history using the same filters as the shelf.
 struct SearchClipsIntent: AppIntent {
     static let title: LocalizedStringResource = "Search Prancheta"
     static let description = IntentDescription(
@@ -50,7 +50,7 @@ struct SearchClipsIntent: AppIntent {
     }
 }
 
-/// Põe um item do histórico na área de transferência (sem colar).
+/// Put a history item on the clipboard (without pasting).
 struct CopyClipIntent: AppIntent {
     static let title: LocalizedStringResource = "Copy Prancheta Item"
     static let description = IntentDescription("Copies a history item to the clipboard.",
@@ -78,7 +78,7 @@ struct CopyClipIntent: AppIntent {
     }
 }
 
-/// Guarda um texto no histórico sem passar pela área de transferência.
+/// Save text to history without going through the clipboard.
 struct SaveTextIntent: AppIntent {
     static let title: LocalizedStringResource = "Save Text to Prancheta"
     static let description = IntentDescription(
@@ -99,7 +99,7 @@ struct SaveTextIntent: AppIntent {
     }
 }
 
-/// Abre a barra do histórico.
+/// Open the history shelf.
 struct OpenShelfIntent: AppIntent {
     static let title: LocalizedStringResource = "Open Prancheta History"
     static let description = IntentDescription("Opens the history bar, like the keyboard shortcut.",
@@ -112,7 +112,7 @@ struct OpenShelfIntent: AppIntent {
     }
 }
 
-/// Tipos de item, para filtrar no Atalhos.
+/// Item types for filtering in Shortcuts.
 enum ClipKindOption: String, AppEnum {
     case text, link, image, file
 
@@ -131,7 +131,7 @@ enum ClipKindOption: String, AppEnum {
     }
 }
 
-/// Aparece no app Atalhos, no Spotlight e para a Siri sem precisar configurar.
+/// Appears in Shortcuts, Spotlight and Siri without any setup.
 struct PranchetaShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: OpenShelfIntent(),

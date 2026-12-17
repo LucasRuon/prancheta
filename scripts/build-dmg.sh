@@ -7,10 +7,21 @@ cd "$(dirname "$0")/.."
 DERIVED=build.noindex/release
 APP="$DERIVED/Build/Products/Release/Prancheta.app"
 
+# Remove the previous bundle so obsolete localization folders cannot survive a build.
+rm -rf "$APP"
+
 echo "▶ Building (Release)…"
 xcodebuild -project Prancheta.xcodeproj -scheme Prancheta -configuration Release \
     -derivedDataPath "$DERIVED" -destination 'generic/platform=macOS' \
     CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO build -quiet
+
+# Only the supported languages and the shared Base resources may ship.
+while IFS= read -r -d '' localization; do
+    case "${localization##*/}" in
+        en.lproj|pt.lproj|Base.lproj) ;;
+        *) echo "✘ Unexpected localization in the built app: $localization" >&2; exit 1 ;;
+    esac
+done < <(find "$APP" -name '*.lproj' -print0)
 
 VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Contents/Info.plist")
 DMG="dist/Prancheta-$VERSION.dmg"

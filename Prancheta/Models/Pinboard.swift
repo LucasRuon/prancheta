@@ -1,8 +1,8 @@
 import Foundation
 import SwiftData
 
-/// Uma coleção de itens com nome e cor ("Links úteis", "Senhas de teste"...).
-/// Itens em pinboards não são apagados quando o histórico passa do limite.
+/// A named, colored collection of items ("Useful links", "Test passwords"...).
+/// Items in pinboards are not deleted when history exceeds its limit.
 @Model
 final class Pinboard {
     var name: String = ""

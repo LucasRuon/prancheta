@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Conteúdo da janelinha da Pilha.
+/// Contents of the small Stack window.
 struct StackView: View {
     let controller: StackController
 
@@ -100,7 +100,7 @@ struct StackView: View {
     }
 }
 
-/// Uma linha da pilha: posição, ícone do app, prévia e botão de tirar.
+/// A stack row: position, app icon, preview and remove button.
 struct StackRow: View {
     let item: ClipItem
     let position: Int

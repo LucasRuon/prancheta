@@ -1,18 +1,18 @@
 import Foundation
 
-/// Regras para ler um backup sem confiar no que vem dentro dele.
+/// Rules for reading a backup without trusting its contents.
 ///
-/// Só Foundation, sem nada do app: dá para testar isolado.
+/// Foundation only, with nothing from the app: testable in isolation.
 nonisolated enum BackupSafety {
-    /// Maior anexo aceito: imagem (até 25 MB na captura) com folga.
+    /// Largest accepted attachment: an image (up to 25 MB at capture) with some headroom.
     static let maxAttachmentBytes = 32 * 1024 * 1024
 
-    /// O arquivo de um anexo, só se ele estiver mesmo dentro da pasta do backup.
+    /// An attachment file, only if it really is inside the backup folder.
     ///
-    /// O `manifest.json` diz onde está cada anexo. Um backup adulterado poderia
-    /// apontar para fora ("../../.ssh/id_rsa") ou trazer um link simbólico para
-    /// um arquivo do Mac, e o conteúdo desse arquivo entraria no histórico.
-    /// Aceita só "anexos/<nome>", arquivo comum (não link) e de tamanho razoável.
+    /// `manifest.json` says where each attachment is. A tampered backup could
+    /// point outside ("../../.ssh/id_rsa") or include a symbolic link to
+    /// a file on the Mac, causing that file's contents to enter history.
+    /// Only accept "anexos/<name>", a regular file (not a link) of reasonable size.
     static func attachmentURL(_ relative: String, in root: URL) -> URL? {
         let parts = relative.split(separator: "/", omittingEmptySubsequences: false)
         guard parts.count == 2, parts[0] == "anexos",
@@ -23,13 +23,13 @@ nonisolated enum BackupSafety {
         let folder = root.appending(path: "anexos", directoryHint: .isDirectory)
         let url = folder.appending(path: String(name), directoryHint: .notDirectory)
 
-        // lstat: olha o próprio arquivo, sem seguir link simbólico.
+        // lstat: inspect the file itself without following symbolic links.
         guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
               attributes[.type] as? FileAttributeType == .typeRegular,
               let size = attributes[.size] as? Int, size <= maxAttachmentBytes
         else { return nil }
 
-        // A pasta "anexos" também não pode ser um link para outro lugar.
+        // The "anexos" folder must not be a link elsewhere either.
         let realRoot = root.resolvingSymlinksInPath().standardizedFileURL.path
         let realFile = url.resolvingSymlinksInPath().standardizedFileURL.path
         guard realFile.hasPrefix(realRoot.hasSuffix("/") ? realRoot : realRoot + "/") else { return nil }

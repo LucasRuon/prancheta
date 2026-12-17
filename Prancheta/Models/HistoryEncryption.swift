@@ -4,24 +4,24 @@ import Security
 import SQLite3
 import SwiftData
 
-/// A chave que cifra o histórico, guardada nas Chaves do macOS.
+/// The history encryption key, stored in the macOS Keychain.
 ///
-/// Só a Prancheta tem acesso à chave sem pedir: outro programa que tentar
-/// lê-la faz o macOS perguntar a você. O macOS reconhece o app pela
-/// assinatura: com o certificado fixo "Prancheta Code Signing"
-/// (scripts/criar-certificado.sh), as versões novas têm acesso direto; num
-/// build com assinatura ad-hoc, cada versão conta como outro programa e o
-/// macOS pergunta uma vez (responda "Permitir Sempre").
+/// Only Prancheta can access the key without asking: another program trying
+/// to read it makes macOS ask you. macOS recognizes the app by its
+/// signature: with the stable "Prancheta Code Signing" certificate
+/// (scripts/create-certificate.sh), new versions have direct access; with
+/// ad-hoc signing, each version counts as another program and
+/// macOS asks once (choose "Always Allow").
 ///
-/// Nunca cria uma chave nova por cima de um histórico já cifrado: o arquivo
-/// `.chave-id`, ao lado do banco, guarda a identificação da chave em uso.
+/// Never create a new key over an already encrypted history: the file
+/// `.chave-id`, beside the database, stores the identifier of the key in use.
 @MainActor
 enum HistoryKey {
-    /// Gravada uma vez, na thread principal, na abertura do app.
+    /// Written once, on the main thread, at app launch.
     nonisolated(unsafe) private static var cached: SymmetricKey?
 
-    /// A chave em uso. Na primeira vez, lê das Chaves (ou cria, num histórico
-    /// novo); isso acontece na abertura, em `AppDelegate`, na thread principal.
+    /// The active key. On first use, read from Keychain (or create for a new
+    /// history); this happens at launch, in `AppDelegate`, on the main thread.
     nonisolated static var current: SymmetricKey {
         if let cached { return cached }
         guard Thread.isMainThread else { preconditionFailure("History key read off the main thread before it was loaded") }
@@ -34,8 +34,8 @@ enum HistoryKey {
 
     private static let service = "com.lucasruon.Prancheta.historico"
 
-    /// Um banco de teste (PRANCHETA_STORE_DIR) usa outra chave, para nunca
-    /// tocar na do histórico real.
+    /// A test database (PRANCHETA_STORE_DIR) uses a different key, so it never
+    /// touches the real history's key.
     private static var account: String {
         guard let custom = ProcessInfo.processInfo.environment["PRANCHETA_STORE_DIR"], !custom.isEmpty else {
             return "chave"
@@ -56,7 +56,7 @@ enum HistoryKey {
         try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: idFile.path)
     }
 
-    // MARK: Carregar
+    // MARK: Load
 
     private enum ReadResult {
         case found(SymmetricKey)
@@ -69,7 +69,7 @@ enum HistoryKey {
             switch read() {
             case .found(let key):
                 if let saved = savedID, saved != Sealer.keyID(key) {
-                    // A chave das Chaves não é a que cifrou este histórico.
+                    // The Keychain key is not the one that encrypted this history.
                     askToStartOver(message: String(localized: "The Prancheta key in Keychain is not the one that protected this history."))
                     saveID(of: key)
                     return key
@@ -78,8 +78,8 @@ enum HistoryKey {
                 return key
 
             case .notFound:
-                // O .chave-id pode ter sumido (cópia sem arquivos ocultos); o
-                // banco também diz se já tem conteúdo cifrado.
+                // The .chave-id file may be missing (copied without hidden files); the
+                // database also indicates whether encrypted content exists.
                 if savedID != nil || storeHasSealedContent() {
                     askToStartOver(message: String(localized: "The key that protects the history was not found in Keychain."))
                 }
@@ -98,7 +98,7 @@ enum HistoryKey {
         }
     }
 
-    /// Lê direto no SQLite (o banco ainda não foi aberto pelo SwiftData).
+    /// Read SQLite directly (SwiftData has not opened the database yet).
     private static func storeHasSealedContent() -> Bool {
         let path = Persistence.folder.appending(path: "Prancheta.store").path
         guard FileManager.default.fileExists(atPath: path) else { return false }
@@ -109,7 +109,7 @@ enum HistoryKey {
         }
         defer { sqlite3_close(db) }
         var statement: OpaquePointer?
-        // A coluna só existe a partir desta versão; sem ela, nada foi cifrado.
+        // The column only exists starting with this version; without it, nothing was encrypted.
         guard sqlite3_prepare_v2(db, "SELECT 1 FROM ZCLIPITEM WHERE ZCONTENTSEALED = 1 LIMIT 1", -1, &statement, nil) == SQLITE_OK
         else { return false }
         defer { sqlite3_finalize(statement) }
@@ -150,7 +150,7 @@ enum HistoryKey {
         return SecItemAdd(attributes as CFDictionary, nil)
     }
 
-    // MARK: Avisos
+    // MARK: Alerts
 
     private static func askToRetry(status: OSStatus, creating: Bool) {
         let alert = NSAlert()
@@ -168,8 +168,8 @@ enum HistoryKey {
         if alert.runModal() != .alertFirstButtonReturn { exit(0) }
     }
 
-    /// Histórico cifrado sem a chave certa: só dá para começar um novo
-    /// (o antigo vai para o Lixo, para o caso de a chave reaparecer).
+    /// Encrypted history without the right key: the only option is to start a new one
+    /// (the old one goes to the Trash, in case the key reappears).
     private static func askToStartOver(message: String) {
         let alert = NSAlert()
         alert.alertStyle = .critical
@@ -188,8 +188,8 @@ enum HistoryKey {
             do {
                 try manager.trashItem(at: url, resultingItemURL: nil)
             } catch {
-                // Seguir com o banco antigo no lugar gravaria a chave nova como
-                // se fosse a dele, e os itens antigos ficariam vazios sem aviso.
+                // Continuing with the old database in place would record the new key as
+                // its own, silently leaving the old items empty.
                 let failure = NSAlert()
                 failure.alertStyle = .critical
                 failure.messageText = String(localized: "Couldn't move the old history to the Trash")
@@ -202,20 +202,20 @@ enum HistoryKey {
     }
 }
 
-/// Cifra o conteúdo guardado por versões anteriores, que estava em texto puro.
+/// Encrypt content stored as plaintext by earlier versions.
 ///
-/// Roda na abertura, antes de o app começar a capturar, em lotes e num
-/// contexto à parte (a memória das imagens é liberada a cada lote). Depois,
-/// compacta o banco para não sobrar o texto antigo nas páginas livres do SQLite.
+/// Run at launch, before the app starts capturing, in batches and in a
+/// separate context (image memory is released after each batch). Then,
+/// compact the database so old text does not remain in SQLite's free pages.
 @MainActor
 enum HistoryEncryption {
-    /// Marca, na pasta do banco, de que falta compactar depois de cifrar.
-    /// Fica junto do banco (e não nas preferências) para um banco de teste
-    /// nunca marcar nada no histórico real.
+    /// Marker in the database folder indicating compaction is needed after encryption.
+    /// Stored beside the database (rather than in preferences) so a test database
+    /// never marks anything in the real history.
     private static var vacuumMarker: URL { Persistence.folder.appending(path: ".compactar-pendente") }
 
-    /// Conta os itens ainda em texto puro a cada abertura (leva milissegundos)
-    /// e cifra os que houver.
+    /// Count remaining plaintext items at each launch (takes milliseconds)
+    /// and encrypt any that exist.
     static func migrateIfNeeded() async {
         let pendingDescriptor = FetchDescriptor<ClipItem>(predicate: #Predicate { !$0.contentSealed })
         let total = (try? Persistence.container.mainContext.fetchCount(pendingDescriptor)) ?? 0
@@ -223,7 +223,7 @@ enum HistoryEncryption {
         defer { progress?.close() }
 
         if total > 0 {
-            // A marca vem antes: se o app fechar no meio, a compactação ainda acontece depois.
+            // Write the marker first: if the app quits midway, compaction still happens later.
             FileManager.default.createFile(atPath: vacuumMarker.path, contents: nil)
             await migrate(pendingDescriptor, total: total, progress: progress)
         }
@@ -242,12 +242,12 @@ enum HistoryEncryption {
             let context = ModelContext(Persistence.container)
             context.autosaveEnabled = false
             var descriptor = pendingDescriptor
-            descriptor.fetchLimit = 50 // imagens antigas em PNG podem ter 25 MB cada
+            descriptor.fetchLimit = 50 // old PNG images can be 25 MB each
             guard let batch = try? context.fetch(descriptor), !batch.isEmpty else { break }
             for item in batch { item.sealLegacyContent() }
             do { try context.save() } catch {
                 NSLog("Prancheta: failed to encrypt a batch of the history: \(error)")
-                return // o que faltou fica para a próxima abertura
+                return // any remaining work waits for the next launch
             }
             done += batch.count
             progress?.update(done)
@@ -255,8 +255,8 @@ enum HistoryEncryption {
         }
     }
 
-    /// VACUUM reescreve o banco só com as linhas atuais (já cifradas) e o
-    /// checkpoint limpa o -wal. Devolve `false` se não conseguiu (tenta de novo depois).
+    /// VACUUM rewrites the database with only current (encrypted) rows, and
+    /// checkpoint clears the -wal. Returns `false` on failure (retries later).
     private static func compactStore() -> Bool {
         var db: OpaquePointer?
         let path = Persistence.folder.appending(path: "Prancheta.store").path
@@ -267,7 +267,7 @@ enum HistoryEncryption {
         defer { sqlite3_close(db) }
         sqlite3_busy_timeout(db, 5000)
         guard sqlite3_exec(db, "VACUUM", nil, nil, nil) == SQLITE_OK else { return false }
-        // O checkpoint devolve "busy" na 1ª coluna se não conseguiu passar tudo do -wal.
+        // Checkpoint returns "busy" in the first column if it could not flush all of the -wal.
         var statement: OpaquePointer?
         guard sqlite3_prepare_v2(db, "PRAGMA wal_checkpoint(TRUNCATE)", -1, &statement, nil) == SQLITE_OK else { return false }
         defer { sqlite3_finalize(statement) }
@@ -275,7 +275,7 @@ enum HistoryEncryption {
     }
 }
 
-/// Janelinha de progresso da primeira abertura com histórico grande.
+/// Small progress window for the first launch with a large history.
 @MainActor
 private final class MigrationProgressWindow {
     private let panel: NSPanel

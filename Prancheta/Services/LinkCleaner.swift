@@ -1,26 +1,26 @@
 import Foundation
 
-/// Tira parâmetros de rastreamento de links (utm_*, fbclid, gclid...) e
-/// desembrulha links de redirecionamento (Facebook, Instagram, Google).
+/// Remove tracking parameters from links (utm_*, fbclid, gclid...) and
+/// unwrap redirect links (Facebook, Instagram, Google).
 ///
-/// Só Foundation, sem nada do app: dá para testar isolado.
+/// Foundation only, with nothing from the app: testable in isolation.
 nonisolated enum LinkCleaner {
-    /// Parâmetros de rastreamento conhecidos (comparação sem diferenciar maiúsculas).
+    /// Known tracking parameters (case-insensitive comparison).
     static let trackingParameters: Set<String> = [
-        // Anúncios: Google, Meta, Microsoft, TikTok, X, LinkedIn, Yandex
+        // Ads: Google, Meta, Microsoft, TikTok, X, LinkedIn, Yandex
         "gclid", "gclsrc", "gbraid", "wbraid", "dclid", "gad_source", "srsltid",
         "fbclid", "igshid", "igsh", "msclkid", "ttclid", "twclid", "li_fat_id", "yclid",
-        // E-mail marketing: Mailchimp, HubSpot, Marketo, Vero
+        // Email marketing: Mailchimp, HubSpot, Marketo, Vero
         "mc_cid", "mc_eid", "_hsenc", "_hsmi", "__hssc", "__hstc", "__hsfp", "hsctatracking",
         "mkt_tok", "vero_id", "vero_conv",
-        // Analytics e afins
+        // Analytics and related services
         "_ga", "_gl", "_ke", "ef_id", "s_cid", "rb_clickid", "ref_src", "ref_url", "spm",
     ]
 
-    /// Famílias de parâmetros (utm_source, utm_medium...; Matomo; HubSpot Ads).
+    /// Parameter families (utm_source, utm_medium...; Matomo; HubSpot Ads).
     static let trackingPrefixes = ["utm_", "mtm_", "pk_", "hsa_", "oly_"]
 
-    /// Parâmetros que só são rastreio em certos sites ("si" de compartilhamento).
+    /// Parameters that are trackers only on certain sites (sharing's "si").
     static let siteSpecificParameters: [String: Set<String>] = [
         "youtube.com": ["si", "feature", "pp"],
         "youtu.be": ["si", "feature"],
@@ -28,12 +28,12 @@ nonisolated enum LinkCleaner {
         "instagram.com": ["utm_source", "igsh", "img_index"],
     ]
 
-    /// Link limpo, ou `nil` se não havia nada para tirar.
+    /// Cleaned link, or `nil` if there was nothing to remove.
     static func clean(_ text: String) -> String? {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard var components = URLComponents(string: trimmed), components.host != nil else { return nil }
 
-        // Links de redirecionamento: troca pelo destino real (e limpa ele também).
+        // Redirect links: replace with the real destination (and clean it too).
         if let target = redirectTarget(components) {
             return clean(target) ?? target
         }
@@ -47,7 +47,7 @@ nonisolated enum LinkCleaner {
         return components.string
     }
 
-    /// Quantos rastreadores o link tem (para mostrar no card).
+    /// How many trackers the link has (for display on the card).
     static func trackerCount(_ text: String) -> Int {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let components = URLComponents(string: trimmed) else { return 0 }
@@ -66,8 +66,8 @@ nonisolated enum LinkCleaner {
         return false
     }
 
-    /// Destino de links como l.facebook.com/l.php?u=…, l.instagram.com/?u=…
-    /// e google.com/url?q=….
+    /// Destination of links such as l.facebook.com/l.php?u=…, l.instagram.com/?u=…
+    /// and google.com/url?q=….
     private static func redirectTarget(_ components: URLComponents) -> String? {
         let host = components.host?.lowercased() ?? ""
         let path = components.path

@@ -1,5 +1,5 @@
-// Gera o ícone da Prancheta (1024×1024) e o conjunto de tamanhos do macOS.
-// Uso: swift Tools/make-icon.swift <pasta AppIcon.appiconset>
+// Generate the Prancheta icon (1024×1024) and the macOS size set.
+// Usage: swift Tools/make-icon.swift <AppIcon.appiconset folder>
 import AppKit
 
 let size: CGFloat = 1024
@@ -19,7 +19,7 @@ func render() -> NSBitmapImageRep {
                                colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
     let context = NSGraphicsContext(bitmapImageRep: rep)!.cgContext
 
-    // Base do ícone: quadrado arredondado da grade do macOS (824 px, cantos ~185 px).
+    // Icon base: rounded square on the macOS grid (824 px, corners ~185 px).
     let base = CGRect(x: 100, y: 100, width: 824, height: 824)
     let basePath = roundedRect(base, 185)
 
@@ -30,7 +30,7 @@ func render() -> NSBitmapImageRep {
     context.fillPath()
     context.restoreGState()
 
-    // Degradê laranja (mais claro em cima).
+    // Orange gradient (lighter at the top).
     context.saveGState()
     context.addPath(basePath)
     context.clip()
@@ -39,12 +39,12 @@ func render() -> NSBitmapImageRep {
                               locations: [0, 0.6, 1])!
     context.drawLinearGradient(gradient, start: CGPoint(x: 300, y: 924), end: CGPoint(x: 724, y: 100),
                                options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
-    // Brilho suave no topo.
+    // Soft highlight at the top.
     context.setFillColor(color(0xFFFFFF, 0.10))
     context.fillEllipse(in: CGRect(x: -100, y: 620, width: 1224, height: 600))
     context.restoreGState()
 
-    // Folha de trás, inclinada: sugere o histórico (várias coisas guardadas).
+    // Tilted rear sheet: suggests history (several saved things).
     context.saveGState()
     context.translateBy(x: 512, y: 500)
     context.rotate(by: -0.10)
@@ -55,7 +55,7 @@ func render() -> NSBitmapImageRep {
     context.fillPath()
     context.restoreGState()
 
-    // Folha da prancheta.
+    // Clipboard sheet.
     let paper = CGRect(x: 262, y: 196, width: 500, height: 610)
     context.saveGState()
     context.setShadow(offset: CGSize(width: 0, height: -14), blur: 30, color: color(0x7A2600, 0.35))
@@ -64,7 +64,7 @@ func render() -> NSBitmapImageRep {
     context.fillPath()
     context.restoreGState()
 
-    // Linhas de "texto": a primeira em laranja, como um título.
+    // "Text" lines: the first in orange, like a title.
     let lines: [(width: CGFloat, hex: UInt32, height: CGFloat)] = [
         (300, 0xFF7A21, 34), (380, 0xE4DED4, 26), (330, 0xE4DED4, 26), (360, 0xE4DED4, 26), (240, 0xE4DED4, 26),
     ]
@@ -76,7 +76,7 @@ func render() -> NSBitmapImageRep {
         y -= line.height + 40
     }
 
-    // Prendedor de metal no topo, com o furo de pendurar dentro dele.
+    // Metal clip at the top, with the hanging hole inside it.
     let clip = CGRect(x: 382, y: 744, width: 260, height: 116)
     context.saveGState()
     context.setShadow(offset: CGSize(width: 0, height: -6), blur: 14, color: color(0x000000, 0.35))
@@ -84,11 +84,11 @@ func render() -> NSBitmapImageRep {
     context.setFillColor(color(0x34343C))
     context.fillPath()
     context.restoreGState()
-    // Reflexo na parte de baixo do prendedor.
+    // Reflection on the bottom of the clip.
     context.addPath(roundedRect(CGRect(x: 400, y: 760, width: 224, height: 18), 9))
     context.setFillColor(color(0xFFFFFF, 0.14))
     context.fillPath()
-    // Furo: mostra o fundo laranja através do metal.
+    // Hole: shows the orange background through the metal.
     context.setFillColor(color(0xFFB347))
     context.fillEllipse(in: CGRect(x: 490, y: 798, width: 44, height: 44))
 
@@ -102,7 +102,7 @@ let master = render()
 let masterImage = NSImage(size: NSSize(width: size, height: size))
 masterImage.addRepresentation(master)
 
-// Tamanhos que o macOS usa (pontos × escala).
+// Sizes used by macOS (points × scale).
 var entries: [[String: String]] = []
 for points in [16, 32, 128, 256, 512] {
     for scale in [1, 2] {
@@ -125,4 +125,4 @@ let contents: [String: Any] = ["images": entries, "info": ["author": "xcode", "v
 let json = try JSONSerialization.data(withJSONObject: contents, options: [.prettyPrinted, .sortedKeys])
 try json.write(to: output.appending(path: "Contents.json"))
 try master.representation(using: .png, properties: [:])!.write(to: output.deletingLastPathComponent().appending(path: "../../Tools/icon-1024.png").standardizedFileURL)
-print("Ícone gerado em \(output.path)")
+print("Icon generated at \(output.path)")

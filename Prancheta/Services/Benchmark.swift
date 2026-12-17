@@ -2,8 +2,8 @@ import AppKit
 import SwiftData
 import SwiftUI
 
-/// Mede o desempenho com o banco atual: `Prancheta --medir-desempenho`.
-/// Use com PRANCHETA_STORE_DIR apontando para um banco de teste.
+/// Measure performance with the current database: `Prancheta --medir-desempenho`.
+/// Use with PRANCHETA_STORE_DIR pointing to a test database.
 enum Benchmark {
     static func run() {
         var report: [String] = []
@@ -29,7 +29,7 @@ enum Benchmark {
         let count = (try? context.fetchCount(FetchDescriptor<ClipItem>())) ?? 0
         report.append("Items in the database: \(count)")
 
-        // Interface de verdade: a barra numa janela invisível.
+        // Real interface: the shelf in an invisible window.
         let controller = PanelController.shared
         controller.setup()
         if let panel = controller.panelForBenchmark, let view = panel.contentView {
@@ -44,7 +44,7 @@ enum Benchmark {
                 view.displayIfNeeded()
                 CATransaction.flush()
             }
-            // Rolagem do mouse: a mesma lógica que o monitor usa, na barra de verdade.
+            // Mouse scrolling: the same logic the monitor uses, on the real shelf.
             render()
             if let strip = PanelController.horizontalScrollView(in: view, atWindowPoint: NSPoint(x: 400, y: 100)) {
                 let clip = strip.contentView
@@ -70,8 +70,8 @@ enum Benchmark {
             memory("after drawing")
             measure("Draw again (no change)", repeat: 5) { render() }
 
-            // No app, o índice de busca é montado em segundo plano depois de abrir
-            // (ClipboardMonitor.warmSearchIndexes); aqui, de uma vez, para medir.
+            // In the app, the search index is built in the background after launch
+            // (ClipboardMonitor.warmSearchIndexes); here, all at once for measurement.
             measure("Build the search index (in the background in the app)") {
                 let all = (try? context.fetch(FetchDescriptor<ClipItem>())) ?? []
                 for item in all { _ = item.searchIndex }
@@ -95,7 +95,7 @@ enum Benchmark {
             report[report.count - 1] += "   [\(controller.state.visibleIDs.count) cards]"
             memory("right after clearing the search")
 
-            // Caminhos novos da lista em janela: Favoritos (predicado) e rolagem além da janela.
+            // New paths for the windowed list: Favorites (predicate) and scrolling beyond the window.
             controller.state.board = .favorites
             measure("Favorites tab") { render() }
             report[report.count - 1] += "   [\(controller.state.visibleIDs.count) cards]"
@@ -125,7 +125,7 @@ enum Benchmark {
                 render()
             }
             memory("after the first searches")
-            // Uso prolongado: 20 rodadas de busca, para ver se a memória estabiliza.
+            // Extended use: 20 search rounds to see whether memory stabilizes.
             for round in 1...20 {
                 for text in ["c", "cl", "cli", "clie", "client", "cliente", ""] {
                     autoreleasepool {
@@ -143,7 +143,7 @@ enum Benchmark {
         }
 
         memory("BAR ONLY (like the real app)")
-        // Custo de cada cópia nova: o monitor poda o histórico a cada item guardado.
+        // Cost of each new copy: the monitor prunes history after every saved item.
         memory("before pruning")
         _ = measure("Prune the history (runs on every copy)", repeat: 3) { ClipboardMonitor.shared.pruneHistory() }
         memory("after pruning")
@@ -178,7 +178,7 @@ enum Benchmark {
 }
 
 extension ProcessInfo {
-    /// Memória física usada pelo app (o número que o Monitor de Atividade mostra).
+    /// Physical memory used by the app (the number Activity Monitor shows).
     var physicalMemoryFootprintMB: Double {
         var info = task_vm_info_data_t()
         var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<integer_t>.size)

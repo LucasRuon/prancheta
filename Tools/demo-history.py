@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Gera um backup de demonstração da Prancheta, com exemplos neutros, para as
-imagens do README.
+"""Generate a Prancheta demo backup with neutral examples for the
+README screenshots.
 
-Uso: python3 Tools/demo-historico.py <saida.zip> <imagem.heic> <previa-link.heic> [--lang en|pt-BR]
+Usage: python3 Tools/demo-history.py <output.zip> <image.heic> <link-preview.heic> [--lang en|pt-BR]
 
 --lang en writes the English sample clips (for the English screenshots); the default is pt-BR.
 """
@@ -16,7 +16,7 @@ if "--lang" in args:
     lang = args[index + 1] if index + 1 < len(args) else ""
     del args[index:index + 2]
 if lang not in ("en", "pt-BR") or len(args) != 3:
-    sys.exit("usage: demo-historico.py <output.zip> <image> <link-preview-image> [--lang en|pt-BR]")
+    sys.exit("usage: demo-history.py <output.zip> <image> <link-preview-image> [--lang en|pt-BR]")
 saida, imagem, previa = args
 agora = datetime.now(timezone.utc)
 tmp = tempfile.mkdtemp()
@@ -34,7 +34,7 @@ def anexo(origem, sufixo, ident):
     shutil.copyfile(origem, os.path.join(raiz, nome))
     return nome
 
-# (minutos atrás, app, nome, tipo, texto, extras)
+# (minutes ago, app, name, type, text, extras)
 exemplos = [
     (0.3, "com.apple.Notes", "Notas", "text",
      "Reunião com a equipe às 15h: revisar a proposta do cliente e alinhar o cronograma de entregas da próxima semana.", {"pin": ["p1"]}),
@@ -101,4 +101,4 @@ if os.path.exists(saida):
     os.remove(saida)
 subprocess.run(["ditto", "-c", "-k", "--keepParent", raiz, saida], check=True)
 shutil.rmtree(tmp)
-print(f"{len(itens)} itens de demonstração → {saida}")
+print(f"{len(itens)} demo items → {saida}")

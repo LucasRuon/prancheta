@@ -1,15 +1,15 @@
-// Ajudante do conversor `paste-para-prancheta.py`.
+// Helper for the `paste-to-prancheta.py` converter.
 //
-// Compilado junto com SensitiveDetector.swift e ImageCompressor.swift, para
-// que o histórico importado passe pelas MESMAS regras do app:
+// Compiled with SensitiveDetector.swift and ImageCompressor.swift, so
+// imported history follows the SAME rules as the app:
 //
-//   paste-ajudante sensivel          lê um JSON [texto, ...] no stdin e escreve
-//                                    [tipo|null, ...] no stdout
-//   paste-ajudante heic <pasta>      comprime em HEIC (qualidade "Alta") cada
-//                                    arquivo da pasta, quando fica menor
+//   paste-helper sensivel          reads JSON [text, ...] from stdin and writes
+//                                    [type|null, ...] to stdout
+//   paste-helper heic <folder>     compresses each file in the folder to HEIC
+//                                    ("High" quality), when it becomes smaller
 import Foundation
 
-/// Mesmos valores de `ImageQuality` em AppSettings.swift (que depende de SwiftUI).
+/// Same values as `ImageQuality` in AppSettings.swift (which depends on SwiftUI).
 enum ImageQuality {
     case original, high, economy
     var maxPixels: Int? { self == .economy ? 2000 : nil }
@@ -18,7 +18,7 @@ enum ImageQuality {
 
 let arguments = CommandLine.arguments
 guard arguments.count >= 2 else {
-    FileHandle.standardError.write(Data("uso: paste-ajudante sensivel | heic <pasta>\n".utf8))
+    FileHandle.standardError.write(Data("usage: paste-helper sensivel | heic <folder>\n".utf8))
     exit(2)
 }
 

@@ -2,21 +2,21 @@ import SwiftUI
 
 @main
 struct PranchetaApp: App {
-    // O AppDelegate liga o monitor, o painel e o atalho quando o app abre.
+    // AppDelegate starts the monitor, panel and shortcut when the app launches.
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     private let monitor = ClipboardMonitor.shared
 
     init() {
-        // Traz histórico e configurações de quando o app se chamava MeuPaste.
+        // Bring over history and settings from when the app was called MeuPaste.
         LegacyMigration.run()
-        // Valores de fábrica das configurações, antes de qualquer tela ler.
+        // Register default settings before any screen reads them.
         AppSettings.registerDefaults()
     }
 
     var body: some Scene {
-        // Ícone na barra de menus (vira "pausa" quando a captura está pausada).
-        // O app não aparece no Dock por causa da chave LSUIElement.
+        // Menu bar icon (changes to "pause" while capture is paused).
+        // The app stays out of the Dock because of the LSUIElement key.
         MenuBarExtra("Prancheta", systemImage: monitor.isPaused ? "pause.circle" : "clipboard") {
             Button("Open History") { PanelController.shared.show() }
             Button("Settings…") { SettingsWindowController.shared.show() }

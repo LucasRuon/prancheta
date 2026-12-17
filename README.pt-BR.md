@@ -14,7 +14,7 @@ Leve, rápido e privado: seu histórico nunca sai do seu Mac.
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-111?logo=apple)
 ![Apple Silicon e Intel](https://img.shields.io/badge/Apple%20Silicon%20%2B%20Intel-universal-ff8a2a)
 ![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)
-![Versão 1.5](https://img.shields.io/badge/vers%C3%A3o-1.5-blue)
+![Versão 1.6](https://img.shields.io/badge/vers%C3%A3o-1.6-blue)
 
 **[Site](https://lucasruon.github.io/prancheta/)** · **[Baixar](https://github.com/LucasRuon/prancheta/releases/latest)**
 
@@ -102,11 +102,11 @@ Na primeira instalação, o [script](install.sh) baixa a última versão, confer
 
 Para atualizar, repita o mesmo comando. Se a versão em **Aplicativos** for igual ou mais recente, o script avisa e encerra sem baixar o `.dmg` nem fechar o app. Se houver uma atualização, ele baixa e verifica o pacote, fecha a Prancheta, substitui a cópia instalada e abre o app de novo.
 
-> Para forçar a instalação de uma versão específica, mesmo que seja igual ou anterior à instalada, use `curl -fsSL https://raw.githubusercontent.com/LucasRuon/prancheta/main/install.sh | PRANCHETA_VERSION=1.5 bash`.
+> Para forçar a instalação de uma versão específica, mesmo que seja igual ou anterior à instalada, use `curl -fsSL https://raw.githubusercontent.com/LucasRuon/prancheta/main/install.sh | PRANCHETA_VERSION=1.6 bash`.
 
 ### Pelo `.dmg`
 
-1. Baixe o arquivo **`Prancheta-1.5.dmg`** na página de [Releases](../../releases)
+1. Baixe o arquivo **`Prancheta-1.6.dmg`** na página de [Releases](../../releases)
 2. Abra o `.dmg` e arraste a **Prancheta** para a pasta **Aplicativos**
 3. Abra a Prancheta. A tela de boas-vindas guia o resto
 
@@ -169,6 +169,8 @@ Não. O histórico fica num banco local, cifrado com uma chave nas suas Chaves. 
 Sim. Os filtros da busca aceitam chaves em inglês e em português (`type:image` e `tipo:imagem` fazem a mesma coisa), em qualquer idioma do app.
 
 ## Para desenvolvedores
+
+Leia o [guia de contribuição](CONTRIBUTING.md) para as regras de idioma e verificações de desenvolvimento.
 
 **Requisitos:** Xcode 26 ou mais novo (Swift 6.2), macOS 14+.
 
