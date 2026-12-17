@@ -15,3 +15,11 @@ test('de,pt-PT resolves to pt', () => {
 test('es resolves to en', () => {
   assert.equal(resolveLanguage(['es']), 'en');
 });
+
+test('en-US,pt-BR resolves to en', () => {
+  assert.equal(resolveLanguage(['en-US', 'pt-BR']), 'en');
+});
+
+test('empty list resolves to en', () => {
+  assert.equal(resolveLanguage([]), 'en');
+});
