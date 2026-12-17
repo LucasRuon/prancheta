@@ -1,12 +1,12 @@
 import AppKit
 import Observation
 
-/// Avisa quando existe uma versão nova da Prancheta.
+/// Notify when a new Prancheta version is available.
 ///
-/// Consulta a última release publicada no GitHub (API pública, sem login) e
-/// compara com a versão instalada. Não baixa nem instala nada: o aviso leva
-/// para a página da release, de onde a pessoa baixa o `.dmg`.
-/// Só o que vai pela rede é o pedido da página; nada do histórico sai do Mac.
+/// Query the latest release published on GitHub (public API, no login) and
+/// compare it with the installed version. Download and install nothing: the alert leads
+/// to the release page, where the user downloads the `.dmg`.
+/// Only the page request goes over the network; no history leaves the Mac.
 @MainActor @Observable
 final class UpdateChecker {
     static let shared = UpdateChecker()
@@ -16,7 +16,7 @@ final class UpdateChecker {
         let page: URL
     }
 
-    /// Release mais nova que a instalada, se houver.
+    /// A release newer than the installed one, if available.
     private(set) var available: Release?
     private(set) var isChecking = false
 
@@ -30,8 +30,8 @@ final class UpdateChecker {
         AppVersion(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
     }
 
-    /// Chamado na abertura do app: confere agora (se já passou um dia) e de
-    /// tempos em tempos, porque a Prancheta costuma ficar aberta por dias.
+    /// Called at app launch: check now (if a day has elapsed) and
+    /// periodically, since Prancheta often stays open for days.
     func start() {
         checkIfDue()
         timer = Timer.scheduledTimer(withTimeInterval: 60 * 60, repeats: true) { [weak self] _ in
@@ -46,7 +46,7 @@ final class UpdateChecker {
         Task { _ = await check() }
     }
 
-    /// Consulta o GitHub. Devolve `nil` se não conseguiu (sem internet, limite da API…).
+    /// Query GitHub. Return `nil` on failure (offline, API limit…).
     @discardableResult
     func check() async -> Result<Release?, Error> {
         isChecking = true
@@ -79,7 +79,7 @@ final class UpdateChecker {
         }
     }
 
-    /// "Verificar Atualizações…" do menu: confere na hora e responde com um alerta.
+    /// "Check for Updates…" menu item: check immediately and respond with an alert.
     func checkAndReport() {
         Task {
             let result = await check()

@@ -2,8 +2,8 @@ import Foundation
 import SwiftData
 import Vision
 
-/// Lê o texto de uma imagem com o Vision (o mesmo motor do "Texto ao Vivo"
-/// do macOS). Roda no próprio Mac; nada é enviado para a internet.
+/// Read text from an image with Vision (the same engine as macOS
+/// "Live Text"). Runs on the Mac itself; nothing is sent to the internet.
 nonisolated enum TextRecognizer {
     static func recognize(imageData: Data?, fileURL: URL?) -> String? {
         let handler: VNImageRequestHandler
@@ -31,24 +31,24 @@ nonisolated enum TextRecognizer {
     }
 }
 
-/// Fila que reconhece o texto das imagens do histórico, uma por vez, em
-/// segundo plano e com prioridade baixa (para não pesar no Mac).
+/// Queue for recognizing text in history images, one at a time, in the
+/// background at low priority (to avoid taxing the Mac).
 final class OCRService {
     static let shared = OCRService()
 
     private var queue: [UUID] = []
     private var isRunning = false
-    /// Resultados lidos e ainda não aplicados aos itens.
+    /// Recognized results not yet applied to items.
     ///
-    /// Alterar um item (mesmo sem salvar) faz a lista da barra recarregar todos
-    /// os itens do banco, na thread principal (1,4 s com 16 mil itens). Com 2 mil
-    /// imagens na fila, aplicar uma por vez deixava o app travado por horas.
-    /// Por isso o resultado espera na memória e vai para os itens em lotes.
+    /// Changing an item (even without saving) makes the shelf list reload all
+    /// database items on the main thread (1.4 s for 16,000 items). With 2,000
+    /// images queued, applying results one by one left the app frozen for hours.
+    /// Results therefore wait in memory and are applied to items in batches.
     private var results: [(uuid: UUID, text: String?)] = []
     private static let batchSize = 25
     private var context: ModelContext { Persistence.container.mainContext }
 
-    /// Imagens copiadas e arquivos de imagem (cópias do Finder).
+    /// Copied images and image files (copies from Finder).
     static func canRecognize(_ item: ClipItem) -> Bool {
         switch item.kind {
         case .image: return true
@@ -66,7 +66,7 @@ final class OCRService {
         runNext()
     }
 
-    /// Coloca na fila as imagens que ainda não foram lidas (as mais recentes primeiro).
+    /// Queue images that have not been read yet (newest first).
     func enqueuePending() {
         guard AppSettings.ocrEnabled else { return }
         let image = ClipKind.image.rawValue
@@ -84,7 +84,7 @@ final class OCRService {
         isRunning = true
         let uuid = queue.removeFirst()
 
-        // Busca pelo uuid: o item pode ter sido apagado enquanto esperava na fila.
+        // Look up by uuid: the item may have been deleted while waiting in the queue.
         guard let item = fetchItem(uuid), !item.ocrDone else {
             isRunning = false
             runNext()
@@ -99,23 +99,23 @@ final class OCRService {
             }.value
 
             results.append((uuid, text))
-            // Aplica a cada lote, e também quando a fila esvazia.
+            // Apply after each batch, and also when the queue empties.
             if results.count >= Self.batchSize || queue.isEmpty { flush() }
             isRunning = false
             runNext()
         }
     }
 
-    /// Aplica os resultados lidos aos itens, com uma gravação só (também
-    /// chamado ao encerrar o app).
+    /// Apply recognized results to items in a single save (also
+    /// called when the app quits).
     func flush() {
         guard !results.isEmpty else { return }
         let batch = results
         results = []
         for (uuid, text) in batch {
             guard let item = fetchItem(uuid) else { continue }
-            // Print com senha, chave ou cartão: o texto lido não fica guardado
-            // (nem pesquisável). A imagem continua no histórico.
+            // Screenshot with a password, key or card: recognized text is not saved
+            // (or searchable). The image stays in history.
             item.ocrText = text.flatMap { Self.containsSensitive($0) ? nil : $0 }
             item.ocrDone = true
             item.refreshSearchIndex()
@@ -126,10 +126,10 @@ final class OCRService {
     private static func containsSensitive(_ text: String) -> Bool {
         guard AppSettings.sensitiveDetection else { return false }
         var categories = AppSettings.sensitiveCategories
-        // "Parece senha" daria falso positivo demais em prints de código e telas.
+        // "Looks like a password" would cause too many false positives in code and screen captures.
         categories.passwords = false
         if categories.tokens, SensitiveDetector.containsKnownSecret(text) { return true }
-        // Linha por linha: um print costuma ter o dado sozinho numa linha.
+        // Line by line: a screenshot often has the data alone on a line.
         return text.split(whereSeparator: \.isNewline).contains {
             SensitiveDetector.detect(String($0), categories: categories) != nil
         }

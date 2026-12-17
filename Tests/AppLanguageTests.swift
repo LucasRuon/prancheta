@@ -32,7 +32,7 @@ func runAppLanguageTests() {
     expect(AppLanguage.relativeDate(threeMinutesAgo, now: now, language: .ptBR), "há 3 minutos",
            "relative time pt-BR: há 3 minutos")
 
-    // C14: System, English, Português, the last two in their own language.
+    // C14: System plus the English and Portuguese options, the last two in their own language.
     expect(LanguageChoice.allCases, [.system, .english, .portuguese], "lang picker: 3 options in order")
     expect(LanguageChoice.english.displayName, "English", "lang picker: English is named English")
     expect(LanguageChoice.portuguese.displayName, "Português", "lang picker: Portuguese is Português")
@@ -74,8 +74,8 @@ func runAppLanguageTests() {
     expect(store.read(), .english, "lang store: reads English back after write")
     store.write(.portuguese)
     expect(stored() ?? [], ["pt-BR"], "lang store: Portuguese writes [pt-BR]")
-    expect(AppLanguage.resolve(stored() ?? []), .ptBR, "lang store: [pt-BR] resolves to Português")
-    expect(store.read(), .portuguese, "lang store: reads Português back after write")
+    expect(AppLanguage.resolve(stored() ?? []), .ptBR, "lang store: [pt-BR] resolves to Portuguese")
+    expect(store.read(), .portuguese, "lang store: reads Portuguese back after write")
     store.write(.system)
     expect(stored() == nil, true, "lang store: System removes AppleLanguages")
     expect(store.read(), .system, "lang store: reads System back after removal")

@@ -36,7 +36,7 @@ private final class TestPage: WKWebView {
 func checkPrototype() async {
     Task {
         try? await Task.sleep(for: .seconds(35))
-        print("Tempo esgotado nas verificações do protótipo.")
+        print("Prototype checks timed out.")
         exit(1)
     }
     let suite = "PranchetaTeste.\(UUID())"
@@ -68,7 +68,7 @@ func checkPrototype() async {
     precondition(!panel.canBecomeKey && !panel.canBecomeMain)
     let items: [ClipItem]
     do {
-        // Antes da barra: o onAppear de um card dispararia o provedor real.
+        // Before the shelf: a card's onAppear would trigger the real provider.
         try await checkMetadata()
         try Prototype.prepareShelf()
         let query = FetchDescriptor<ClipItem>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
@@ -90,7 +90,7 @@ func checkPrototype() async {
     precondition(key(124))
     precondition(controller.currentItem?.text == second.text)
     precondition(key(123) && controller.currentItem?.text == first.text)
-    print("OK: barra montada com sete exemplos, painel sem foco de teclado e troca de seleção.")
+    print("OK: shelf built with seven examples, panel without keyboard focus and selection changes.")
     do {
         try await checkIsolation()
         defaults.set(true, forKey: SettingsKey.interactiveLinkPreview)
@@ -98,7 +98,7 @@ func checkPrototype() async {
             precondition(lab.eligible(sample.makeItem()) == sample.url)
             let page = await loadPage(sample.makeItem())
             if sample.url.pathExtension == "mp4" {
-                guard let html = page.document else { preconditionFailure("MP4 aberto como página") }
+                guard let html = page.document else { preconditionFailure("MP4 opened as a page") }
                 precondition(html.contains("<video controls") && !html.contains("autoplay"))
                 precondition(html.contains("src=\"\(sample.url.absoluteString)\""))
                 precondition(lab.displayedHost == sample.url.host())
@@ -123,10 +123,10 @@ func checkPrototype() async {
         lab.stop()
         precondition(lab.displayedHost == nil)
         precondition(lab.eligible(Sample("Restrito", "https://example.org/movie.mp4?token=abc").makeItem()) == nil)
-        print("OK: MP4 direto com controles, sem autoplay e com encerramento na troca.")
+        print("OK: direct MP4 with controls, no autoplay and shutdown on switching.")
         requests.removeAll()
-    } catch { print("Falha nas regras da prévia: \(error)"); exit(1) }
-    print("OK: sessão e gesto para mídia nos sete exemplos.")
+    } catch { print("Preview rules failed: \(error)"); exit(1) }
+    print("OK: session and media gesture in all seven examples.")
     let other = Sample.all[0].makeItem()
     other.text = "http://example.org/artigo"
     precondition(lab.eligible(other)?.absoluteString == "https://example.org/artigo")
@@ -136,7 +136,7 @@ func checkPrototype() async {
     other.text = "https://example.org/novo"
     precondition(!LinkPreviewService.canApply(oldURL, to: other))
     precondition(LinkPreviewService.canApply(other.linkURL!, to: other))
-    print("OK: metadados do endereço atual")
+    print("OK: metadata for the current address")
     other.sensitiveKindRaw = SensitiveKind.apiKey.rawValue
     precondition(lab.eligible(other) == nil)
     lab.select(other, switching: false)
@@ -152,7 +152,7 @@ func checkPrototype() async {
         lab.select(other, switching: false)
         precondition(lab.phase == .local && requests.isEmpty)
     }
-    print("OK: elegibilidade de links públicos")
+    print("OK: public link eligibility")
     defaults.removeObject(forKey: SettingsKey.interactiveLinkPreview)
     let content = InteractiveLinkView(item: first, preview: lab)
     precondition(InteractiveLinkView.Consent.allCases.map(\.rawValue) == ["local", "interactive"])
@@ -164,7 +164,7 @@ func checkPrototype() async {
     lab.select(first, switching: false)
     try? await Task.sleep(for: .milliseconds(50))
     precondition(lab.phase == .consent && lab.page == nil)
-    print("OK: consentimento pendente")
+    print("OK: pending consent")
     content.choose(.local)
     try? await Task.sleep(for: .milliseconds(50))
     precondition(lab.phase == .local && lab.page == nil)
@@ -184,7 +184,7 @@ func checkPrototype() async {
     while requests.isEmpty { try? await Task.sleep(for: .milliseconds(10)) }
     precondition(start.duration(to: loadTimes.last!) >= .milliseconds(500))
     precondition(requests.map(\.url) == [second.linkURL])
-    print("OK: seleção estável por 500 ms")
+    print("OK: selection stable for 500 ms")
     let oldPage = lab.page as! TestPage
     lab.select(first, switching: true)
     precondition(lab.page == nil && oldPage.navigationDelegate == nil && oldPage.uiDelegate == nil)
@@ -202,7 +202,7 @@ func checkPrototype() async {
     precondition(lab.phase == .local && lab.page == nil && nextPage.navigationDelegate == nil)
     precondition(nextPage.stopped && nextPage.suspended)
     checkPrivacySettings()
-    print("OK: preferências e revogação")
+    print("OK: preferences and revocation")
     content.choose(.interactive)
     while lab.page == nil { try? await Task.sleep(for: .milliseconds(10)) }
     let closing = lab.page as! TestPage
@@ -213,7 +213,7 @@ func checkPrototype() async {
     lab.preferencesChanged(for: first)
     precondition(revoked.suspended && revoked.stopped && lab.phase == .local)
     defaults.set(true, forKey: SettingsKey.linkPreviews)
-    print("OK: encerramento da sessão")
+    print("OK: session shutdown")
     let before = ContinuousClock.now
     _ = await loadPage(first)
     precondition(requests.last?.timeoutInterval == 10)
@@ -249,7 +249,7 @@ func checkPrototype() async {
     controller.openLink(first) { opened = $0 }
     precondition(opened == Sample.all[0].url)
     lab.stop()
-    print("OK: falha e tempo limite")
+    print("OK: failure and timeout")
     defaults.removePersistentDomain(forName: suite)
     exit(0)
 }
@@ -290,9 +290,9 @@ private func checkMetadata() async throws {
         let reader = ModelContext(Persistence.container)
         let saved = try reader.fetch(descriptor).first!
         withExtendedLifetime(reader) {
-            precondition(saved.linkPreviewLoaded, "estado após resposta \(i)")
-            precondition(saved.linkTitle == "título 2", "título após resposta \(i)")
-            precondition(saved.linkImageData == Data([2]), "imagem após resposta \(i)")
+            precondition(saved.linkPreviewLoaded, "state after response \(i)")
+            precondition(saved.linkTitle == "título 2", "title after response \(i)")
+            precondition(saved.linkImageData == Data([2]), "image after response \(i)")
         }
     }
     context.delete(item)
@@ -311,7 +311,7 @@ private func checkIsolation() async throws {
     for host in ["localhost:443", "nas.local:443", "example.org:25", "127.0.0.1:443"] {
         precondition(PreviewNetwork.destination("CONNECT \(host) HTTP/1.1") == nil)
     }
-    // O mesmo filtro configurado no WebKit, com DNS controlado, sem rede externa.
+    // The same filter configured in WebKit, with controlled DNS and no external network.
     let resolved = OSAllocatedUnfairLock(initialState: [String]())
     var attempts: [NWEndpoint.Host] = []
     let publicIP = NWEndpoint.Host("1.1.1.1")
@@ -324,7 +324,7 @@ private func checkIsolation() async throws {
         }
     }, connectTo: { ip in
         attempts.append(ip)
-        return nil // O controle positivo também para antes da rede externa.
+        return nil // The positive control also stops before reaching the external network.
     })
     defer { filter.stop() }
     let config = URLSessionConfiguration.ephemeral
@@ -336,7 +336,7 @@ private func checkIsolation() async throws {
         let host = "\(name).example.org"
         do {
             _ = try await session.data(from: URL(string: "https://\(host)/")!)
-            preconditionFailure("Resposta inesperada do filtro de teste")
+            preconditionFailure("Unexpected response from the test filter")
         } catch {
             precondition(resolved.withLock { $0.contains(host) })
             if name == "publico" {
@@ -346,11 +346,11 @@ private func checkIsolation() async throws {
             }
         }
     }
-    print("OK: isolamento de rede e resolução privada recusada")
+    print("OK: network isolation and private resolution rejected")
 }
 
-// Só para a sessão gráfica: o HTML é local, e os dois nomes de teste
-// precisam passar pelo filtro do WebKit antes de qualquer visita real.
+// For the graphical session only: HTML is local, and both test names
+// must pass through the WebKit filter before any real visit.
 private func probeWebKitFilter() async throws {
     let seen = OSAllocatedUnfairLock(initialState: Set<String>())
     var attempts = 0
@@ -370,7 +370,7 @@ private func probeWebKitFilter() async throws {
     for _ in 0..<60 {
         if seen.withLock({ $0.isSuperset(of: ["imagem.preview.invalid", "destino.preview.invalid"]) }) && !page.isLoading {
             guard attempts == 0 else { throw URLError(.cannotLoadFromNetwork) }
-            print("WebKit: o subrecurso e o redirecionamento passaram pelo filtro com DNS privado.")
+            print("WebKit: the subresource and redirect passed through the filter with private DNS.")
             return
         }
         try await Task.sleep(for: .milliseconds(100))
@@ -378,19 +378,19 @@ private func probeWebKitFilter() async throws {
     throw URLError(.cannotLoadFromNetwork)
 }
 
-// Exercita o mesmo carregamento sem precisar enviar cliques ao Mac.
+// Exercise the same loading without sending clicks to the Mac.
 func probeWebKit() async {
     let suite = "PranchetaDiagnostico.\(UUID())"
     let defaults = UserDefaults(suiteName: suite)!
     defaults.register(defaults: [SettingsKey.linkPreviews: true])
     let control = WKWebView()
-    control.loadHTMLString("<title>Controle local</title><p>Sem acesso à rede.</p>", baseURL: nil)
+    control.loadHTMLString("<title>Local control</title><p>No network access.</p>", baseURL: nil)
     try? await Task.sleep(for: .seconds(2))
-    print("Controle HTML sem rede: \(control.title ?? "sem título") • progresso: \(control.estimatedProgress)")
+    print("Offline HTML control: \(control.title ?? "untitled") • progress: \(control.estimatedProgress)")
     do {
         try await probeWebKitFilter()
     } catch {
-        print("Não foi possível confirmar o filtro do WebKit. Diagnóstico interrompido antes dos sites.")
+        print("Could not confirm the WebKit filter. Diagnostics stopped before visiting sites.")
         exit(1)
     }
     var loaded = 0
@@ -402,7 +402,7 @@ func probeWebKit() async {
             if lab.phase != .waiting && lab.phase != .loading { break }
         }
         if sample.url.pathExtension == "mp4", lab.phase == .ready, let page = lab.page {
-            // O documento local pode carregar mesmo que o vídeo remoto falhe.
+            // The local document may load even if the remote video fails.
             let check = """
                 (() => { const v = document.querySelector('video');
                     return !!v && v.controls && v.paused && !v.error && v.readyState >= 1 && v.videoWidth > 0;
@@ -414,14 +414,14 @@ func probeWebKit() async {
                 try? await Task.sleep(for: .milliseconds(100))
             }
             if ready { loaded += 1 }
-            print("MP4: \(ready ? "metadados carregados e vídeo pausado" : "metadados não confirmados antes do clique")")
+            print("MP4: \(ready ? "metadata loaded and video paused" : "metadata not confirmed before clicking")")
         } else if lab.phase == .ready {
             loaded += 1
         }
         print("\(sample.title): \(lab.phase)")
         lab.stop()
     }
-    print("Documentos carregados: \(loaded)/\(Sample.all.count). Reprodução exige teste com clique.")
+    print("Documents loaded: \(loaded)/\(Sample.all.count). Playback requires a click test.")
     defaults.removePersistentDomain(forName: suite)
     exit(loaded == Sample.all.count ? 0 : 1)
 }

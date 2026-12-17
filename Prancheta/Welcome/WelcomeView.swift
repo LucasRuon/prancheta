@@ -1,7 +1,7 @@
 import ApplicationServices
 import SwiftUI
 
-/// As três páginas da janela de boas-vindas.
+/// The three pages of the welcome window.
 struct WelcomeView: View {
     let controller: WelcomeWindowController
 
@@ -31,7 +31,7 @@ struct WelcomeView: View {
         }
         .frame(width: 620, height: 520)
         .background(alignment: .top) {
-            // Luz laranja suave no topo, na cor do ícone, sobre o fundo da janela.
+            // Soft orange light at the top, matching the icon, over the window background.
             ZStack(alignment: .top) {
                 Color(nsColor: .windowBackgroundColor)
                 LinearGradient(colors: [Color(red: 1, green: 0.55, blue: 0.15).opacity(0.22), .clear],
@@ -73,7 +73,7 @@ struct WelcomeView: View {
     }
 }
 
-// MARK: - Página 1: o que é
+// MARK: - Page 1: what it is
 
 private struct IntroPage: View {
     var body: some View {
@@ -134,7 +134,7 @@ private struct FeatureRow: View {
     }
 }
 
-// MARK: - Página 2: configurar
+// MARK: - Page 2: setup
 
 private struct SetupPage: View {
     let controller: WelcomeWindowController
@@ -186,7 +186,7 @@ private struct SetupPage: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 44)
-        // Confere a permissão a cada segundo: o ✓ aparece assim que ela é dada nos Ajustes.
+        // Check permission every second: the ✓ appears as soon as it is granted in Settings.
         .task {
             while !Task.isCancelled {
                 hasPermission = AXIsProcessTrusted()
@@ -236,7 +236,7 @@ private struct SetupStep<Accessory: View>: View {
     }
 }
 
-// MARK: - Página 3: dicas
+// MARK: - Page 3: tips
 
 private struct TipsPage: View {
     private var quick: String { AppSettings.quickPasteModifier.symbol }
@@ -278,7 +278,7 @@ private struct TipsPage: View {
     }
 }
 
-/// Teclas desenhadas como teclas de teclado.
+/// Keys drawn as keyboard keycaps.
 private struct Keycaps: View {
     let text: String
 

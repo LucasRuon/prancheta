@@ -1,8 +1,8 @@
 import Foundation
 
 extension SearchQuery {
-    /// Confere um item lendo só os campos que a busca usa. Ler um campo do
-    /// SwiftData tem custo; em milhares de itens, isso faz diferença.
+    /// Check an item by reading only the fields used by search. Reading a SwiftData
+    /// field has a cost; across thousands of items, that makes a difference.
     func matches(_ item: ClipItem) -> Bool {
         if !types.isEmpty, !matchesType(item.kind.rawValue, isSensitive: item.sensitiveKindRaw != nil) { return false }
         if !apps.isEmpty, !matchesApp(name: item.sourceAppName, bundleID: item.sourceAppBundleID) { return false }

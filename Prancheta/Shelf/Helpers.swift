@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Fundo translúcido e desfocado do macOS (o mesmo efeito de vidro dos painéis do sistema).
+/// Translucent, blurred macOS background (the same glass effect as system panels).
 struct VisualEffectBackground: NSViewRepresentable {
     func makeNSView(context: Context) -> NSVisualEffectView {
         let view = NSVisualEffectView()
@@ -14,7 +14,7 @@ struct VisualEffectBackground: NSViewRepresentable {
     func updateNSView(_ nsView: NSVisualEffectView, context: Context) {}
 }
 
-/// "há 3 minutos", "agora"...
+/// "3 minutes ago", "now"...
 enum RelativeTime {
     static func string(for date: Date) -> String {
         if Date.now.timeIntervalSince(date) < 10 { return String(localized: "now", comment: "Card date: copied a few seconds ago") }
@@ -23,7 +23,7 @@ enum RelativeTime {
 }
 
 extension Color {
-    /// Cor a partir de "#RRGGBB".
+    /// Color from "#RRGGBB".
     init(hex: String) {
         let digits = hex.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
         let value = UInt64(digits, radix: 16) ?? 0
@@ -34,7 +34,7 @@ extension Color {
     }
 }
 
-/// Fundo xadrez, para enxergar as partes transparentes de uma imagem.
+/// Checkerboard background, to reveal transparent parts of an image.
 struct Checkerboard: View {
     var squareSize: CGFloat = 8
 

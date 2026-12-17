@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Compila a barra real com uma entrada de teste, sem iniciar o app instalado.
+# Compile the real shelf with a test entry point, without starting the installed app.
 set -eu
 cd "${0:A:h}/../.."
 out=build.noindex/LinkPreview

@@ -4,7 +4,7 @@ import SwiftData
 import SwiftUI
 import WebKit
 
-// Este executável não abre as Chaves, o banco ou o monitor da Prancheta.
+// This executable does not open Prancheta's Keychain, database or monitor.
 enum HistoryKey {
     nonisolated static let current = SymmetricKey(size: .bits256)
 }
@@ -13,7 +13,7 @@ enum Persistence {
     static let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
     static let container = try! ModelContainer(for: ClipItem.self, Pinboard.self,
                                                configurations: ModelConfiguration(isStoredInMemoryOnly: true))
-    static func totalAttachmentBytes() -> Int { -1 } // Sem SQLite: usar a soma em memória.
+    static func totalAttachmentBytes() -> Int { -1 } // No SQLite: use the in-memory sum.
 }
 
 struct Sample {
@@ -26,8 +26,8 @@ struct Sample {
     }
 
     static let all = [
-        Sample("Artigo • MDN", "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/video"),
-        Sample("Imagem • W3C", "https://www.w3.org/Icons/w3c_home.png"),
+        Sample("Article • MDN", "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/video"),
+        Sample("Image • W3C", "https://www.w3.org/Icons/w3c_home.png"),
         Sample("PDF • W3C", "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"),
         Sample("MP4 • MDN", "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"),
         Sample("YouTube • Blender", "https://www.youtube.com/watch?v=aqz-KE-bpKQ"),
@@ -51,7 +51,7 @@ final class Prototype: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let testing = CommandLine.arguments.contains("--test")
         let probing = CommandLine.arguments.contains("--probe")
         if !testing, CGMainDisplayID() == kCGNullDirectDisplay {
-            print("Sem monitor gráfico. Execute no Terminal de uma sessão gráfica do Mac.")
+            print("No display. Run in Terminal in a graphical Mac session.")
             exit(2)
         }
         let app = NSApplication.shared
@@ -64,7 +64,7 @@ final class Prototype: NSObject, NSApplicationDelegate, NSWindowDelegate {
             app.run()
             return
         }
-        print("Iniciando Prancheta Prévia…")
+        print("Starting Prancheta Preview…")
         let prototype = Prototype()
         app.delegate = prototype
         app.setActivationPolicy(.regular)
@@ -74,7 +74,7 @@ final class Prototype: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 440, height: 240),
                               styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: false)
-        window.title = "Prancheta Prévia"
+        window.title = "Prancheta Preview"
         window.isReleasedWhenClosed = false
         window.delegate = self
         window.contentView = NSHostingView(rootView: Launcher())
@@ -86,7 +86,7 @@ final class Prototype: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private func showLauncher() {
         NSApp.activate()
         window?.makeKeyAndOrderFront(nil)
-        print("Janela Prancheta Prévia aberta. Clique em “Abrir barra de teste”.")
+        print("Prancheta Preview window open. Click “Open Test Shelf”.")
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -105,12 +105,12 @@ private struct Launcher: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            Label("Prévia de links", systemImage: "link")
+            Label("Link previews", systemImage: "link")
                 .font(.title.bold())
-            Text("São sete exemplos, sem usar seu histórico. Na barra, aperte Espaço para abrir a prévia e use ← e → para trocar de link.")
+            Text("Seven examples without using your history. In the shelf, press Space to open the preview and use ← and → to switch links.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
-            Button("Abrir barra de teste", action: openShelf)
+            Button("Open Test Shelf", action: openShelf)
                 .keyboardShortcut(.defaultAction)
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
@@ -131,7 +131,7 @@ private struct Launcher: View {
             }
         }
         controller.show()
-        print("Barra visível: \(controller.isShown). Espaço: prévia • ← →: trocar • Esc: fechar.")
+        print("Shelf visible: \(controller.isShown). Space: preview • ← →: switch • Esc: close.")
     }
 }
 

@@ -1,26 +1,26 @@
 #!/usr/bin/env python3
-"""Converte o histórico do app Paste (Setapp) num backup da Prancheta.
+"""Convert Paste (Setapp) history into a Prancheta backup.
 
-Uso: python3 Tools/paste-para-prancheta.py <saida.zip> [--sem-imagens]
+Usage: python3 Tools/paste-to-prancheta.py <output.zip> [--sem-imagens]
 
-Lê o banco do Paste SOMENTE PARA LEITURA (trabalha numa cópia) e gera um .zip
-no formato de "Exportar Backup…" da Prancheta. Depois, importe pelo app:
-Configurações → Dados → Importar Backup… (ou `Prancheta --importar <zip>`).
+Read the Paste database READ ONLY (working on a copy) and generate a .zip
+in Prancheta's "Export Backup…" format. Then import it through the app:
+Settings → Data → Import Backup… (or `Prancheta --importar <zip>`).
 
-O .zip tem o seu histórico (senhas, prints...): guarde fora do repositório.
+The .zip contains your history (passwords, screenshots...): keep it outside the repository.
 
-Regras iguais às da captura do app (ClipboardMonitor):
-  arquivos → texto/link → imagem; texto leva RTF/HTML junto (até 5 MB);
-  imagens ≤ 25 MB, comprimidas em HEIC "Alta"; dados sensíveis marcados pelo
-  mesmo SensitiveDetector. Itens iguais (mesmo tipo e texto) viram um só, com
-  a data mais recente, como a Prancheta faz ao copiar de novo.
-Os UUIDs são derivados do identificador do Paste: importar duas vezes não duplica.
+The same rules as app capture (ClipboardMonitor):
+  files → text/link → image; text carries RTF/HTML along (up to 5 MB);
+  images ≤ 25 MB, compressed to HEIC at "High" quality; sensitive data marked by
+  the same SensitiveDetector. Identical items (same type and text) become one,
+  with the most recent date, just as Prancheta does when copying again.
+UUIDs derive from the Paste identifier: importing twice creates no duplicates.
 
-Estrutura do banco do Paste (Core Data), descoberta por inspeção:
-  ZITEMENTITY  um item; ZITEMDATAENTITY.ZRAWPASTEBOARDITEMS guarda os dados do
-  pasteboard como [1 byte de marcador][conteúdo]: marcador 1 = inline,
-  2 = nome de arquivo em .db_SUPPORT/_EXTERNAL_DATA; o conteúdo vem em
-  deflate bruto ou LZFSE ("bvx2"), e dentro dele há JSON ou plist binário
+Paste database structure (Core Data), discovered by inspection:
+  ZITEMENTITY is an item; ZITEMDATAENTITY.ZRAWPASTEBOARDITEMS stores pasteboard
+  data as [1 marker byte][content]: marker 1 = inline,
+  2 = file name in .db_SUPPORT/_EXTERNAL_DATA; content uses
+  raw deflate or LZFSE ("bvx2"), containing JSON or binary plist
   {"dataByType": {UTI: bytes}}.
 """
 import base64, ctypes, json, os, plistlib, shutil, subprocess, sys, tempfile, uuid, zlib
@@ -33,11 +33,11 @@ EXTERNAL = os.path.join(PASTE_DIR, ".db_SUPPORT", "_EXTERNAL_DATA")
 APPLE_EPOCH = 978307200
 MAX_IMAGE = 25 * 1024 * 1024
 MAX_RICH = 5 * 1024 * 1024
-NAMESPACE = uuid.UUID("6f1c5a52-9b0e-4c1e-8f43-0a7a5d1e3b21")  # fixo: UUIDs estáveis
+NAMESPACE = uuid.UUID("6f1c5a52-9b0e-4c1e-8f43-0a7a5d1e3b21")  # fixed: stable UUIDs
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.join(TOOLS, "..", "Prancheta", "Services")
 
-# ---------------------------------------------------------------- decodificação
+# ---------------------------------------------------------------- decoding
 
 _lib = ctypes.CDLL("/usr/lib/libcompression.dylib")
 _lib.compression_decode_buffer.restype = ctypes.c_size_t
@@ -53,7 +53,7 @@ def lzfse(data):
         buf = ctypes.create_string_buffer(cap)
         n = _lib.compression_decode_buffer(buf, cap, data, len(data), None, LZFSE)
         if n == 0:
-            raise ValueError("LZFSE inválido")
+            raise ValueError("Invalid LZFSE")
         if n < cap:
             return buf.raw[:n]
         cap *= 4
@@ -79,7 +79,7 @@ def decode_blob(blob):
 
 
 def parse_pasteboard(raw):
-    """-> lista de {UTI: bytes}, um dict por item do pasteboard."""
+    """-> list of {UTI: bytes}, one dict per pasteboard item."""
     entries = plistlib.loads(raw) if raw[:6] == b"bplist" else json.loads(raw)
     result = []
     for entry in entries:
@@ -91,7 +91,7 @@ def parse_pasteboard(raw):
 
 
 def decode_preview(blob):
-    """ZRAWPREVIEW -> dict (JSON ou plist) ou None."""
+    """ZRAWPREVIEW -> dict (JSON or plist) or None."""
     if not blob:
         return None
     try:
@@ -101,7 +101,7 @@ def decode_preview(blob):
         return None
 
 
-# ------------------------------------------------------------- regras do Prancheta
+# ------------------------------------------------------------- Prancheta rules
 
 def is_link(text):
     t = text.strip()
@@ -112,7 +112,7 @@ def is_link(text):
 
 
 def decode_text(types):
-    """Texto puro do pasteboard, na ordem de preferência; None se não houver."""
+    """Plain text from the pasteboard, in preference order; None if absent."""
     for uti, enc in (("public.utf8-plain-text", "utf-8"), ("public.utf16-external-plain-text", "utf-16"),
                      ("public.utf16-plain-text", "utf-16"), ("public.text", "utf-8"),
                      ("public.url", "utf-8")):
@@ -148,9 +148,9 @@ def image_bytes(types):
 
 
 def classify(paste_type, items):
-    """Mesma ordem do app: arquivos, texto, imagem. -> (kind, text, imagem, rtf, html)"""
+    """Same order as the app: files, text, image. -> (kind, text, image, rtf, html)"""
     first = items[0] if items else {}
-    # Item que o Paste mostra como imagem, sem texto: fica imagem.
+    # An item Paste shows as an image, without text: keep it as an image.
     paths = file_paths(items)
     img = image_bytes(first)
     text = decode_text(first)
@@ -178,7 +178,7 @@ def run_helper(binary, *args, stdin=None):
     return out.stdout
 
 
-# --------------------------------------------------------------------- principal
+# --------------------------------------------------------------------- main
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
@@ -187,9 +187,9 @@ def main():
         sys.exit(__doc__)
     output = os.path.abspath(args[0])
 
-    work = tempfile.mkdtemp(prefix="paste-para-prancheta-")
+    work = tempfile.mkdtemp(prefix="paste-to-prancheta-")
     try:
-        # 1. Cópia do banco (o original não é tocado).
+        # 1. Database copy (the original is untouched).
         db_copy = os.path.join(work, "db.sqlite")
         for suffix in ("", "-wal", "-shm"):
             src = os.path.join(PASTE_DIR, "db.sqlite" + suffix)
@@ -197,62 +197,62 @@ def main():
                 shutil.copy(src, db_copy + suffix)
         db = sqlite3.connect(f"file:{db_copy}?mode=ro", uri=True)
 
-        # 2. Ajudante em Swift (mesmas regras do app).
-        helper = os.path.join(work, "paste-ajudante")
-        main_swift = os.path.join(work, "main.swift")  # código de nível superior exige este nome
-        shutil.copy(os.path.join(TOOLS, "paste-ajudante.swift"), main_swift)
+        # 2. Swift helper (the same rules as the app).
+        helper = os.path.join(work, "paste-helper")
+        main_swift = os.path.join(work, "main.swift")  # top-level code requires this name
+        shutil.copy(os.path.join(TOOLS, "paste-helper.swift"), main_swift)
         build = subprocess.run(["xcrun", "swiftc", "-O",
                                 os.path.join(APP, "SensitiveDetector.swift"),
                                 os.path.join(APP, "ImageCompressor.swift"),
                                 main_swift, "-o", helper], capture_output=True, text=True)
         if build.returncode != 0:
-            sys.exit("Falha ao compilar o ajudante:\n" + build.stderr)
+            sys.exit("Failed to compile the helper:\n" + build.stderr)
 
         apps = {pk: (bundle, name) for pk, bundle, name in
                 db.execute("select Z_PK, ZBUNDLEIDENTIFIER, ZNAME from ZAPPLICATIONENTITY")}
         lists = {pk: (kind, name) for pk, kind, name in
                  db.execute("select Z_PK, ZRAWTYPE, ZNAME from ZLISTENTITY")}
-        pin_ids = {}  # Z_PK da lista -> id no manifest
+        pin_ids = {}  # list Z_PK -> manifest id
         pinboards = []
         for pk, (kind, name) in sorted(lists.items()):
-            if kind == 2:  # 1 = a própria área de transferência; 2 = pinboard
+            if kind == 2:  # 1 = the clipboard itself; 2 = pinboard
                 pin_ids[pk] = f"p{len(pinboards)}"
                 created = db.execute("select ZCREATEDAT from ZLISTENTITY where Z_PK=?", (pk,)).fetchone()[0]
                 colors = ["#FF453A", "#FF9F0A", "#FFD60A", "#32D74B", "#64D2FF", "#0A84FF", "#BF5AF2", "#FF375F", "#8E8E93"]
                 pinboards.append({"id": pin_ids[pk], "name": name or "Paste", "colorHex": colors[(len(pinboards) + 4) % 9],
                                   "createdAt": iso(created)})
 
-        # 3. Itens, do mais antigo ao mais novo.
+        # 3. Items, oldest to newest.
         rows = db.execute("""
             select i.Z_PK, i.ZIDENTIFIER, i.ZRAWTYPE, i.ZTITLE, i.ZRAWPREVIEW, i.ZSOURCEAPPLICATION, i.ZLIST,
                    coalesce(i.ZTIMESTAMP, i.ZCREATEDAT), d.ZRAWPASTEBOARDITEMS
             from ZITEMENTITY i left join ZITEMDATAENTITY d on d.ZITEM = i.Z_PK
             order by coalesce(i.ZTIMESTAMP, i.ZCREATEDAT), i.Z_PK""").fetchall()
 
-        skipped = {"sem dados": 0, "ilegível": 0, "sem conteúdo útil": 0, "imagem > 25 MB": 0, "sem imagens (--sem-imagens)": 0}
+        skipped = {"no data": 0, "unreadable": 0, "no useful content": 0, "image > 25 MB": 0, "images excluded (--sem-imagens)": 0}
         merged = 0
-        records = []   # na ordem; texto duplicado é fundido
+        records = []   # in order; duplicate text is merged
         by_key = {}
         for pk, ident, ptype, title, preview, app_pk, list_pk, ts, blob in rows:
             if blob is None:
-                skipped["sem dados"] += 1
+                skipped["no data"] += 1
                 continue
             try:
                 items = parse_pasteboard(decode_blob(blob))
                 result = classify(ptype, items)
             except Exception:
-                skipped["ilegível"] += 1
+                skipped["unreadable"] += 1
                 continue
             if result is None:
-                skipped["sem conteúdo útil"] += 1
+                skipped["no useful content"] += 1
                 continue
             kind, text, image, rtf, html = result
             if kind == "image":
                 if not with_images:
-                    skipped["sem imagens (--sem-imagens)"] += 1
+                    skipped["images excluded (--sem-imagens)"] += 1
                     continue
                 if len(image) > MAX_IMAGE:
-                    skipped["imagem > 25 MB"] += 1
+                    skipped["image > 25 MB"] += 1
                     continue
             bundle, app_name = apps.get(app_pk, (None, None))
             link_title = None
@@ -268,7 +268,7 @@ def main():
                 "_image": image, "_rtf": rtf, "_html": html,
             }
             key = (kind, text) if kind != "image" else None
-            if key in by_key:           # copiado de novo: fica o mais recente
+            if key in by_key:           # copied again: keep the newest
                 old = by_key[key]
                 record["pinboardIDs"] = sorted(set(record["pinboardIDs"]) | set(old["pinboardIDs"]))
                 record["title"] = record["title"] or old["title"]
@@ -281,13 +281,13 @@ def main():
             if key is not None:
                 by_key[key] = record
 
-        # 4. Dados sensíveis (SensitiveDetector do app).
+        # 4. Sensitive data (the app's SensitiveDetector).
         texts = [r["text"] if r["kind"] in ("text", "link") else "" for r in records]
         kinds = json.loads(run_helper(helper, "sensivel", stdin=json.dumps(texts).encode()))
         for record, kind in zip(records, kinds):
             record["sensitiveKind"] = kind
 
-        # 5. Anexos e manifest.
+        # 5. Attachments and manifest.
         root = os.path.join(work, "Prancheta Backup")
         attach = os.path.join(root, "anexos")
         os.makedirs(attach)
@@ -307,8 +307,8 @@ def main():
         stats = {}
         if with_images:
             raw = run_helper(helper, "heic", attach)
-            stats = json.loads(raw)  # compressão aplica a todos os anexos; só imagens viram HEIC
-        # (RTF/HTML não decodificam como imagem e ficam como estão.)
+            stats = json.loads(raw)  # compression applies to all attachments; only images become HEIC
+        # (RTF/HTML do not decode as images and remain unchanged.)
 
         manifest = {"format": "prancheta-backup", "version": 1, "exportedAt": iso(datetime.now(timezone.utc).timestamp() - APPLE_EPOCH),
                     "pinboards": pinboards, "items": records}
@@ -323,13 +323,13 @@ def main():
         for r in records:
             by_kind[r["kind"]] = by_kind.get(r["kind"], 0) + 1
         sensitive = sum(1 for r in records if r["sensitiveKind"])
-        print(f"Itens lidos do Paste: {len(rows)}")
-        print(f"Itens no backup: {len(records)}  {by_kind}")
-        print(f"Itens iguais fundidos: {merged}  |  pinboards: {[p['name'] for p in pinboards]}")
-        print(f"Marcados como sensíveis: {sensitive}")
-        print(f"Pulados: { {k: v for k, v in skipped.items() if v} }")
+        print(f"Items read from Paste: {len(rows)}")
+        print(f"Items in backup: {len(records)}  {by_kind}")
+        print(f"Duplicate items merged: {merged}  |  pinboards: {[p['name'] for p in pinboards]}")
+        print(f"Marked as sensitive: {sensitive}")
+        print(f"Skipped: { {k: v for k, v in skipped.items() if v} }")
         if stats:
-            print(f"Anexos: {stats['arquivos']}, {stats['convertidos']} comprimidos em HEIC "
+            print(f"Attachments: {stats['arquivos']}, {stats['convertidos']} compressed to HEIC "
                   f"({stats['antes'] / 1e6:.0f} MB → {stats['depois'] / 1e6:.0f} MB)")
         print(f"Backup: {output} ({os.path.getsize(output) / 1e6:.0f} MB)")
     finally:

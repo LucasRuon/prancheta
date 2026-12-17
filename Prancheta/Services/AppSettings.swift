@@ -2,7 +2,7 @@ import AppKit
 import Carbon.HIToolbox
 import SwiftUI
 
-// MARK: - Opções
+// MARK: - Options
 
 enum PasteDestination: String, CaseIterable, Identifiable {
     case activeApp, clipboard
@@ -37,7 +37,7 @@ enum RetentionPeriod: Int, CaseIterable {
         }
     }
 
-    /// Por quanto tempo guardar; `nil` = para sempre.
+    /// How long to keep items; `nil` = forever.
     var interval: TimeInterval? {
         let day: TimeInterval = 24 * 60 * 60
         switch self {
@@ -50,7 +50,7 @@ enum RetentionPeriod: Int, CaseIterable {
     }
 }
 
-/// Por quanto tempo guardar imagens (pode ser menos que o resto do histórico).
+/// How long to keep images (may be shorter than the rest of history).
 enum ImageRetention: Int, CaseIterable, Identifiable {
     case sameAsHistory, week, month, threeMonths, year
 
@@ -78,7 +78,7 @@ enum ImageRetention: Int, CaseIterable, Identifiable {
     }
 }
 
-/// Teto de espaço para imagens e anexos. Passou dele, saem as imagens mais antigas.
+/// Space limit for images and attachments. Beyond it, the oldest images are removed.
 enum StorageLimit: Int, CaseIterable, Identifiable {
     case mb250, mb500, gb1, gb2, gb5, unlimited
 
@@ -129,12 +129,12 @@ enum ImageQuality: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Lado maior máximo em pixels; `nil` = não reduz.
+    /// Maximum longer side in pixels; `nil` = no resizing.
     var maxPixels: Int? { self == .economy ? 2000 : nil }
     var compression: Double { self == .economy ? 0.75 : 0.8 }
 }
 
-/// O que fazer quando um dado sensível é copiado.
+/// What to do when sensitive data is copied.
 enum SensitiveAction: String, CaseIterable, Identifiable {
     case mask, expire, skip
 
@@ -206,9 +206,9 @@ enum ModifierChoice: String, CaseIterable, Identifiable {
     }
 }
 
-// MARK: - Atalhos
+// MARK: - Shortcuts
 
-/// Um atalho de teclado gravado pelo usuário (tecla + modificadores).
+/// A keyboard shortcut recorded by the user (key + modifiers).
 nonisolated struct Shortcut: Codable, Equatable {
     var keyCode: UInt16
     var modifierFlags: UInt
@@ -224,7 +224,7 @@ nonisolated struct Shortcut: Codable, Equatable {
 
     var modifiers: NSEvent.ModifierFlags { NSEvent.ModifierFlags(rawValue: modifierFlags) }
 
-    /// "⇧⌘V", na ordem padrão do macOS.
+    /// "⇧⌘V", in the standard macOS order.
     var display: String {
         var text = ""
         if modifiers.contains(.control) { text += "⌃" }
@@ -235,7 +235,7 @@ nonisolated struct Shortcut: Codable, Equatable {
         return text + (Int(keyCode) == kVK_Space ? Self.label(keyCode: keyCode, characters: nil) : keyLabel)
     }
 
-    /// Os modificadores no formato da API Carbon (usada no atalho global).
+    /// Modifiers in Carbon API format (used for the global shortcut).
     var carbonModifiers: Int {
         var result = 0
         if modifiers.contains(.command) { result |= cmdKey }
@@ -294,10 +294,10 @@ enum ShortcutAction: String, CaseIterable {
     }
 }
 
-// MARK: - Chaves e leitura
+// MARK: - Keys and reading
 
-/// Nomes das configurações no UserDefaults. As telas usam `@AppStorage`
-/// com esses nomes; o resto do app lê pelo `AppSettings`.
+/// Setting names in UserDefaults. Views use `@AppStorage`
+/// with these names; the rest of the app reads through `AppSettings`.
 enum SettingsKey {
     static let pasteDestination = "pasteDestination"
     static let alwaysPlainText = "alwaysPlainText"
@@ -305,7 +305,7 @@ enum SettingsKey {
     static let retention = "retention"
     static let showDuringScreenSharing = "showDuringScreenSharing"
     static let linkPreviews = "linkPreviews"
-    // Ausente até a primeira escolha. Não registrar um valor de fábrica.
+    // Absent until the first choice. Do not register a default value.
     static let interactiveLinkPreview = "interactiveLinkPreview"
     static let ignoreConfidential = "ignoreConfidential"
     static let ignoreTransient = "ignoreTransient"
@@ -332,17 +332,17 @@ enum SettingsKey {
 enum AppSettings {
     private static var store: UserDefaults { .standard }
 
-    /// Acesso às Chaves e Senhas vêm ignorados de fábrica.
+    /// Keychain Access and Passwords are ignored by default.
     static let defaultIgnoredApps = ["com.apple.keychainaccess", "com.apple.Passwords"]
 
-    /// Valores de fábrica, usados enquanto o usuário não muda nada.
+    /// Default values, used until the user changes something.
     static func registerDefaults() {
         store.register(defaults: [
             SettingsKey.pasteDestination: PasteDestination.activeApp.rawValue,
             SettingsKey.alwaysPlainText: false,
             SettingsKey.soundEffects: true,
             SettingsKey.retention: RetentionPeriod.year.rawValue,
-            // Em chamadas com tela compartilhada, o histórico não aparece para os outros.
+            // During screen sharing calls, history is hidden from others.
             SettingsKey.showDuringScreenSharing: false,
             SettingsKey.linkPreviews: true,
             SettingsKey.ignoreConfidential: true,
@@ -354,7 +354,7 @@ enum AppSettings {
             SettingsKey.storageLimit: StorageLimit.gb1.rawValue,
             SettingsKey.imageQuality: ImageQuality.high.rawValue,
             SettingsKey.sensitiveDetection: true,
-            // Sensível só fica guardado por alguns minutos (o banco não é criptografado).
+            // Sensitive data is kept for only a few minutes (the database is not encrypted).
             SettingsKey.sensitiveAction: SensitiveAction.expire.rawValue,
             SettingsKey.sensitiveExpiry: SensitiveExpiry.fiveMinutes.rawValue,
             SettingsKey.detectPasswords: true,
@@ -423,7 +423,7 @@ enum AppSettings {
         ModifierChoice(rawValue: store.string(forKey: SettingsKey.plainTextModifier) ?? "") ?? .shift
     }
 
-    /// Bundle IDs dos apps cujas cópias não são guardadas.
+    /// Bundle IDs of apps whose copies are not saved.
     static var ignoredApps: [String] {
         get {
             (store.string(forKey: SettingsKey.ignoredApps) ?? "")
@@ -434,10 +434,10 @@ enum AppSettings {
         }
     }
 
-    /// O atalho gravado; `nil` se o usuário apagou.
+    /// The recorded shortcut; `nil` if the user deleted it.
     static func shortcut(for action: ShortcutAction) -> Shortcut? {
         guard let data = store.data(forKey: action.storageKey) else { return action.defaultShortcut }
-        return try? JSONDecoder().decode(Shortcut.self, from: data) // dado vazio = atalho apagado
+        return try? JSONDecoder().decode(Shortcut.self, from: data) // empty data = deleted shortcut
     }
 
     static func setShortcut(_ shortcut: Shortcut?, for action: ShortcutAction) {

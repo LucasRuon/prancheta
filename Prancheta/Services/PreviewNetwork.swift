@@ -1,9 +1,9 @@
 import Foundation
 import Network
 
-/// A política de navegação do WebKit não vê todos os subrecursos. Por isso a
-/// sessão usa um filtro CONNECT local, exclusivo da prévia e sem saída direta.
-/// O TLS continua entre o WebKit e o site. Não há inspeção de conteúdo.
+/// WebKit's navigation policy does not see all subresources. The
+/// session therefore uses a local CONNECT filter, exclusive to the preview with no direct egress.
+/// TLS remains between WebKit and the site. No content inspection occurs.
 final class PreviewNetwork {
     private let listener: NWListener
     private let resolve: @Sendable (String) -> [NWEndpoint.Host]
@@ -115,7 +115,7 @@ final class PreviewNetwork {
                 }
                 let resolve = self.resolve
                 let addresses = await Task.detached { resolve(host) }.value
-                // A conexão usa o IP já conferido, sem nova resolução.
+                // The connection uses the already verified IP, without another resolution.
                 guard !self.closed, let ip = addresses.first, addresses.allSatisfy(Self.isPublic),
                       let server = self.connectTo(ip) else {
                     Self.reject(client, status: "403 Forbidden")

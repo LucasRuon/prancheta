@@ -6,7 +6,7 @@ struct CardColors {
     let foreground: Color
 }
 
-/// Ícone e cor de cada app de origem, calculados uma vez e guardados em memória.
+/// Each source app's icon and color, computed once and cached in memory.
 enum AppIconCache {
     private static var icons: [String: NSImage] = [:]
     private static var colors: [String: CardColors] = [:]
@@ -17,7 +17,7 @@ enum AppIconCache {
         guard let bundleID else { return nil }
         if let cached = icons[bundleID] { return cached }
         if bundleID == ClipboardMonitor.remoteSourceID {
-            // Veio do iPhone/iPad: não há app no Mac, então usa o símbolo do aparelho.
+            // From an iPhone/iPad: there is no app on the Mac, so use the device symbol.
             let configuration = NSImage.SymbolConfiguration(pointSize: 40, weight: .regular)
                 .applying(.init(paletteColors: [.white]))
             let symbol = NSImage(systemSymbolName: "iphone.gen3", accessibilityDescription: String(localized: "iPhone or iPad"))?
@@ -31,7 +31,7 @@ enum AppIconCache {
         return icon
     }
 
-    /// Cor do cabeçalho do card, tirada da cor predominante do ícone do app.
+    /// Card header color, taken from the app icon's dominant color.
     static func colors(for bundleID: String?) -> CardColors {
         guard let bundleID else { return fallback }
         if bundleID == ClipboardMonitor.remoteSourceID {
@@ -43,9 +43,9 @@ enum AppIconCache {
         return result
     }
 
-    /// Desenha o ícone em 32×32 pixels, agrupa os pixels coloridos por matiz
-    /// (12 faixas) e devolve a média da faixa mais frequente. Pixels cinza,
-    /// escuros ou transparentes não contam.
+    /// Draw the icon at 32×32 pixels, group colored pixels by hue
+    /// (12 bands) and return the average of the most frequent band. Gray,
+    /// dark or transparent pixels do not count.
     private static func dominantColor(of image: NSImage) -> NSColor? {
         let side = 32
         guard let bitmap = NSBitmapImageRep(
@@ -84,12 +84,12 @@ enum AppIconCache {
     }
 
     private static func makeColors(from color: NSColor) -> CardColors {
-        // Garante que a cor não fique escura demais nem estourada.
+        // Ensure the color is neither too dark nor oversaturated.
         let adjusted = NSColor(deviceHue: color.hueComponent,
                                saturation: min(color.saturationComponent * 1.1, 1),
                                brightness: min(max(color.brightnessComponent, 0.45), 0.92),
                                alpha: 1)
-        // Texto preto em fundo claro, branco em fundo escuro.
+        // Black text on light backgrounds, white on dark backgrounds.
         let luminance = 0.299 * adjusted.redComponent + 0.587 * adjusted.greenComponent
             + 0.114 * adjusted.blueComponent
         return CardColors(background: Color(nsColor: adjusted),

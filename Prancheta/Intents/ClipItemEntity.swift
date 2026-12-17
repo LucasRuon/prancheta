@@ -4,13 +4,13 @@ import CoreTransferable
 import SwiftData
 import UniformTypeIdentifiers
 
-/// Um item do histórico, como o app Atalhos enxerga: dá para escolher um item
-/// numa ação, usar o texto dele nas ações seguintes ou arrastar a imagem.
+/// A history item as seen by Shortcuts: select an item
+/// in an action, use its text in subsequent actions or drag its image.
 struct ClipItemEntity: AppEntity, Transferable {
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Prancheta Item"
     static let defaultQuery = ClipItemQuery()
 
-    /// `ClipItem.uuid` em texto.
+    /// `ClipItem.uuid` as text.
     let id: String
 
     @Property(title: "Text")
@@ -54,7 +54,7 @@ struct ClipItemEntity: AppEntity, Transferable {
         return trimmed.count > 60 ? String(trimmed.prefix(60)) + "…" : trimmed
     }
 
-    // Quando a ação seguinte espera texto ou imagem, o Atalhos converte sozinho.
+    // When the next action expects text or an image, Shortcuts converts automatically.
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .png) { entity in
             guard let data = await ClipItemStore.imageData(forID: entity.id) else {
@@ -78,7 +78,7 @@ enum ClipIntentError: Error, CustomLocalizedStringResourceConvertible {
     }
 }
 
-/// Como o Atalhos procura itens: os recentes como sugestão, por texto na busca.
+/// How Shortcuts finds items: recent ones as suggestions, or by text when searching.
 struct ClipItemQuery: EntityStringQuery {
     func entities(for identifiers: [String]) async throws -> [ClipItemEntity] {
         await ClipItemStore.entities(withIDs: identifiers)
@@ -93,11 +93,11 @@ struct ClipItemQuery: EntityStringQuery {
     }
 }
 
-/// Lê o histórico para as ações do Atalhos. Tudo roda no processo do app, na
-/// thread principal, com o mesmo banco da barra.
+/// Reads history for Shortcuts actions. Everything runs in the app process, on
+/// the main thread, using the same database as the shelf.
 ///
-/// Itens sensíveis (senha, chave, cartão, CPF, CNPJ) nunca saem por aqui:
-/// qualquer atalho, inclusive um baixado da internet, poderia lê-los.
+/// Sensitive items (password, key, card, CPF, CNPJ) never leave through here:
+/// any shortcut, including one downloaded from the internet, could read them.
 @MainActor
 enum ClipItemStore {
     private static var context: ModelContext { Persistence.container.mainContext }
@@ -113,7 +113,7 @@ enum ClipItemStore {
         return ((try? context.fetch(descriptor)) ?? []).map(ClipItemEntity.init)
     }
 
-    /// Mesma busca da barra: aceita `app:`, `tipo:`, `data:` e "frase exata".
+    /// Same search as the shelf: accepts `app:`, `tipo:`, `data:` and "exact phrases".
     static func search(_ text: String, limit: Int) -> [ClipItemEntity] {
         let query = SearchQuery.parse(text)
         let descriptor = FetchDescriptor<ClipItem>(predicate: #Predicate { $0.sensitiveKindRaw == nil },
@@ -134,7 +134,7 @@ enum ClipItemStore {
 
     static func imageData(forID id: String) -> Data? {
         guard let item = item(withID: id), item.kind == .image, let data = item.imageData else { return nil }
-        // O Atalhos espera PNG; imagens HEIC guardadas são convertidas.
+        // Shortcuts expects PNG; stored HEIC images are converted.
         if data.starts(with: [0x89, 0x50, 0x4E, 0x47]) { return data }
         return NSBitmapImageRep(data: data)?.representation(using: .png, properties: [:])
     }

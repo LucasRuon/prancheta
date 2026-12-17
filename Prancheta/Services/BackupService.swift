@@ -1,9 +1,9 @@
 import Foundation
 import SwiftData
 
-// MARK: - Formato do arquivo
+// MARK: - File format
 
-/// Conteúdo do `manifest.json` dentro do .zip de backup.
+/// Contents of `manifest.json` inside the backup .zip.
 nonisolated struct BackupManifest: Codable, Sendable {
     var format = "prancheta-backup"
     var version = 1
@@ -32,16 +32,16 @@ nonisolated struct BackupItem: Codable, Sendable {
     var linkTitle: String?
     var ocrText: String?
     var sensitiveKind: String?
-    /// Caminhos relativos dos anexos dentro do .zip ("anexos/<uuid>-imagem").
+    /// Relative attachment paths inside the .zip ("anexos/<uuid>-imagem").
     var imageFile: String?
     var rtfFile: String?
     var htmlFile: String?
     var linkImageFile: String?
 }
 
-/// Datas em ISO 8601 com milissegundos ("2026-12-14T19:58:03.412Z"). O
-/// formato padrão do JSON guarda só segundos, e itens copiados no mesmo
-/// segundo trocariam de ordem depois de importar.
+/// ISO 8601 dates with milliseconds ("2026-12-14T19:58:03.412Z"). The
+/// default JSON format only stores seconds, so items copied in the same
+/// second would change order after import.
 nonisolated enum BackupDates {
     static func encode(_ date: Date, _ encoder: Encoder) throws {
         var container = encoder.singleValueContainer()
@@ -69,12 +69,12 @@ enum BackupError: LocalizedError {
     }
 }
 
-// MARK: - Exportar e importar
+// MARK: - Export and import
 
-/// Exporta o histórico para um .zip e importa de volta.
+/// Export history to a .zip and import it back.
 ///
-/// O trabalho pesado (gravar arquivos, compactar) roda fora da main thread;
-/// a leitura do banco fica na main, item por item, para a janela não travar.
+/// Heavy work (writing files, compression) runs off the main thread;
+/// database reads stay on the main thread, item by item, to avoid freezing the window.
 enum BackupService {
     private static var context: ModelContext { Persistence.container.mainContext }
 
@@ -88,19 +88,19 @@ enum BackupService {
         let added: Int
         let alreadyPresent: Int
         let outsideRetention: Int
-        /// Sensíveis que ficaram de fora porque a regra é "Não guardar".
+        /// Sensitive items excluded because the rule is "Do Not Save".
         let skippedSensitive: Int
     }
 
-    /// Andamento da importação, para a tela de Ajustes mostrar a barra e a %.
+    /// Import progress, so Settings can display the bar and percentage.
     enum ImportProgress: Equatable {
-        /// Descompactando o .zip e lendo o manifest (o `ditto` não informa o andamento).
+        /// Extracting the .zip and reading the manifest (`ditto` does not report progress).
         case unpacking
-        /// `done` de `total` itens do backup já processados.
+        /// `done` out of `total` backup items processed.
         case importing(done: Int, total: Int)
     }
 
-    // MARK: Exportar
+    // MARK: Export
 
     static func export(to destination: URL, includeSensitive: Bool) async throws -> ExportResult {
         let workFolder = FileManager.default.temporaryDirectory
@@ -127,7 +127,7 @@ enum BackupService {
                 continue
             }
             let id = item.uuid.uuidString
-            // Cada anexo é lido do banco aqui e gravado em disco fora da main thread.
+            // Each attachment is read from the database here and written to disk off the main thread.
             func save(_ data: Data?, _ suffix: String) async throws -> String? {
                 guard let data else { return nil }
                 let relative = "anexos/\(id)-\(suffix)"
@@ -164,7 +164,7 @@ enum BackupService {
         return ExportResult(itemCount: backupItems.count, skippedSensitive: skippedSensitive, bytes: Int64(size))
     }
 
-    // MARK: Importar
+    // MARK: Import
 
     static func importBackup(from source: URL,
                              progress: ((ImportProgress) -> Void)? = nil) async throws -> ImportResult {
@@ -173,11 +173,11 @@ enum BackupService {
             .appending(path: "Prancheta-import-\(UUID().uuidString)", directoryHint: .isDirectory)
         defer { try? FileManager.default.removeItem(at: workFolder) }
 
-        // Descompacta e lê o manifest fora da main thread.
+        // Extract and read the manifest off the main thread.
         let (root, manifest) = try await Task.detached(priority: .utility) { () throws -> (URL, BackupManifest) in
             try FileManager.default.createDirectory(at: workFolder, withIntermediateDirectories: true)
             try runDitto(["-x", "-k", source.path, workFolder.path])
-            // Aceita também backups feitos quando o app se chamava Prancheta.
+            // Also accept backups made when the app was called Prancheta.
             let root = ["Prancheta Backup", "Prancheta Backup"]
                 .map { workFolder.appending(path: $0, directoryHint: .isDirectory) }
                 .first { FileManager.default.fileExists(atPath: $0.appending(path: "manifest.json").path) }
@@ -194,7 +194,7 @@ enum BackupService {
         let total = manifest.items.count
         progress?(.importing(done: 0, total: total))
 
-        // Pinboards: reaproveita os que têm o mesmo nome.
+        // Pinboards: reuse those with the same name.
         let existingPinboards = (try? context.fetch(FetchDescriptor<Pinboard>())) ?? []
         var pinboardsByBackupID: [String: Pinboard] = [:]
         for backup in manifest.pinboards {
@@ -214,26 +214,26 @@ enum BackupService {
         let sensitiveAction = AppSettings.sensitiveAction
 
         for (index, backup) in manifest.items.enumerated() {
-            // Também conta os itens que são pulados; a barra anda de qualquer jeito.
+            // Count skipped items too; the progress bar advances either way.
             if index % 20 == 0 { progress?(.importing(done: index, total: total)) }
             if existingIDs.contains(backup.uuid) {
                 alreadyPresent += 1
                 continue
             }
-            // Itens antigos demais seriam apagados logo em seguida pelo
-            // "Manter Histórico"; não entram (a não ser favoritos e fixados).
+            // Items that are too old would immediately be deleted by
+            // "Keep History"; exclude them (except favorites and pinned items).
             let isKept = backup.isFavorite || !backup.pinboardIDs.isEmpty
             if let cutoff, backup.createdAt < cutoff, !isKept {
                 outsideRetention += 1
                 continue
             }
 
-            // Link só se for mesmo um endereço da web: um backup adulterado
-            // poderia trazer "file://" ou outro esquema para o "Abrir link".
+            // Only treat actual web addresses as links: a tampered backup
+            // could supply "file://" or another scheme for "Open Link".
             var kind = ClipKind(rawValue: backup.kind) ?? .text
             if kind == .link, !LinkSafety.isWebLink(backup.text) { kind = .text }
 
-            // As regras de dados sensíveis valem também para o que é importado.
+            // Sensitive data rules also apply to imported content.
             var sensitive = backup.sensitiveKind.flatMap(SensitiveKind.init(rawValue:))
             if sensitive == nil, AppSettings.sensitiveDetection, kind == .text || kind == .link {
                 sensitive = SensitiveDetector.detect(backup.text, categories: AppSettings.sensitiveCategories)
@@ -244,7 +244,7 @@ enum BackupService {
             }
 
             func load(_ relative: String?) async -> Data? {
-                // Só anexos que estão mesmo dentro do backup (ver BackupSafety).
+                // Only attachments that really are inside the backup (see BackupSafety).
                 guard let relative, let url = BackupSafety.attachmentURL(relative, in: root) else { return nil }
                 return await Task.detached(priority: .utility) { try? Data(contentsOf: url) }.value
             }
@@ -281,9 +281,9 @@ enum BackupService {
                             skippedSensitive: skippedSensitive)
     }
 
-    // MARK: Compactação
+    // MARK: Compression
 
-    /// `ditto` é a ferramenta do macOS que o Finder usa para criar e abrir .zip.
+    /// `ditto` is the macOS tool Finder uses to create and open .zip files.
     nonisolated private static func runDitto(_ arguments: [String]) throws {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/ditto")

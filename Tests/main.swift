@@ -1,5 +1,5 @@
-// Testes da lógica pura da Prancheta (sem interface).
-// Rodar: ./Tests/run.sh
+// Tests for Prancheta's pure logic (without the interface).
+// Run: ./Tests/run.sh
 import Foundation
 
 runSensitiveDetectorTests()
@@ -13,5 +13,5 @@ runInstallCheckTests()
 runAccessibilityStateTests()
 runAppLanguageTests()
 
-print(failures == 0 ? "\nTodos os testes passaram" : "\n\(failures) falha(s)")
+print(failures == 0 ? "\nAll tests passed" : "\n\(failures) failure(s)")
 exit(failures == 0 ? 0 : 1)

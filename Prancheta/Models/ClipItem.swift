@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 import SwiftData
 
-/// Tipos de conteúdo que a Prancheta reconhece.
+/// Content types recognized by Prancheta.
 enum ClipKind: String {
     case text, link, image, file
 
@@ -16,56 +16,56 @@ enum ClipKind: String {
     }
 }
 
-/// Um item copiado. `@Model` faz o SwiftData salvar essa classe no banco.
+/// A copied item. `@Model` makes SwiftData save this class in the database.
 ///
-/// O conteúdo (texto, nome, imagem, formatação, prévia e OCR) fica cifrado no banco com a chave de `HistoryKey`. Os campos guardados têm
-/// o sufixo `Store`; o resto do app usa os nomes de sempre (`text`,
-/// `imageData`...), que cifram ao gravar e decifram ao ler. Data, tipo, app de
-/// origem e marcações ficam abertos para ordenar e filtrar no banco.
+/// Content (text, name, image, formatting, preview and OCR) is encrypted in the database with the `HistoryKey` key. Stored fields have
+/// the `Store` suffix; the rest of the app uses the usual names (`text`,
+/// `imageData`...), which encrypt on write and decrypt on read. Date, type, source
+/// app and tags remain unencrypted for sorting and filtering in the database.
 @Model
 final class ClipItem {
     var uuid: UUID = UUID()
-    /// O tipo fica guardado como texto (`ClipKind.rawValue`) para facilitar buscas no banco.
+    /// The type is stored as text (`ClipKind.rawValue`) to simplify database searches.
     var kindRaw: String = ClipKind.text.rawValue
-    /// Texto, URL ou caminhos de arquivos (um por linha), conforme o tipo. Cifrado.
+    /// Text, URL or file paths (one per line), depending on the type. Encrypted.
     @Attribute(originalName: "text") var textStore: String = ""
-    /// Imagens grandes ficam num arquivo separado do banco (`externalStorage`). Cifrado.
+    /// Large images live in a file separate from the database (`externalStorage`). Encrypted.
     @Attribute(.externalStorage, originalName: "imageData") var imageStore: Data?
-    /// Nome dado pelo usuário em "Renomear". Cifrado.
+    /// Name assigned by the user through "Rename". Encrypted.
     @Attribute(originalName: "title") var titleStore: String?
     var createdAt: Date = Date.now
     var sourceAppBundleID: String?
     var sourceAppName: String?
     var isFavorite: Bool = false
-    /// Um item pode estar em vários pinboards, e um pinboard tem vários itens.
+    /// An item can belong to several pinboards, and a pinboard has several items.
     @Relationship(inverse: \Pinboard.items) var pinboards: [Pinboard] = []
 
-    /// Formatação original do texto (negrito, cores, links...). Cifrada.
+    /// Original text formatting (bold, colors, links...). Encrypted.
     @Attribute(.externalStorage, originalName: "rtfData") var rtfStore: Data?
     @Attribute(.externalStorage, originalName: "htmlData") var htmlStore: Data?
 
-    /// Prévia de links (título e imagem da página), buscada na internet. Cifrada.
+    /// Link preview (page title and image), fetched from the internet. Encrypted.
     @Attribute(originalName: "linkTitle") var linkTitleStore: String?
     @Attribute(.externalStorage, originalName: "linkImageData") var linkImageStore: Data?
     var linkPreviewLoaded: Bool = false
 
-    /// Bytes ocupados pelos anexos (imagem, formatação, prévia do link).
-    /// Guardado à parte para somar o espaço sem carregar as imagens.
+    /// Bytes used by attachments (image, formatting, link preview).
+    /// Stored separately to total the space without loading images.
     var byteSize: Int = 0
 
-    /// Tipo de dado sensível detectado (senha, cartão, CPF...); `nil` = comum.
+    /// Detected sensitive data type (password, card, CPF...); `nil` = ordinary.
     var sensitiveKindRaw: String?
-    /// Quando o item se apaga sozinho (dados sensíveis no modo "apagar depois").
+    /// When the item deletes itself (sensitive data in "delete later" mode).
     var expiresAt: Date?
 
-    /// Texto reconhecido na imagem (OCR), usado na busca. Cifrado.
+    /// Text recognized in the image (OCR), used for search. Encrypted.
     @Attribute(originalName: "ocrText") var ocrTextStore: String?
     var ocrDone: Bool = false
 
-    /// Impressão digital do texto (HMAC), para achar repetidos sem decifrar.
+    /// Text fingerprint (HMAC), for finding duplicates without decrypting.
     var contentHash: String = ""
-    /// `true` quando todo o conteúdo já está cifrado (itens de versões
-    /// anteriores começam em `false` até a migração passar).
+    /// `true` when all content is encrypted (items from earlier
+    /// versions start as `false` until migration runs).
     var contentSealed: Bool = false
 
     init(kind: ClipKind, text: String, imageData: Data? = nil,
@@ -81,7 +81,7 @@ final class ClipItem {
         self.contentSealed = true
     }
 
-    // MARK: Conteúdo (cifra ao gravar, decifra ao ler)
+    // MARK: Content (encrypt on write, decrypt on read)
 
     private static var key: SymmetricKey { HistoryKey.current }
 
@@ -91,8 +91,8 @@ final class ClipItem {
     private static func open(_ stored: Data?) -> Data? { stored.flatMap { Sealer.open($0, key: key) } }
     private static func seal(_ data: Data?) -> Data? { data.map { Sealer.seal($0, key: key) } }
 
-    /// Textos já decifrados dos itens em uso (os cards leem `text` várias
-    /// vezes a cada desenho). O sistema esvazia sob pressão de memória.
+    /// Decrypted text of items in use (cards read `text` several
+    /// times per draw). The system clears it under memory pressure.
     nonisolated(unsafe) private static let textCache: NSCache<NSUUID, NSString> = {
         let cache = NSCache<NSUUID, NSString>()
         cache.countLimit = 2000
@@ -130,15 +130,15 @@ final class ClipItem {
         set { ocrTextStore = newValue.map(Self.seal); refreshSearchIndex() }
     }
 
-    // MARK: Índice de busca (só em memória)
+    // MARK: Search index (in memory only)
 
-    /// Índices montados, porque a busca lê todos a cada letra digitada. Não
-    /// vão para o banco: seriam uma segunda cópia de todo o texto. São
-    /// montados aos poucos depois da abertura (`warmSearchIndexes`).
-    /// O SwiftData só é usado na thread principal neste app.
+    /// Prebuilt indexes, since search reads them all on every keystroke. They are
+    /// not stored in the database: that would duplicate all the text. They are
+    /// built gradually after launch (`warmSearchIndexes`).
+    /// This app only uses SwiftData on the main thread.
     nonisolated(unsafe) private static var searchIndexCache: [UUID: String] = [:]
 
-    /// Texto, nome, app, título do link e OCR juntos, em minúsculas e sem acento.
+    /// Text, name, app, link title and OCR combined, lowercased and accent-free.
     var searchIndex: String {
         if let cached = Self.searchIndexCache[uuid] { return cached }
         let index = SearchQuery.buildIndex([text, title, sourceAppName, linkTitle, ocrText])
@@ -146,12 +146,12 @@ final class ClipItem {
         return index
     }
 
-    /// Chame quando o app de origem mudar (os outros campos já chamam sozinhos).
+    /// Call when the source app changes (other fields already call this themselves).
     func refreshSearchIndex() {
         Self.searchIndexCache[uuid] = nil
     }
 
-    /// Esquece o índice dos itens apagados.
+    /// Forget the indexes of deleted items.
     static func forgetSearchIndexes(except alive: Set<UUID>) {
         searchIndexCache = searchIndexCache.filter { alive.contains($0.key) }
     }
@@ -176,11 +176,11 @@ final class ClipItem {
         set { linkImageStore = Self.seal(newValue) }
     }
 
-    /// Cifra o que uma versão anterior gravou em texto puro (ver `HistoryEncryption`).
+    /// Encrypt plaintext stored by an earlier version (see `HistoryEncryption`).
     ///
-    /// Só roda em itens com `contentSealed == false`, cujo conteúdo é todo
-    /// texto puro: por isso lê os campos guardados direto, sem olhar a marca
-    /// (um texto antigo que comece com "enc1:" não pode ser tomado por cifrado).
+    /// Only runs on items with `contentSealed == false`, whose content is all
+    /// plaintext: therefore reads stored fields directly without checking the marker
+    /// (old text starting with "enc1:" must not be mistaken for encrypted text).
     func sealLegacyContent() {
         guard !contentSealed else { return }
         text = textStore
@@ -199,7 +199,7 @@ final class ClipItem {
 
     var sensitiveKind: SensitiveKind? { sensitiveKindRaw.flatMap(SensitiveKind.init(rawValue:)) }
 
-    /// Conta pelo que está guardado (cifrado), sem decifrar as imagens.
+    /// Count stored (encrypted) bytes without decrypting images.
     func recomputeByteSize() {
         byteSize = (imageStore?.count ?? 0) + (rtfStore?.count ?? 0)
             + (htmlStore?.count ?? 0) + (linkImageStore?.count ?? 0)

@@ -1,10 +1,10 @@
 import AppKit
 
-/// Menu Serviços do macOS (app → Serviços → "Salvar na Prancheta").
+/// macOS Services menu (app → Services → "Save to Prancheta").
 ///
-/// Guarda o texto selecionado no histórico sem passar pela área de
-/// transferência: o que você tinha copiado continua lá. O nome do serviço e a
-/// mensagem `saveSelection` estão em `Config/Prancheta-Info.plist` (NSServices).
+/// Save selected text to history without going through the
+/// clipboard: previously copied content stays there. The service name and
+/// `saveSelection` message are in `Config/Prancheta-Info.plist` (NSServices).
 @MainActor
 final class ServicesProvider: NSObject {
     static let shared = ServicesProvider()

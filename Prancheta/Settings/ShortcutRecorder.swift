@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Campo que grava um atalho: clique e aperte a combinação desejada.
+/// Field that records a shortcut: click and press the desired combination.
 struct ShortcutRecorder: View {
     let action: ShortcutAction
 
@@ -44,12 +44,12 @@ struct ShortcutRecorder: View {
         isRecording = true
         HotKeyCenter.shared.suspend()
         monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
-            if event.keyCode == 53 { // Esc cancela
+            if event.keyCode == 53 { // Esc cancels
                 stopRecording()
                 return nil
             }
             let modifiers = event.modifierFlags.intersection(Shortcut.relevantFlags)
-            // Pelo menos ⌘, ⌥ ou ⌃: só letra (ou só ⇧ + letra) atrapalharia a digitação.
+            // At least ⌘, ⌥ or ⌃: a letter alone (or just ⇧ + letter) would interfere with typing.
             guard !modifiers.subtracting(.shift).isEmpty else {
                 NSSound.beep()
                 return nil

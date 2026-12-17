@@ -44,6 +44,49 @@ expect_failure "literal check flags accented literal" "AccentedLiteral.swift:4" 
 expect_success "literal check ignores comments" \
     python3 Tools/check-hardcoded-strings.py "$FIXTURES/hardcoded/AccentsInComments.swift"
 
+# Comments and messages (C41, C43); diagnostics must identify the source line.
+expect_failure "comment check flags Portuguese comment" "Portuguese.swift:1:" \
+    python3 Tools/check-comments.py "$FIXTURES/comments/Portuguese.swift"
+expect_failure "message check flags Portuguese message" "Portuguese.swift:4:" \
+    python3 Tools/check-comments.py --messages "$FIXTURES/comments/Portuguese.swift"
+expect_success "comment check accepts English comments" \
+    python3 Tools/check-comments.py "$FIXTURES/comments/English.swift" "$FIXTURES/comments/English.py" "$FIXTURES/comments/English.sh"
+expect_success "message check accepts English messages and Portuguese data" \
+    python3 Tools/check-comments.py --messages "$FIXTURES/comments/English.swift" "$FIXTURES/comments/English.py" "$FIXTURES/comments/English.sh"
+for language in py sh; do
+    expect_failure "comment check flags Portuguese in $language" "Portuguese.$language:" \
+        python3 Tools/check-comments.py "$FIXTURES/comments/Portuguese.$language"
+    expect_failure "message check flags Portuguese in $language" "Portuguese.$language:3:" \
+        python3 Tools/check-comments.py --messages "$FIXTURES/comments/Portuguese.$language"
+done
+
+# Every form is checked separately by its diagnostic line, not just file failure.
+expect_failure "message check scans Swift interpolation" "Portuguese.swift:8:" \
+    python3 Tools/check-comments.py --messages "$FIXTURES/comments/Portuguese.swift"
+expect_failure "message check scans Swift multiline strings" "Portuguese.swift:9:" \
+    python3 Tools/check-comments.py --messages "$FIXTURES/comments/Portuguese.swift"
+expect_failure "comment check scans Swift block comments" "Portuguese.swift:2:" \
+    python3 Tools/check-comments.py "$FIXTURES/comments/Portuguese.swift"
+expect_failure "comment check scans Swift doc comments" "Portuguese.swift:3:" \
+    python3 Tools/check-comments.py "$FIXTURES/comments/Portuguese.swift"
+expect_failure "message check scans Python concatenation" "Portuguese.py:4:" \
+    python3 Tools/check-comments.py --messages "$FIXTURES/comments/Portuguese.py"
+expect_failure "message check scans Python format calls" "Portuguese.py:5:" \
+    python3 Tools/check-comments.py --messages "$FIXTURES/comments/Portuguese.py"
+expect_failure "message check joins Python arguments" "Portuguese.py:6:" \
+    python3 Tools/check-comments.py --messages "$FIXTURES/comments/Portuguese.py"
+expect_failure "message check joins unquoted shell arguments" "Portuguese.sh:5:" \
+    python3 Tools/check-comments.py --messages "$FIXTURES/comments/Portuguese.sh"
+expect_failure "message check joins quoted shell arguments" "Portuguese.sh:6:" \
+    python3 Tools/check-comments.py --messages "$FIXTURES/comments/Portuguese.sh"
+expect_failure "message check scans shell continuations" "Portuguese.sh:7:" \
+    python3 Tools/check-comments.py --messages "$FIXTURES/comments/Portuguese.sh"
+
+expect_failure "message check joins Swift arguments" "Portuguese.swift:12:" \
+    python3 Tools/check-comments.py --messages "$FIXTURES/comments/Portuguese.swift"
+expect_failure "comment check scans Swift interpolation comments" "Portuguese.swift:13:" \
+    python3 Tools/check-comments.py "$FIXTURES/comments/Portuguese.swift"
+
 echo
 if [ "$failures" -eq 0 ]; then echo "All tool tests passed"; else echo "$failures tool test(s) failed"; fi
 exit $(( failures > 0 ))

@@ -30,7 +30,7 @@ nonisolated enum AppLanguage: String, CaseIterable, Sendable {
         Locale(identifier: self == .ptBR ? "pt_BR" : "en_US")
     }
 
-    /// "3 minutes ago" / "há 3 minutos".
+    /// Relative time, such as "3 minutes ago", in the resolved language.
     static func relativeDate(_ date: Date, now: Date = .now, language: AppLanguage) -> String {
         let formatter = RelativeDateTimeFormatter()
         formatter.locale = language.locale
@@ -50,7 +50,7 @@ nonisolated enum LanguageChoice: String, CaseIterable, Identifiable, Sendable {
 
     var id: String { rawValue }
 
-    /// "English" and "Português" are always written in their own language, as
+    /// The English and Portuguese options always use their native names, as
     /// in the macOS language lists; only "System" is translated.
     var displayName: String {
         switch self {
@@ -71,7 +71,7 @@ nonisolated enum LanguageChoice: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// A language's name in that same language ("English", "Português").
+    /// A language's name in that same language.
     private static func endonym(of code: String) -> String {
         let locale = Locale(identifier: code)
         let name = locale.localizedString(forLanguageCode: code) ?? code

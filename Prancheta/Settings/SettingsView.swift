@@ -23,7 +23,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
     }
 }
 
-/// Janela de configurações: barra lateral com as seções e o conteúdo à direita.
+/// Settings window: sidebar with sections and content on the right.
 struct SettingsView: View {
     @State private var pane: SettingsPane? = .general
 
@@ -53,7 +53,7 @@ struct SettingsView: View {
     }
 }
 
-// MARK: - Geral
+// MARK: - General
 
 struct GeneralSettingsView: View {
     @AppStorage(SettingsKey.soundEffects) private var soundEffects = true
@@ -220,7 +220,7 @@ struct GeneralSettingsView: View {
             if ocrEnabled { OCRService.shared.enqueuePending() }
         }
         .onChange(of: imageQuality) {
-            // Recompacta o que já está guardado com a qualidade nova.
+            // Recompress stored content at the new quality.
             ClipboardMonitor.shared.compactStoredImages()
             refresh()
         }
@@ -320,7 +320,7 @@ struct GeneralSettingsView: View {
     }
 }
 
-/// Linha com bolinha de seleção, título e explicação.
+/// Row with a radio button, title and explanation.
 struct RadioRow: View {
     let title: String
     let detail: String
@@ -346,7 +346,7 @@ struct RadioRow: View {
     }
 }
 
-// MARK: - Privacidade
+// MARK: - Privacy
 
 struct PrivacySettingsView: View {
     @AppStorage(SettingsKey.showDuringScreenSharing) private var showDuringScreenSharing = false
@@ -485,7 +485,7 @@ struct PrivacySettingsView: View {
     }
 }
 
-/// Interruptor com título e explicação embaixo.
+/// Toggle with a title and explanation below.
 struct DetailToggle: View {
     let title: LocalizedStringKey
     let detail: LocalizedStringKey
@@ -504,14 +504,14 @@ struct DetailToggle: View {
     }
 }
 
-// MARK: - Atalhos
+// MARK: - Shortcuts
 
 struct ShortcutSettingsView: View {
     @AppStorage(SettingsKey.quickPasteModifier) private var quickPasteModifier = ModifierChoice.command.rawValue
     @AppStorage(SettingsKey.plainTextModifier) private var plainTextModifier = ModifierChoice.shift.rawValue
 
     @State private var confirmingReset = false
-    /// Mudar esse número recria os gravadores (para mostrarem os atalhos padrão).
+    /// Changing this number recreates the recorders (to show default shortcuts).
     @State private var resetToken = 0
 
     var body: some View {

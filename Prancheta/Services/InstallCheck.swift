@@ -1,16 +1,16 @@
 import Foundation
 
-/// Confere como a Prancheta foi instalada: se há outra cópia dela no Mac
-/// (acontece ao escolher "Manter ambos" ao arrastar para Aplicativos) e se
-/// está rodando de dentro do `.dmg`. Só lógica, para poder ser testada.
+/// Check how Prancheta was installed: whether another copy exists on the Mac
+/// (happens when choosing "Keep Both" while dragging to Applications) and whether
+/// it is running from inside the `.dmg`. Pure logic, so it can be tested.
 nonisolated enum InstallCheck {
     struct Copy: Equatable {
         let url: URL
         let version: String
     }
 
-    /// Outras cópias do app (mesmo identificador) nas pastas dadas, sem olhar
-    /// dentro de subpastas. A cópia que está rodando não conta.
+    /// Other app copies (same identifier) in the given folders, without looking
+    /// inside subfolders. The running copy does not count.
     static func otherCopies(bundleID: String, current: URL, in folders: [URL]) -> [Copy] {
         let me = current.resolvingSymlinksInPath().standardizedFileURL
         var found: [Copy] = []
@@ -19,12 +19,12 @@ nonisolated enum InstallCheck {
             let apps = (try? FileManager.default.contentsOfDirectory(
                 at: folder, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])) ?? []
             for app in apps where app.pathExtension == "app" {
-                // O nome filtra rápido; o identificador confirma.
+                // The name filters quickly; the identifier confirms.
                 guard app.lastPathComponent.localizedCaseInsensitiveContains("prancheta"),
                       app.resolvingSymlinksInPath().standardizedFileURL != me,
                       let bundle = Bundle(url: app), bundle.bundleIdentifier == bundleID
                 else { continue }
-                // A mesma pasta pode vir duas vezes na lista (ex.: /Applications).
+                // The same folder may appear twice in the list (e.g. /Applications).
                 guard seen.insert(app.resolvingSymlinksInPath().standardizedFileURL).inserted else { continue }
                 let version = bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
                 found.append(Copy(url: app, version: version))
@@ -33,8 +33,8 @@ nonisolated enum InstallCheck {
         return found.sorted { $0.url.path < $1.url.path }
     }
 
-    /// O app está num disco montado (`/Volumes/...`), como quando se abre
-    /// direto do `.dmg` sem arrastar para Aplicativos.
+    /// The app is on a mounted disk (`/Volumes/...`), as when opened
+    /// directly from the `.dmg` without dragging to Applications.
     static func isRunningFromDiskImage(_ appURL: URL) -> Bool {
         appURL.resolvingSymlinksInPath().path.hasPrefix("/Volumes/")
     }

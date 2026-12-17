@@ -2,16 +2,16 @@ import AppKit
 import Quartz
 import SwiftUI
 
-/// Janela que nunca recebe o teclado: assim a barra continua com o foco e
-/// as setas trocam o item da pré-visualização.
+/// Window that never receives keyboard input: the shelf keeps focus and
+/// arrow keys change the preview item.
 final class PreviewPanel: NSPanel {
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
 }
 
-/// Pré-visualização grande do item (Espaço), flutuando acima da barra.
-/// Abre como o "gênio" do Dock: sai do card selecionado, esticando para cima
-/// e alargando por último, e volta para dentro do card ao fechar.
+/// Large item preview (Space), floating above the shelf.
+/// Opens like the Dock's "genie": emerges from the selected card, stretching upward
+/// and widening last, and returns into the card on close.
 final class PreviewController {
     private let links: InteractiveLinkPreview
 
@@ -21,13 +21,13 @@ final class PreviewController {
 
     private var panel: PreviewPanel?
     private var hosting: NSHostingView<PreviewView>?
-    /// Vira a cada abrir/fechar, para um fechamento atrasado não esconder uma abertura nova.
+    /// Changes on every open/close, so a delayed close does not hide a new opening.
     private var generation = 0
     private var isClosing = false
 
     var isShown: Bool { (panel?.isVisible ?? false) && !isClosing }
 
-    /// - Parameter cardFrame: onde está o card selecionado na tela; de lá nasce a animação.
+    /// - Parameter cardFrame: the selected card's location on screen, where the animation starts.
     func show(_ item: ClipItem, above shelfFrame: NSRect, on screen: NSScreen, from cardFrame: NSRect? = nil) {
         if panel == nil { makePanel(item: item) }
         guard let panel, let hosting else { return }
@@ -50,7 +50,7 @@ final class PreviewController {
         panel.setFrame(frame, display: true)
         panel.orderFront(nil)
 
-        // Trocar de item com a prévia já aberta não repete o efeito.
+        // Changing items while preview is open does not repeat the effect.
         guard !wasShown, let cardFrame, canAnimate else {
             panel.hasShadow = true
             panel.invalidateShadow()
@@ -79,7 +79,7 @@ final class PreviewController {
         }
     }
 
-    // MARK: - Animação de gênio
+    // MARK: - Genie animation
 
     private static let animationKey = "genie"
     private static let fadeKey = "genieFade"
@@ -88,17 +88,17 @@ final class PreviewController {
         !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
     }
 
-    /// Cresce a partir do card (ou volta para ele). A janela fica sempre no tamanho
-    /// final; só a camada se transforma, então o conteúdo não é refeito a cada quadro.
+    /// Grow from the card (or return to it). The window always stays at its
+    /// final size; only the layer transforms, so content is not rebuilt every frame.
     private func animate(opening: Bool, cardFrame: NSRect, panelFrame: NSRect, then completion: (() -> Void)?) {
         guard let panel, let layer = hosting?.layer else { completion?(); return }
 
         let size = layer.bounds.size
         guard size.width > 0, size.height > 0 else { completion?(); return }
 
-        // A camada gira em torno do ponto de ancoragem; a conta abaixo compensa isso.
+        // The layer rotates around its anchor point; the calculation below compensates for that.
         let anchor = CGPoint(x: layer.anchorPoint.x * size.width, y: layer.anchorPoint.y * size.height)
-        // Pé da prévia (meio da borda de baixo) e o ponto do card de onde ela sai.
+        // Preview foot (bottom edge midpoint) and the card point it emerges from.
         let foot = CGPoint(x: size.width / 2, y: 0)
         let mouth = CGPoint(x: cardFrame.midX - panelFrame.minX,
                             y: cardFrame.maxY - panelFrame.minY - 24)
@@ -111,7 +111,7 @@ final class PreviewController {
         var opacities: [NSNumber] = []
         for step in 0...steps {
             let t = CGFloat(step) / CGFloat(steps)
-            // O alto estica primeiro (e passa um tiquinho do ponto); a largura vem depois.
+            // Height stretches first (with slight overshoot); width follows.
             let riseY = Self.easeOutBack(t, overshoot: 0.9)
             let riseX = pow(Self.easeOutCubic(t), 1.7)
             let move = Self.easeOutCubic(t)
@@ -120,7 +120,7 @@ final class PreviewController {
             let sy = startScaleY + (1 - startScaleY) * riseY
             let target = CGPoint(x: mouth.x + (foot.x - mouth.x) * move,
                                  y: mouth.y + (foot.y - mouth.y) * move)
-            // Queremos: ponto = target + S·(p − foot). Em torno da âncora, isso é a translação:
+            // We want: point = target + S·(p − foot). Around the anchor, this is the translation:
             let tx = target.x - anchor.x - sx * (foot.x - anchor.x)
             let ty = target.y - anchor.y - sy * (foot.y - anchor.y)
 
@@ -149,14 +149,14 @@ final class PreviewController {
         fade.timingFunction = move.timingFunction
 
         if !opening {
-            // Fica no último quadro até a janela sair da tela.
+            // Stay on the last frame until the window leaves the screen.
             for animation in [move, fade] {
                 animation.fillMode = .forwards
                 animation.isRemovedOnCompletion = false
             }
         }
 
-        // A sombra da janela é de um retângulo parado: some durante o efeito.
+        // The window shadow is a stationary rectangle: hide it during the effect.
         panel.hasShadow = false
         CATransaction.begin()
         CATransaction.setCompletionBlock { [weak self] in
@@ -192,8 +192,8 @@ final class PreviewController {
         panel.appearance = NSAppearance(named: .darkAqua)
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient, .ignoresCycle]
 
-        // O conteúdo vai dentro de um contêiner: a camada que se anima é a do
-        // conteúdo, não a raiz da janela.
+        // Content goes inside a container: the animated layer belongs to the
+        // content, not the window root.
         let container = NSView()
         container.wantsLayer = true
         let hosting = NSHostingView(rootView: PreviewView(item: item, links: links))
@@ -285,7 +285,7 @@ struct PreviewView: View {
 }
 
 extension PreviewView {
-    /// Coluna com o texto lido na imagem, selecionável.
+    /// Column of selectable text recognized in the image.
     func recognizedText(_ text: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Label("Text in Image", systemImage: "text.viewfinder")
@@ -303,7 +303,7 @@ extension PreviewView {
     }
 }
 
-/// Visualizador do Quick Look (o mesmo da barra de espaço no Finder) para arquivos.
+/// Quick Look viewer (the same as Space in Finder) for files.
 struct QuickLookView: NSViewRepresentable {
     let url: URL
 

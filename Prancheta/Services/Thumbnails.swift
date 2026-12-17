@@ -1,28 +1,28 @@
 import AppKit
 import ImageIO
 
-/// Miniaturas das imagens. Decodificar a imagem inteira a cada redesenho do
-/// card deixaria o painel lento, então guardamos uma versão pequena em cache.
+/// Image thumbnails. Decoding the entire image on every card redraw
+/// would slow down the panel, so cache a small version.
 enum Thumbnails {
     private static let cache = NSCache<NSString, NSImage>()
     private static var sizes: [UUID: String] = [:]
 
-    /// Miniatura da imagem copiada.
-    /// O cache vem antes de ler a imagem: ler `imageData` decifra a imagem inteira.
+    /// Thumbnail of the copied image.
+    /// Check the cache before reading the image: reading `imageData` decrypts the entire image.
     static func image(for item: ClipItem) -> NSImage? {
         let key = item.uuid.uuidString
         if let cached = cache.object(forKey: key as NSString) { return cached }
         return thumbnail(of: item.imageData, key: key)
     }
 
-    /// Miniatura da prévia de um link.
+    /// Thumbnail of a link preview.
     static func linkImage(for item: ClipItem) -> NSImage? {
         let key = item.uuid.uuidString + "-link"
         if let cached = cache.object(forKey: key as NSString) { return cached }
         return thumbnail(of: item.linkImageData, key: key)
     }
 
-    /// Miniatura de um arquivo de imagem no disco (cópias do Finder).
+    /// Thumbnail of an image file on disk (copies from Finder).
     static func fileImage(at url: URL) -> NSImage? {
         guard ClipboardMonitor.isImageFile(url) else { return nil }
         if let cached = cache.object(forKey: url.path as NSString) { return cached }
@@ -50,7 +50,7 @@ enum Thumbnails {
         return image
     }
 
-    /// "1920 × 1080", lido dos metadados sem decodificar a imagem.
+    /// "1920 × 1080", read from metadata without decoding the image.
     static func pixelSize(for item: ClipItem) -> String? {
         if let cached = sizes[item.uuid] { return cached }
         guard let data = item.imageData,
@@ -64,7 +64,7 @@ enum Thumbnails {
         return text
     }
 
-    /// Arquivo PNG temporário da imagem, usado para compartilhar.
+    /// Temporary PNG file of the image, used for sharing.
     static func temporaryFile(for item: ClipItem) -> URL? {
         guard let data = item.imageData else { return nil }
         let folder = FileManager.default.temporaryDirectory.appending(path: "Prancheta", directoryHint: .isDirectory)

@@ -1,10 +1,10 @@
 import Foundation
 
-/// Regras de segurança para links copiados.
+/// Safety rules for copied links.
 ///
-/// Só Foundation, sem nada do app: dá para testar isolado.
+/// Foundation only, with nothing from the app: testable in isolation.
 nonisolated enum LinkSafety {
-    /// Um endereço da web (http ou https) sozinho, sem espaços.
+    /// A web address (http or https) alone, without spaces.
     static func isWebLink(_ string: String) -> Bool {
         let trimmed = string.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.contains(where: \.isWhitespace),
@@ -20,16 +20,16 @@ nonisolated enum LinkSafety {
         return true
     }
 
-    // MARK: - Prévia de links
+    // MARK: - Link previews
 
-    /// Se a Prancheta pode abrir a página sozinha para buscar a prévia.
+    /// Whether Prancheta may open the page automatically to fetch a preview.
     ///
-    /// A prévia faz um acesso à página sem você clicar. Fica de fora:
-    /// - a rede local (roteador, `localhost`, `.local`, endereços IP), para o
-    ///   app não acionar nada dentro da sua rede;
-    /// - links que parecem de uso único ou que levam uma credencial (login por
-    ///   link, redefinição de senha, confirmação, URLs assinadas), porque o
-    ///   acesso da prévia pode gastar o link antes de você usar.
+    /// A preview accesses the page without a click. Exclude:
+    /// - the local network (router, `localhost`, `.local`, IP addresses), so the
+    ///   app does not trigger anything on your network;
+    /// - links that look single-use or carry credentials (login
+    ///   links, password resets, confirmations, signed URLs), because
+    ///   fetching a preview could consume the link before you use it.
     static func shouldFetchPreview(_ url: URL) -> Bool {
         guard isWebURL(url), url.user == nil, url.password == nil,
               let host = url.host(percentEncoded: false)
@@ -39,25 +39,25 @@ nonisolated enum LinkSafety {
         return true
     }
 
-    /// Nomes da rede local e endereços IP escritos direto no link.
+    /// Local network names and IP addresses written directly in the link.
     static func isLocalHost(_ rawHost: String) -> Bool {
         var host = rawHost.lowercased()
         if host.hasPrefix("[") { host = String(host.dropFirst().prefix { $0 != "]" }) }
         while host.hasSuffix(".") { host.removeLast() }
         guard !host.isEmpty else { return true }
 
-        // Endereço IP (IPv4 ou IPv6): sites públicos quase nunca usam, e é
-        // assim que se chega ao roteador e a outros aparelhos da rede.
+        // IP address (IPv4 or IPv6): public sites almost never use these, and this
+        // is how routers and other network devices are reached.
         if host.contains(":") { return true }
         if host.split(separator: ".").allSatisfy({ !$0.isEmpty && $0.allSatisfy(\.isNumber) }) { return true }
 
-        // Nome sem ponto ("intranet", "nas") só existe na rede local.
+        // A name without a dot ("intranet", "nas") only exists on the local network.
         guard host.contains(".") else { return true }
         let localSuffixes = [".localhost", ".local", ".lan", ".home", ".home.arpa", ".internal", ".intranet", ".corp", ".ts.net"]
         return host == "localhost" || localSuffixes.contains { host.hasSuffix($0) }
     }
 
-    /// Parâmetros que costumam levar credenciais ou códigos de uso único.
+    /// Parameters that commonly carry credentials or single-use codes.
     private static let credentialParameterParts = [
         "token", "secret", "signature", "password", "passwd", "apikey", "api_key", "api-key",
         "auth", "session", "ticket", "nonce", "otp", "magic", "credential",
@@ -65,7 +65,7 @@ nonisolated enum LinkSafety {
     private static let credentialParameterNames: Set<String> = [
         "code", "key", "sig", "sid", "state", "reset", "hash", "jwt", "pin",
     ]
-    /// Trechos do caminho típicos de links de login, confirmação e redefinição.
+    /// Path segments typical of login, confirmation and reset links.
     private static let credentialPathWords: Set<String> = [
         "reset", "verify", "verification", "confirm", "confirmation", "magic", "login", "signin",
         "sign-in", "sign_in", "logout", "unsubscribe", "activate", "activation", "invite",
@@ -102,9 +102,9 @@ nonisolated enum LinkSafety {
         return false
     }
 
-    /// Um trecho de 24 ou mais letras e números seguidos, misturando os dois:
-    /// a cara de um token. Palavras de um endereço legível ("como-fazer-bolo-2024")
-    /// ficam curtas porque são separadas por hífen.
+    /// A run of 24 or more consecutive letters and numbers, mixing both:
+    /// it looks like a token. Words in a readable address ("how-to-bake-cake-2024")
+    /// stay short because they are separated by hyphens.
     static func hasRandomToken(_ text: String) -> Bool {
         var run = 0, hasLetter = false, hasDigit = false
         for scalar in text.unicodeScalars {

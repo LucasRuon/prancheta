@@ -1,9 +1,9 @@
 import Carbon.HIToolbox
 
-/// Atalho de teclado global (funciona com qualquer app na frente).
+/// Global keyboard shortcut (works with any app in the foreground).
 ///
-/// Usa a API Carbon `RegisterEventHotKey`: é antiga, mas ainda é o jeito
-/// oficial de registrar atalhos globais e não pede permissão nenhuma.
+/// Uses the Carbon `RegisterEventHotKey` API: old, but still the
+/// official way to register global shortcuts, requiring no permission.
 final class HotKey {
     private var reference: EventHotKeyRef?
     private let id: UInt32
@@ -13,8 +13,8 @@ final class HotKey {
     private static var handlerInstalled = false
 
     /// - Parameters:
-    ///   - keyCode: código da tecla (ex.: `kVK_ANSI_V`).
-    ///   - modifiers: combinação Carbon (ex.: `cmdKey | shiftKey`).
+    ///   - keyCode: key code (e.g. `kVK_ANSI_V`).
+    ///   - modifiers: Carbon combination (e.g. `cmdKey | shiftKey`).
     init(keyCode: Int, modifiers: Int, action: @escaping () -> Void) {
         Self.installHandlerIfNeeded()
 
@@ -33,7 +33,7 @@ final class HotKey {
         Self.actions[id] = nil
     }
 
-    /// Um único tratador recebe todos os atalhos e chama a ação certa pelo id.
+    /// One handler receives all shortcuts and calls the right action by id.
     private static func installHandlerIfNeeded() {
         guard !handlerInstalled else { return }
         handlerInstalled = true
@@ -46,21 +46,21 @@ final class HotKey {
                               EventParamType(typeEventHotKeyID), nil,
                               MemoryLayout<EventHotKeyID>.size, nil, &hotKeyID)
             let id = hotKeyID.id
-            // Eventos Carbon chegam na main thread.
+            // Carbon events arrive on the main thread.
             MainActor.assumeIsolated { HotKey.actions[id]?() }
             return noErr
         }, 1, &eventType, nil, nil)
     }
 }
 
-/// Registra o atalho global de abrir a Prancheta a partir das configurações.
+/// Register the global shortcut for opening Prancheta from settings.
 final class HotKeyCenter {
     static let shared = HotKeyCenter()
 
     private var hotKeys: [HotKey] = []
     private var suspended = false
 
-    /// Lê os atalhos globais das configurações e registra de novo.
+    /// Read global shortcuts from settings and register them again.
     func reload() {
         hotKeys.forEach { $0.unregister() }
         hotKeys.removeAll()
@@ -78,7 +78,7 @@ final class HotKeyCenter {
         }
     }
 
-    /// Desliga o atalho enquanto o usuário grava um novo (senão ⇧⌘V abriria a barra).
+    /// Disable the shortcut while the user records a new one (otherwise ⇧⌘V would open the shelf).
     func suspend() {
         suspended = true
         reload()

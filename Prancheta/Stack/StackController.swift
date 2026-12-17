@@ -3,28 +3,28 @@ import Observation
 import SwiftData
 import SwiftUI
 
-/// Pilha: uma fila de itens para colar em sequência.
+/// Stack: a queue of items to paste in sequence.
 ///
-/// Com a pilha ativa, cada cópia entra no fim da fila e a área de transferência
-/// fica sempre com o primeiro da fila. Cada ⌘V em qualquer app cola esse
-/// primeiro; logo depois a pilha avança e põe o próximo no lugar.
+/// With the stack active, every copy joins the end of the queue, and the clipboard
+/// always holds the first item. Each ⌘V in any app pastes that
+/// first item; immediately afterward, the stack advances and puts the next in its place.
 @Observable
 final class StackController {
     static let shared = StackController()
 
     private(set) var isActive = false
-    /// Itens na ordem em que serão colados.
+    /// Items in the order they will be pasted.
     private(set) var queue: [UUID] = []
     private(set) var canWatchPaste = false
 
     @ObservationIgnored private var panel: NSPanel?
     @ObservationIgnored private var keyMonitor: Any?
-    /// Momento do último ⌘V simulado pela própria Prancheta (para não avançar a pilha por engano).
+    /// Time of the last ⌘V simulated by Prancheta itself (to avoid advancing the stack by mistake).
     @ObservationIgnored var lastOwnPaste = Date.distantPast
 
     private var context: ModelContext { Persistence.container.mainContext }
 
-    // MARK: - Ligar e desligar
+    // MARK: - Enable and disable
 
     func toggle() {
         isActive ? deactivate() : activate()
@@ -46,9 +46,9 @@ final class StackController {
         panel?.orderOut(nil)
     }
 
-    // MARK: - Fila
+    // MARK: - Queue
 
-    /// Coloca um item no fim da fila (ativando a pilha, se preciso).
+    /// Add an item to the end of the queue (activating the stack if needed).
     func add(_ item: ClipItem) {
         if !isActive { activate() }
         guard !queue.contains(item.uuid) else { return }
@@ -69,7 +69,7 @@ final class StackController {
         layoutPanel()
     }
 
-    /// Itens da fila que ainda existem (algum pode ter sido apagado do histórico).
+    /// Queue items that still exist (some may have been deleted from history).
     func items() -> [ClipItem] {
         guard !queue.isEmpty else { return [] }
         let ids = queue
@@ -79,13 +79,13 @@ final class StackController {
         return queue.compactMap { byID[$0] }
     }
 
-    /// Põe o primeiro da fila na área de transferência.
+    /// Put the first queue item on the clipboard.
     private func loadHead() {
         guard let head = items().first else { return }
         PasteService.copy(head, moveToTop: false)
     }
 
-    /// Depois de um ⌘V: tira o primeiro e carrega o próximo. Acabou a fila, fecha.
+    /// After ⌘V: remove the first item and load the next. When the queue ends, close.
     private func advance() {
         guard isActive, !queue.isEmpty else { return }
         queue.removeFirst()
@@ -98,10 +98,10 @@ final class StackController {
         }
     }
 
-    // MARK: - Perceber o ⌘V nos outros apps
+    // MARK: - Detect ⌘V in other apps
 
-    /// Um monitor global só observa as teclas (não muda nada). Exige a
-    /// permissão de Acessibilidade.
+    /// A global monitor only observes keys (changes nothing). Requires
+    /// Accessibility permission.
     private func startWatchingPaste() {
         stopWatchingPaste()
         keyMonitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { [weak self] event in
@@ -109,7 +109,7 @@ final class StackController {
             guard event.keyCode == 9, flags.contains(.command), !flags.contains(.control) else { return }
             MainActor.assumeIsolated {
                 guard let self, Date.now.timeIntervalSince(self.lastOwnPaste) > 0.5 else { return }
-                // Espera o app de destino ler a área de transferência antes de trocar.
+                // Wait for the destination app to read the clipboard before replacing it.
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { self.advance() }
             }
         }
@@ -120,7 +120,7 @@ final class StackController {
         keyMonitor = nil
     }
 
-    // MARK: - Janela
+    // MARK: - Window
 
     private static let width: CGFloat = 290
     static let rowHeight: CGFloat = 36
@@ -148,7 +148,7 @@ final class StackController {
         panel?.orderFront(nil)
     }
 
-    /// Altura conforme a quantidade de itens, presa no canto superior direito.
+    /// Height follows item count, anchored at the top right.
     private func layoutPanel() {
         guard let panel else { return }
         let height = preferredHeight
@@ -185,13 +185,13 @@ final class StackController {
     }
 }
 
-/// Janela que nunca pega o teclado: você continua digitando no seu app.
+/// Window that never takes keyboard input: you keep typing in your app.
 final class StackPanel: NSPanel {
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
 }
 
-/// Aceita o primeiro clique mesmo sem a janela estar ativa (para os botões funcionarem).
+/// Accept the first click even when the window is inactive (so buttons work).
 final class FirstMouseHostingView<Content: View>: NSHostingView<Content> {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }

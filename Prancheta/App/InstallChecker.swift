@@ -1,13 +1,13 @@
 import AppKit
 
-/// Avisa, uma vez ao abrir, se a instalação tem um problema comum:
-/// duas cópias da Prancheta ou o app rodando de dentro do `.dmg`.
+/// Warns once at launch about common installation problems:
+/// two copies of Prancheta or the app running from inside the `.dmg`.
 @MainActor
 enum InstallChecker {
     private static let suppressKey = "suppressDuplicateCopyWarning"
 
     static func runAfterLaunch() {
-        // Espera a barra e a tela de boas-vindas terminarem de subir.
+        // Wait for the shelf and welcome screen to finish opening.
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { check() }
     }
 

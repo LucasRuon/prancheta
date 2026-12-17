@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Gera um backup falso da Prancheta com muitos itens, para testar desempenho.
+"""Generate a fake Prancheta backup with many items for performance testing.
 
-Uso: python3 Tools/gerar-historico-teste.py <saida.zip> [quantidade] [imagem.heic]
+Usage: python3 Tools/generate-test-history.py <output.zip> [count] [image.heic]
 
-Os itens imitam um histórico real: textos de tamanhos variados, links, prints
-(com texto de OCR), arquivos, vários apps de origem, datas espalhadas pelos
-últimos 350 dias, alguns favoritos, pinboards e itens sensíveis.
+Items resemble real history: texts of various sizes, links, screenshots
+(with OCR text), files, multiple source apps, dates spread over the
+last 350 days, some favorites, pinboards and sensitive items.
 """
 import json, os, random, shutil, subprocess, sys, tempfile, uuid
 from datetime import datetime, timedelta, timezone
 
-random.seed(42)  # sempre o mesmo histórico, para comparar medições
+random.seed(42)  # always the same history, to compare measurements
 saida = sys.argv[1]
 total = int(sys.argv[2]) if len(sys.argv) > 2 else 15000
 imagem = sys.argv[3] if len(sys.argv) > 3 else None
@@ -81,4 +81,4 @@ if os.path.exists(saida):
     os.remove(saida)
 subprocess.run(["ditto", "-c", "-k", "--keepParent", raiz, saida], check=True)
 shutil.rmtree(tmp)
-print(f"{total} itens → {saida} ({os.path.getsize(saida) // 1024 // 1024} MB)")
+print(f"{total} items → {saida} ({os.path.getsize(saida) // 1024 // 1024} MB)")
