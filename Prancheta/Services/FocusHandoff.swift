@@ -32,8 +32,12 @@ enum FocusHandoff {
         guard elapsed >= timeout else { return .wait }
         // Focus is still with Prancheta (the shelf reopened, for example): never paste into it.
         if focusedPID != nil { return .cancel }
+        // Accessibility never answered: fall back to the frontmost app. A known destination
+        // must still be in front (Prancheta itself counts when it was the destination);
+        // an unknown one must at least not be Prancheta.
         guard let frontmostPID else { return .cancel }
-        return frontmostPID == (targetPID ?? frontmostPID) && frontmostPID != ownPID ? .send : .cancel
+        if let targetPID { return frontmostPID == targetPID ? .send : .cancel }
+        return frontmostPID != ownPID ? .send : .cancel
     }
 
     /// Process that has keyboard focus, according to Accessibility.
