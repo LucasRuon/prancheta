@@ -25,6 +25,7 @@ enum PasteService {
             pasteboard.writeObjects(item.fileURLs.map { $0 as NSURL })
         }
 
+        PasteboardMarkers.markRestored(pasteboard, sourceBundleID: Bundle.main.bundleIdentifier)
         ClipboardMonitor.shared.markOwnChange()
         // The used item moves to the top of history.
         if moveToTop { item.createdAt = .now }
@@ -42,6 +43,7 @@ enum PasteService {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         pasteboard.writeObjects(pasteboardWriters(for: items))
+        PasteboardMarkers.markRestored(pasteboard, sourceBundleID: Bundle.main.bundleIdentifier)
         ClipboardMonitor.shared.markOwnChange()
     }
 

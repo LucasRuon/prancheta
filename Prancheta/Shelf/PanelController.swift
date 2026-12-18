@@ -459,6 +459,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         pasteboard.setString(cleaned, forType: .string)
+        PasteboardMarkers.markRestored(pasteboard, sourceBundleID: Bundle.main.bundleIdentifier)
         ClipboardMonitor.shared.markOwnChange()
         item.createdAt = .now
         save()

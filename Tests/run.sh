@@ -18,6 +18,7 @@ APP_FILES=(
   Prancheta/Services/AppLanguage.swift
   Prancheta/Services/ShelfMotion.swift
   Prancheta/Services/PasteKey.swift
+  Prancheta/Services/PasteboardMarkers.swift
   Prancheta/Services/FocusHandoff.swift
 )
 xcrun swiftc -O $APP_FILES Tests/TestSupport.swift Tests/*Tests.swift Tests/main.swift -o "$OUT/testes"
