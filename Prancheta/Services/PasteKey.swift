@@ -18,10 +18,13 @@ enum PasteKey {
     /// The key code to post for ⌘V: from the current layout, then from the
     /// ASCII-capable layout, then the V position.
     nonisolated static func commandV() -> CGKeyCode {
-        let sources = [TISCopyCurrentKeyboardLayoutInputSource(),
-                       TISCopyCurrentASCIICapableKeyboardLayoutInputSource()]
-        for case let source? in sources {
-            let layout = source.takeRetainedValue()
+        // Each copy returns a retained source: copy one only when it is needed.
+        let copies: [() -> Unmanaged<TISInputSource>?] = [
+            { TISCopyCurrentKeyboardLayoutInputSource() },
+            { TISCopyCurrentASCIICapableKeyboardLayoutInputSource() },
+        ]
+        for copy in copies {
+            guard let layout = copy()?.takeRetainedValue() else { continue }
             if let code = keyCode(translate: { character(for: $0, in: layout) }) { return code }
         }
         return vPosition
