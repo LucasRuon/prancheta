@@ -18,15 +18,20 @@ enum FocusHandoff {
     ///   - focusedPID: process with keyboard focus, or `nil` when Accessibility did not answer.
     ///   - targetPID: the app ⌘V is meant for (frontmost when the shelf hid), or `nil` if unknown.
     ///   - frontmostPID: the frontmost app now, used when Accessibility never answers.
-    /// - Returns: `cancel` when another app took focus meanwhile: the item stays copied
-    ///   instead of being pasted into the wrong app.
+    ///   - clipboardUnchanged: `false` when something else was copied during the wait.
+    /// - Returns: `cancel` when the destination or the clipboard changed meanwhile:
+    ///   the item stays copied instead of being pasted into the wrong place.
     nonisolated static func decide(focusedPID: pid_t?, ownPID: pid_t, targetPID: pid_t?,
-                                   frontmostPID: pid_t?, elapsed: Duration) -> Decision {
+                                   frontmostPID: pid_t?, clipboardUnchanged: Bool,
+                                   elapsed: Duration) -> Decision {
+        guard clipboardUnchanged else { return .cancel }
         if let focusedPID {
             if focusedPID == targetPID || (targetPID == nil && focusedPID != ownPID) { return .send }
             if focusedPID != ownPID { return .cancel }
         }
         guard elapsed >= timeout else { return .wait }
+        // Focus is still with Prancheta (the shelf reopened, for example): never paste into it.
+        if focusedPID != nil { return .cancel }
         return targetPID == nil || frontmostPID == targetPID ? .send : .cancel
     }
 

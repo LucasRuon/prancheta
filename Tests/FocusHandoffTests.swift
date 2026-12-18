@@ -5,16 +5,16 @@ func runFocusHandoffTests() {
 
     let own: pid_t = 100, target: pid_t = 200, other: pid_t = 300
     func decide(_ focused: pid_t?, target: pid_t? = target, frontmost: pid_t? = target,
-                _ elapsed: Duration) -> FocusHandoff.Decision {
-        FocusHandoff.decide(focusedPID: focused, ownPID: own, targetPID: target,
-                            frontmostPID: frontmost, elapsed: elapsed)
+                clipboardUnchanged: Bool = true, _ elapsed: Duration) -> FocusHandoff.Decision {
+        FocusHandoff.decide(focusedPID: focused, ownPID: own, targetPID: target, frontmostPID: frontmost,
+                            clipboardUnchanged: clipboardUnchanged, elapsed: elapsed)
     }
 
     expect(decide(target, .zero), .send, "focus already with the destination: send right away")
     expect(decide(own, .milliseconds(50)), .wait, "focus still with Prancheta: wait")
     expect(decide(nil, .milliseconds(50)), .wait, "Accessibility did not answer: wait")
     expect(decide(other, .milliseconds(50)), .cancel, "another app took focus: cancel, the item stays copied")
-    expect(decide(own, FocusHandoff.timeout), .send, "focus never left: send at the time limit")
+    expect(decide(own, FocusHandoff.timeout), .cancel, "focus still with Prancheta at the time limit: cancel")
     expect(decide(nil, .milliseconds(250)), .send, "Accessibility never answered: send after the time limit")
     expect(decide(nil, frontmost: other, .milliseconds(250)), .cancel,
            "time limit, but another app is frontmost: cancel")
@@ -22,4 +22,8 @@ func runFocusHandoffTests() {
            "Prancheta itself is the destination (Settings open): send right away")
     expect(decide(other, target: nil, frontmost: nil, .zero), .send,
            "unknown destination: any app other than Prancheta")
+    expect(decide(target, clipboardUnchanged: false, .zero), .cancel,
+           "something else was copied during the wait: cancel")
+    expect(decide(nil, clipboardUnchanged: false, .milliseconds(250)), .cancel,
+           "clipboard changed and Accessibility never answered: cancel")
 }
