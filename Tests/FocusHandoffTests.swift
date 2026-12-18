@@ -22,6 +22,10 @@ func runFocusHandoffTests() {
            "Prancheta itself is the destination (Settings open): send right away")
     expect(decide(other, target: nil, frontmost: nil, .zero), .send,
            "unknown destination: any app other than Prancheta")
+    expect(decide(nil, target: nil, frontmost: own, .milliseconds(250)), .cancel,
+           "unknown destination, Prancheta frontmost at the time limit: cancel")
+    expect(decide(nil, target: nil, frontmost: other, .milliseconds(250)), .send,
+           "unknown destination, another app frontmost at the time limit: send")
     expect(decide(target, clipboardUnchanged: false, .zero), .cancel,
            "something else was copied during the wait: cancel")
     expect(decide(nil, clipboardUnchanged: false, .milliseconds(250)), .cancel,
