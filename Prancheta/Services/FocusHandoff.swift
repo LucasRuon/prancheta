@@ -26,9 +26,10 @@ enum FocusHandoff {
                                    elapsed: Duration) -> Decision {
         guard clipboardUnchanged else { return .cancel }
         if let focusedPID {
-            // The frontmost app is read after the focus query: both must still agree.
-            if focusedPID == targetPID { return frontmostPID == nil || frontmostPID == targetPID ? .send : .cancel }
-            if targetPID == nil && focusedPID != ownPID { return .send }
+            if focusedPID == targetPID || (targetPID == nil && focusedPID != ownPID) {
+                // The frontmost app is read after the focus query: both must still agree.
+                return frontmostPID == nil || frontmostPID == focusedPID ? .send : .cancel
+            }
             if focusedPID != ownPID { return .cancel }
         }
         guard elapsed >= timeout else { return .wait }

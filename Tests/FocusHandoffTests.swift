@@ -26,6 +26,8 @@ func runFocusHandoffTests() {
            "Prancheta is the destination and Accessibility never answered: send at the time limit")
     expect(decide(other, target: nil, frontmost: nil, .zero), .send,
            "unknown destination: any app other than Prancheta")
+    expect(decide(other, target: nil, frontmost: own, .zero), .cancel,
+           "unknown destination, focus on an app that is no longer frontmost: cancel")
     expect(decide(nil, target: nil, frontmost: own, .milliseconds(250)), .cancel,
            "unknown destination, Prancheta frontmost at the time limit: cancel")
     expect(decide(nil, target: nil, frontmost: other, .milliseconds(250)), .send,
