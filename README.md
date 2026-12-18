@@ -14,7 +14,7 @@ Light, fast and private: your history never leaves your Mac.
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-111?logo=apple)
 ![Apple Silicon and Intel](https://img.shields.io/badge/Apple%20Silicon%20%2B%20Intel-universal-ff8a2a)
 ![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)
-![Version 1.6](https://img.shields.io/badge/version-1.6-blue)
+![Version 1.6.1](https://img.shields.io/badge/version-1.6.1-blue)
 
 **[Website](https://lucasruon.github.io/prancheta/)** · **[Download](https://github.com/LucasRuon/prancheta/releases/latest)**
 
@@ -102,11 +102,11 @@ On a first install, the [script](install.sh) downloads the latest version, check
 
 To update, run the same command again. If the version in **Applications** is the same or newer, the script says so and exits without downloading the `.dmg` or quitting the app. If there is an update, it downloads and verifies the package, quits Prancheta, replaces the installed copy and opens the app again.
 
-> To force a specific version, even if it is the same as or older than the installed one, use `curl -fsSL https://raw.githubusercontent.com/LucasRuon/prancheta/main/install.sh | PRANCHETA_VERSION=1.6 bash`.
+> To force a specific version, even if it is the same as or older than the installed one, use `curl -fsSL https://raw.githubusercontent.com/LucasRuon/prancheta/main/install.sh | PRANCHETA_VERSION=1.6.1 bash`.
 
 ### From the `.dmg`
 
-1. Download **`Prancheta-1.6.dmg`** from the [Releases](../../releases) page
+1. Download **`Prancheta-1.6.1.dmg`** from the [Releases](../../releases) page
 2. Open the `.dmg` and drag **Prancheta** into the **Applications** folder
 3. Open Prancheta. The welcome screen guides the rest
 

@@ -25,6 +25,7 @@ enum PasteService {
             pasteboard.writeObjects(item.fileURLs.map { $0 as NSURL })
         }
 
+        PasteboardMarkers.markRestored(pasteboard, sourceBundleID: Bundle.main.bundleIdentifier)
         ClipboardMonitor.shared.markOwnChange()
         // The used item moves to the top of history.
         if moveToTop { item.createdAt = .now }
@@ -42,6 +43,7 @@ enum PasteService {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         pasteboard.writeObjects(pasteboardWriters(for: items))
+        PasteboardMarkers.markRestored(pasteboard, sourceBundleID: Bundle.main.bundleIdentifier)
         ClipboardMonitor.shared.markOwnChange()
     }
 
@@ -71,11 +73,39 @@ enum PasteService {
         AccessibilityPermission.request(automatic: automatic)
     }
 
+    /// Simulate ⌘V in the foreground app once the hidden shelf has handed keyboard
+    /// focus back to it (see `FocusHandoff`).
+    static func pasteWhenFocusReturns() {
+        let clock = ContinuousClock()
+        let start = clock.now
+        let ownPID = ProcessInfo.processInfo.processIdentifier
+        // The shelf does not activate Prancheta, so the frontmost app is the destination.
+        let targetPID = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        let changeCount = NSPasteboard.general.changeCount
+        Task { @MainActor in
+            while true {
+                // The Accessibility query can wait on a slow app: keep it off the main thread.
+                let focusedPID = await Task.detached { FocusHandoff.focusedProcess() }.value
+                // The shelf opened again during the wait: ⌘V would land in it.
+                if PanelController.shared.isShown { return }
+                switch FocusHandoff.decide(focusedPID: focusedPID, ownPID: ownPID,
+                                           targetPID: targetPID,
+                                           frontmostPID: NSWorkspace.shared.frontmostApplication?.processIdentifier,
+                                           clipboardUnchanged: NSPasteboard.general.changeCount == changeCount,
+                                           elapsed: clock.now - start) {
+                case .send: return sendPasteShortcut()
+                case .cancel: return // the destination or the clipboard changed
+                case .wait: try? await Task.sleep(for: FocusHandoff.pollInterval)
+                }
+            }
+        }
+    }
+
     /// Simulate ⌘V in the foreground app.
-    static func sendPasteShortcut() {
+    private static func sendPasteShortcut() {
         StackController.shared.lastOwnPaste = .now // not your own ⌘V: the stack does not advance
         let source = CGEventSource(stateID: .combinedSessionState)
-        let vKey: CGKeyCode = 9 // V key
+        let vKey = PasteKey.commandV() // the key that types V in the current layout
 
         let keyDown = CGEvent(keyboardEventSource: source, virtualKey: vKey, keyDown: true)
         let keyUp = CGEvent(keyboardEventSource: source, virtualKey: vKey, keyDown: false)

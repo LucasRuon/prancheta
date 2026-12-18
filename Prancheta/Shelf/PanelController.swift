@@ -459,6 +459,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         pasteboard.setString(cleaned, forType: .string)
+        PasteboardMarkers.markRestored(pasteboard, sourceBundleID: Bundle.main.bundleIdentifier)
         ClipboardMonitor.shared.markOwnChange()
         item.createdAt = .now
         save()
@@ -467,7 +468,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         guard AppSettings.pasteDestination == .activeApp else { return hide() }
         hide(animated: false)
         guard PasteService.canPasteDirectly else { return PasteService.requestPermission(automatic: true) }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { PasteService.sendPasteShortcut() }
+        PasteService.pasteWhenFocusReturns()
     }
 
     /// Copy the item and paste into the app that was in front.
@@ -490,10 +491,8 @@ final class PanelController: NSObject, NSWindowDelegate {
             PasteService.requestPermission(automatic: true)
             return
         }
-        // Wait for focus to return to the other app before sending ⌘V.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
-            PasteService.sendPasteShortcut()
-        }
+        // ⌘V goes out once keyboard focus is back with the other app.
+        PasteService.pasteWhenFocusReturns()
     }
 
     /// Paste all selected items, in selection order.
@@ -513,9 +512,7 @@ final class PanelController: NSObject, NSWindowDelegate {
             PasteService.requestPermission(automatic: true)
             return
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
-            PasteService.sendPasteShortcut()
-        }
+        PasteService.pasteWhenFocusReturns()
     }
 
     /// Copy all selected items without pasting.
