@@ -84,7 +84,9 @@ enum PasteService {
         let changeCount = NSPasteboard.general.changeCount
         Task { @MainActor in
             while true {
-                switch FocusHandoff.decide(focusedPID: FocusHandoff.focusedProcess(), ownPID: ownPID,
+                // The Accessibility query can wait on a slow app: keep it off the main thread.
+                let focusedPID = await Task.detached { FocusHandoff.focusedProcess() }.value
+                switch FocusHandoff.decide(focusedPID: focusedPID, ownPID: ownPID,
                                            targetPID: targetPID,
                                            frontmostPID: NSWorkspace.shared.frontmostApplication?.processIdentifier,
                                            clipboardUnchanged: NSPasteboard.general.changeCount == changeCount,
