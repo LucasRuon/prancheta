@@ -86,6 +86,8 @@ enum PasteService {
             while true {
                 // The Accessibility query can wait on a slow app: keep it off the main thread.
                 let focusedPID = await Task.detached { FocusHandoff.focusedProcess() }.value
+                // The shelf opened again during the wait: ⌘V would land in it.
+                if PanelController.shared.isShown { return }
                 switch FocusHandoff.decide(focusedPID: focusedPID, ownPID: ownPID,
                                            targetPID: targetPID,
                                            frontmostPID: NSWorkspace.shared.frontmostApplication?.processIdentifier,
