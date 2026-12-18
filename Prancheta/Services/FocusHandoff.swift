@@ -33,8 +33,10 @@ enum FocusHandoff {
     /// Process that has keyboard focus, according to Accessibility.
     nonisolated static func focusedProcess() -> pid_t? {
         let system = AXUIElementCreateSystemWide()
-        // Never block the main thread on an app that is not responding.
+        // Never block the main thread on an app that is not responding. On the
+        // system-wide element this timeout is process-wide: restore the default after.
         AXUIElementSetMessagingTimeout(system, 0.05)
+        defer { AXUIElementSetMessagingTimeout(system, 0) }
         var value: CFTypeRef?
         guard AXUIElementCopyAttributeValue(system, kAXFocusedApplicationAttribute as CFString, &value) == .success,
               let value, CFGetTypeID(value) == AXUIElementGetTypeID() else { return nil }
