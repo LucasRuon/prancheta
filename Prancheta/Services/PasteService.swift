@@ -79,12 +79,19 @@ enum PasteService {
         let clock = ContinuousClock()
         let start = clock.now
         let ownPID = ProcessInfo.processInfo.processIdentifier
+        // The shelf does not activate Prancheta, so the frontmost app is the destination.
+        let targetPID = NSWorkspace.shared.frontmostApplication?.processIdentifier
         Task { @MainActor in
-            while !FocusHandoff.canSend(focusedPID: FocusHandoff.focusedProcess(), ownPID: ownPID,
-                                        elapsed: clock.now - start) {
-                try? await Task.sleep(for: FocusHandoff.pollInterval)
+            while true {
+                switch FocusHandoff.decide(focusedPID: FocusHandoff.focusedProcess(), ownPID: ownPID,
+                                           targetPID: targetPID,
+                                           frontmostPID: NSWorkspace.shared.frontmostApplication?.processIdentifier,
+                                           elapsed: clock.now - start) {
+                case .send: return sendPasteShortcut()
+                case .cancel: return // another app took focus; the item stays copied
+                case .wait: try? await Task.sleep(for: FocusHandoff.pollInterval)
+                }
             }
-            sendPasteShortcut()
         }
     }
 

@@ -12,10 +12,22 @@ enum FocusHandoff {
     nonisolated static let timeout: Duration = .milliseconds(200)
     nonisolated static let pollInterval: Duration = .milliseconds(5)
 
-    /// - Parameter focusedPID: process with keyboard focus, or `nil` when Accessibility did not answer.
-    nonisolated static func canSend(focusedPID: pid_t?, ownPID: pid_t, elapsed: Duration) -> Bool {
-        if let focusedPID, focusedPID != ownPID { return true }
-        return elapsed >= timeout
+    enum Decision: Equatable { case send, wait, cancel }
+
+    /// - Parameters:
+    ///   - focusedPID: process with keyboard focus, or `nil` when Accessibility did not answer.
+    ///   - targetPID: the app ⌘V is meant for (frontmost when the shelf hid), or `nil` if unknown.
+    ///   - frontmostPID: the frontmost app now, used when Accessibility never answers.
+    /// - Returns: `cancel` when another app took focus meanwhile: the item stays copied
+    ///   instead of being pasted into the wrong app.
+    nonisolated static func decide(focusedPID: pid_t?, ownPID: pid_t, targetPID: pid_t?,
+                                   frontmostPID: pid_t?, elapsed: Duration) -> Decision {
+        if let focusedPID {
+            if focusedPID == targetPID || (targetPID == nil && focusedPID != ownPID) { return .send }
+            if focusedPID != ownPID { return .cancel }
+        }
+        guard elapsed >= timeout else { return .wait }
+        return targetPID == nil || frontmostPID == targetPID ? .send : .cancel
     }
 
     /// Process that has keyboard focus, according to Accessibility.

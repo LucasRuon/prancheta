@@ -3,15 +3,23 @@ import Foundation
 func runFocusHandoffTests() {
     section("Focus handoff before ⌘V")
 
-    let own: pid_t = 100
-    expect(FocusHandoff.canSend(focusedPID: 200, ownPID: own, elapsed: .zero), true,
-           "focus already with the other app: send right away")
-    expect(FocusHandoff.canSend(focusedPID: own, ownPID: own, elapsed: .milliseconds(50)), false,
-           "focus still with Prancheta: wait")
-    expect(FocusHandoff.canSend(focusedPID: nil, ownPID: own, elapsed: .milliseconds(50)), false,
-           "Accessibility did not answer: wait")
-    expect(FocusHandoff.canSend(focusedPID: own, ownPID: own, elapsed: FocusHandoff.timeout), true,
-           "focus never left: send at the time limit")
-    expect(FocusHandoff.canSend(focusedPID: nil, ownPID: own, elapsed: .milliseconds(250)), true,
-           "Accessibility never answered: send after the time limit")
+    let own: pid_t = 100, target: pid_t = 200, other: pid_t = 300
+    func decide(_ focused: pid_t?, target: pid_t? = target, frontmost: pid_t? = target,
+                _ elapsed: Duration) -> FocusHandoff.Decision {
+        FocusHandoff.decide(focusedPID: focused, ownPID: own, targetPID: target,
+                            frontmostPID: frontmost, elapsed: elapsed)
+    }
+
+    expect(decide(target, .zero), .send, "focus already with the destination: send right away")
+    expect(decide(own, .milliseconds(50)), .wait, "focus still with Prancheta: wait")
+    expect(decide(nil, .milliseconds(50)), .wait, "Accessibility did not answer: wait")
+    expect(decide(other, .milliseconds(50)), .cancel, "another app took focus: cancel, the item stays copied")
+    expect(decide(own, FocusHandoff.timeout), .send, "focus never left: send at the time limit")
+    expect(decide(nil, .milliseconds(250)), .send, "Accessibility never answered: send after the time limit")
+    expect(decide(nil, frontmost: other, .milliseconds(250)), .cancel,
+           "time limit, but another app is frontmost: cancel")
+    expect(decide(own, target: own, frontmost: own, .zero), .send,
+           "Prancheta itself is the destination (Settings open): send right away")
+    expect(decide(other, target: nil, frontmost: nil, .zero), .send,
+           "unknown destination: any app other than Prancheta")
 }
