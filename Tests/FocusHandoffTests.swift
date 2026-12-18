@@ -11,6 +11,8 @@ func runFocusHandoffTests() {
     }
 
     expect(decide(target, .zero), .send, "focus already with the destination: send right away")
+    expect(decide(target, frontmost: other, .milliseconds(50)), .cancel,
+           "focus reported on the destination, but another app is now frontmost: cancel")
     expect(decide(own, .milliseconds(50)), .wait, "focus still with Prancheta: wait")
     expect(decide(nil, .milliseconds(50)), .wait, "Accessibility did not answer: wait")
     expect(decide(other, .milliseconds(50)), .cancel, "another app took focus: cancel, the item stays copied")
