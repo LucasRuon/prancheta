@@ -71,11 +71,26 @@ enum PasteService {
         AccessibilityPermission.request(automatic: automatic)
     }
 
+    /// Simulate ⌘V in the foreground app once the hidden shelf has handed keyboard
+    /// focus back to it (see `FocusHandoff`).
+    static func pasteWhenFocusReturns() {
+        let clock = ContinuousClock()
+        let start = clock.now
+        let ownPID = ProcessInfo.processInfo.processIdentifier
+        Task { @MainActor in
+            while !FocusHandoff.canSend(focusedPID: FocusHandoff.focusedProcess(), ownPID: ownPID,
+                                        elapsed: clock.now - start) {
+                try? await Task.sleep(for: FocusHandoff.pollInterval)
+            }
+            sendPasteShortcut()
+        }
+    }
+
     /// Simulate ⌘V in the foreground app.
-    static func sendPasteShortcut() {
+    private static func sendPasteShortcut() {
         StackController.shared.lastOwnPaste = .now // not your own ⌘V: the stack does not advance
         let source = CGEventSource(stateID: .combinedSessionState)
-        let vKey: CGKeyCode = 9 // V key
+        let vKey = PasteKey.commandV() // the key that types V in the current layout
 
         let keyDown = CGEvent(keyboardEventSource: source, virtualKey: vKey, keyDown: true)
         let keyUp = CGEvent(keyboardEventSource: source, virtualKey: vKey, keyDown: false)
