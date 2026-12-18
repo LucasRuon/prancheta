@@ -17,30 +17,26 @@ enum FocusHandoff {
     /// - Parameters:
     ///   - focusedPID: process with keyboard focus, or `nil` when Accessibility did not answer.
     ///   - targetPID: the app ⌘V is meant for (frontmost when the shelf hid), or `nil` if unknown.
-    ///   - frontmostPID: the frontmost app now, used when Accessibility never answers.
+    ///   - frontmostPID: the frontmost app now, read after the focus query.
     ///   - clipboardUnchanged: `false` when something else was copied during the wait.
-    /// - Returns: `cancel` when the destination or the clipboard changed meanwhile:
-    ///   the item stays copied instead of being pasted into the wrong place.
+    /// - Returns: `cancel` when the destination is unknown, or the destination or the
+    ///   clipboard changed meanwhile: the item stays copied instead of being pasted
+    ///   into the wrong place.
     nonisolated static func decide(focusedPID: pid_t?, ownPID: pid_t, targetPID: pid_t?,
                                    frontmostPID: pid_t?, clipboardUnchanged: Bool,
                                    elapsed: Duration) -> Decision {
-        guard clipboardUnchanged else { return .cancel }
+        guard clipboardUnchanged, let targetPID else { return .cancel }
         if let focusedPID {
-            if focusedPID == targetPID || (targetPID == nil && focusedPID != ownPID) {
-                // The frontmost app is read after the focus query: both must still agree.
-                return frontmostPID == nil || frontmostPID == focusedPID ? .send : .cancel
-            }
+            // The frontmost app is read after the focus query: both must still agree.
+            if focusedPID == targetPID { return frontmostPID == nil || frontmostPID == targetPID ? .send : .cancel }
             if focusedPID != ownPID { return .cancel }
         }
         guard elapsed >= timeout else { return .wait }
-        // Focus is still with Prancheta (the shelf reopened, for example): never paste into it.
+        // Focus is still with Prancheta while the destination is another app
+        // (the shelf reopened, for example): never paste into it.
         if focusedPID != nil { return .cancel }
-        // Accessibility never answered: fall back to the frontmost app. A known destination
-        // must still be in front (Prancheta itself counts when it was the destination);
-        // an unknown one must at least not be Prancheta.
-        guard let frontmostPID else { return .cancel }
-        if let targetPID { return frontmostPID == targetPID ? .send : .cancel }
-        return frontmostPID != ownPID ? .send : .cancel
+        // Accessibility never answered: the destination must still be in front.
+        return frontmostPID == targetPID ? .send : .cancel
     }
 
     /// Process that has keyboard focus, according to Accessibility.
